@@ -1,0 +1,27 @@
+#include "BatchWorker.h"
+
+BatchWorker::BatchWorker(vision::BatchRequest request, QObject *parent)
+    : QThread(parent), request_(std::move(request)) {}
+
+void BatchWorker::run()
+{
+    try {
+        // runBatch 同步调用这些回调。跨线程信号按值发送，界面拿到的是该时刻的状态快照。
+        vision::BatchEvents events;
+        events.started = [this](std::size_t total) { emit batchStarted(static_cast<int>(total)); };
+        events.changed = [this](const auto &task) { emit stepChanged(task); };
+        events.inspected = [this](const auto &file, const auto &result) {
+            const auto &m = result.marked;
+            const QImage view(m.pixels.data(), m.width, m.height, m.width * 3, QImage::Format_BGR888);
+            // 队列信号稍后才在界面线程执行，必须拷贝像素，避免读取已释放的单图结果。
+            emit previewReady(QString::fromStdWString(file.filename().wstring()), view.copy());
+        };
+        events.completed = [this](const auto &task) { emit taskDone(task); };
+        // 点击停止只设置中断标记，批次管理器在下一张开始前检查它。
+        events.stopRequested = [this] { return isInterruptionRequested(); };
+        const auto report = vision::runBatch(request_, events);
+        emit batchDone(QString::fromStdWString(report.directory.wstring()), report.stopped);
+    } catch (const std::exception &e) {
+        emit batchFailed(QString::fromUtf8(e.what()));
+    }
+}

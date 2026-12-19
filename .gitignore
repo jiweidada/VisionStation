@@ -1,0 +1,6 @@
+.idea/
+cmake-build-*/
+build/
+out/
+CMakeUserPresets.json
+third_party/opencv/

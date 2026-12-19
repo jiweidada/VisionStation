@@ -1,0 +1,114 @@
+#include "BatchManager.h"
+#include "execution/image/ImageIO.h"
+#include "execution/storage/BatchStorage.h"
+#include <algorithm>
+#include <cctype>
+#include <stdexcept>
+
+namespace fs = std::filesystem;
+
+namespace vision {
+std::vector<fs::path> listImages(const fs::path &folder)
+{
+    std::vector<fs::path> files;
+    for (const auto &entry : fs::directory_iterator(folder)) {
+        if (!entry.is_regular_file())
+            continue;
+        auto ext = entry.path().extension().u8string();
+        std::transform(ext.begin(), ext.end(), ext.begin(),
+                       [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        if (ext == ".png" || ext == ".jpg" || ext == ".jpeg" || ext == ".bmp" ||
+            ext == ".tif" || ext == ".tiff")
+            files.push_back(entry.path());
+    }
+    std::sort(files.begin(), files.end());
+    return files;
+}
+
+BatchReport runBatch(const BatchRequest &request, const BatchEvents &events)
+{
+    // 启动时固定清单和标定结果。新加入的图片留到下一批。
+    const auto files = listImages(request.folder);
+    if (files.empty())
+        throw std::runtime_error("No images in input folder");
+    // 参考图决定整批槽位坐标。标定失败时无法可靠判定任何一盘，直接结束本批。
+    const auto recipe = calibrateTray(readImage(request.reference));
+    BatchReport report;
+    report.total = files.size();
+    // 先给全部图片建档，此时每张图的三步状态都是 Pending。
+    report.tasks.resize(files.size());
+    for (std::size_t i = 0; i < files.size(); ++i)
+        report.tasks[i].input = files[i];
+    report.directory = createBatchDirectory(request.outputRoot);
+    if (events.started)
+        events.started(report.total);
+
+    // 一次只推进一张图。停止后仍遍历剩余记录，明细表才能区分未执行和执行失败。
+    for (auto &task : report.tasks) {
+        if (events.stopRequested && events.stopRequested()) {
+            report.stopped = true;
+            task.read = task.inspect = task.save = StepState::Skipped;
+            continue;
+        }
+        const auto &file = task.input;
+        // 按引用改动当前任务的对应字段，随后把最新状态通知界面。
+        auto begin = [&](StepState &step) {
+            step = StepState::Running;
+            if (events.changed)
+                events.changed(task);
+        };
+        TrayResult result;
+        begin(task.read);
+        try {
+            const auto image = readImage(file);
+            task.read = StepState::Succeeded;
+            begin(task.inspect);
+            result = inspectTray(image, recipe);
+            task.missing = result.missing;
+            task.partCount = result.parts.size();
+            // 能得出缺件结论，说明算法已正常完成。
+            task.verdict = task.missing.empty() ? Verdict::Ok : Verdict::Ng;
+            task.inspect = StepState::Succeeded;
+        } catch (const std::exception &e) {
+            // 哪一步仍在 Running，异常就发生在哪一步。只标记这一张，继续下一张。
+            if (task.read == StepState::Running) {
+                task.read = StepState::Failed;
+                task.inspect = StepState::Skipped;
+            } else {
+                task.inspect = StepState::Failed;
+            }
+            task.save = StepState::Skipped;
+            task.verdict = Verdict::Error;
+            task.error = e.what();
+            ++report.failed;
+        }
+
+        if (task.verdict != Verdict::Error) {
+            if (task.verdict == Verdict::Ok)
+                ++report.ok;
+            else
+                ++report.ng;
+            if (events.inspected)
+                events.inspected(file, result);
+            // 保存失败单独记账，保留已得出的检测结论。
+            begin(task.save);
+            try {
+                auto path = report.directory / (file.extension() == ".png" ? file.stem() : file.filename());
+                path += "_marked.png";
+                savePng(result.marked, path);
+                task.marked = path;
+                task.save = StepState::Succeeded;
+            } catch (const std::exception &e) {
+                task.error = e.what();
+                task.save = StepState::Failed;
+                ++report.saveErrors;
+            }
+        }
+        // 不论成功、缺件还是坏图，每张实际处理的图片都只增加一次进度。
+        if (events.completed)
+            events.completed(task);
+    }
+    writeReport(report);
+    return report;
+}
+} // namespace vision
