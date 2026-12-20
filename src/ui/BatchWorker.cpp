@@ -3,6 +3,20 @@
 BatchWorker::BatchWorker(vision::BatchRequest request, QObject *parent)
     : QThread(parent), request_(std::move(request)) {}
 
+void BatchWorker::imageReady(int sequence)
+{
+    std::lock_guard<std::mutex> guard(lock_);
+    available_ = static_cast<std::size_t>(sequence);
+    changed_.notify_one();
+}
+
+void BatchWorker::endInput()
+{
+    std::lock_guard<std::mutex> guard(lock_);
+    ended_ = true;
+    changed_.notify_one();
+}
+
 void BatchWorker::run()
 {
     try {
@@ -19,6 +33,12 @@ void BatchWorker::run()
         events.completed = [this](const auto &task) { emit taskDone(task); };
         // 点击停止只设置中断标记，批次管理器在下一张开始前检查它。
         events.stopRequested = [this] { return isInterruptionRequested(); };
+        // 等待只发生在工作线程。主线程继续轮询 PLC、显示进度和处理停止请求。
+        events.awaitImage = [this](std::size_t sequence) {
+            std::unique_lock<std::mutex> guard(lock_);
+            changed_.wait(guard, [&] { return ended_ || available_ == sequence; });
+            return !ended_;
+        };
         const auto report = vision::runBatch(request_, events);
         emit batchDone(QString::fromStdWString(report.directory.wstring()), report.stopped);
     } catch (const std::exception &e) {

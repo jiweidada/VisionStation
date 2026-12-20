@@ -20,11 +20,12 @@ public:
     ~StationWindow() override;
     void start();
     bool running() const { return worker_ != nullptr || plc_.busy(); }
-    bool complete() const { return !resultDir_.isEmpty() && !running(); }
+    bool complete() const { return !resultDir_.isEmpty() && !running() && runError_.isEmpty() && !stopped_; }
     void selectRow(int row);
     void setFolder(const QString &path);
 private:
     void runDetection();
+    void finishRun();
     void chooseReference();
     void clearBatch(bool previewFirst = true);
     void setBusy(bool busy);
@@ -35,7 +36,9 @@ private:
     void showError(const QString &text);
 
     QString outputRoot_, resultDir_;
-    QString offlineFolder_;
+    QString offlineFolder_, runError_;
+    bool stopped_ = false;
+    int stored_ = 0;
     PlcClient plc_{this};
     QComboBox *source_;
     QSpinBox *count_;

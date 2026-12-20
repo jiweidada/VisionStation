@@ -8,11 +8,11 @@ class QModbusTcpClient;
 // 与 TrayTransfer 的寄存器表对应。Qt 通信代码只在上位机的 UI 边界使用。
 namespace plc {
 constexpr int UnitId = 1;
-constexpr int MaxTrays = 999;
+constexpr int MaxTrays = 6;
 constexpr int ActionCount = 19;
 
 // Poll 表示本地轮询，发 FC03。其余操作通过 FC16 一次写入四个寄存器。
-enum class Command : quint16 { Poll = 0, Start = 1, Stop = 2, Auto = 10, Manual = 11, Action = 20 };
+enum class Command : quint16 { Poll = 0, Start = 1, Stop = 2, Ok = 3, Ng = 4, Error = 5, Auto = 10, Manual = 11, Action = 20 };
 enum class BatchState : quint16 { Idle, Running, Complete, Fault, Stopped, Stopping };
 enum class ManualState : quint16 { Idle, Running, Completed, Rejected, Failed };
 
@@ -22,6 +22,8 @@ struct BatchStatus {
     BatchState state;
     quint16 saved, step, fault, extended, retracted;
     bool paused;
+    quint16 waiting; // 0 表示工位没有待判定图，非零为本批序号
+    quint16 decision = 0, stored = 0, remaining = 0;
 
     bool running() const { return state == BatchState::Running || state == BatchState::Stopping; }
     bool matches(quint32 batch, quint16 count) const { return id == batch && target == count; }

@@ -6,10 +6,10 @@
 namespace plc {
 namespace {
 constexpr auto Registers = QModbusDataUnit::HoldingRegisters;
-constexpr int BatchWords = 12;
-constexpr int ManualStart = BatchWords;
+constexpr int BatchWords = 30;
+constexpr int ManualStart = 12;
 constexpr int StationWords = 27;
-constexpr quint16 ProtocolVersion = 1;
+constexpr quint16 ProtocolVersion = 2;
 constexpr quint16 ManualVersion = 1;
 
 quint32 readId(const QModbusDataUnit &data, int highWord)
@@ -27,7 +27,7 @@ std::optional<BatchStatus> decodeHeader(const QModbusDataUnit &r, int words)
         r.value(3) > MaxTrays || r.value(5) > r.value(3))
         return std::nullopt;
     return BatchStatus{readId(r, 1), r.value(3), BatchState(r.value(4)), r.value(5), r.value(6), r.value(7),
-                       r.value(8),   r.value(9), r.value(10) != 0};
+                       r.value(8),   r.value(9), r.value(10) != 0, r.value(0)};
 }
 } // namespace
 
@@ -56,12 +56,26 @@ QModbusDataUnit writeCommand(Command command, quint32 id, quint16 parameter)
 {
     if (command == Command::Poll)
         throw std::invalid_argument("Poll is a read request");
-    const bool batch = command == Command::Start || command == Command::Stop;
+    const bool batch = command >= Command::Start && command <= Command::Error;
     const QList<quint16> words{quint16(command), quint16(id >> 16), quint16(id), parameter};
     return {Registers, batch ? 0 : ManualStart, words};
 }
 
-std::optional<BatchStatus> decodeBatch(const QModbusDataUnit &data) { return decodeHeader(data, BatchWords); }
+std::optional<BatchStatus> decodeBatch(const QModbusDataUnit &data)
+{
+    auto status = decodeHeader(data, BatchWords);
+    if (!status)
+        return std::nullopt;
+    status->decision = data.value(27);
+    status->stored = data.value(28);
+    status->remaining = data.value(29);
+    if ((status->decision && (status->decision < 3 || status->decision > 5)) ||
+        status->stored + status->remaining > MaxTrays ||
+        (status->waiting && (!status->running() || status->step != 11 ||
+                             status->waiting != status->saved || status->decision || status->extended != 4)))
+        return std::nullopt;
+    return status;
+}
 
 std::optional<ManualStatus> decodeStation(const QModbusDataUnit &r)
 {

@@ -1,5 +1,4 @@
 #include "PlcClient.h"
-#include "batch/BatchManager.h"
 #include <QDir>
 #include <QRandomGenerator>
 
@@ -22,11 +21,13 @@ QString progressLabel(const plc::BatchStatus &status)
         return QString("夹紧 %1/4").arg(status.extended);
     if (status.step == 10)
         return "拍照";
-    if (status.step == 11)
-        return QString("松开 %1/4").arg(status.retracted);
-    if (status.step < 20)
-        return "放回流水线";
-    return "输送下一盘";
+    if (status.waiting)
+        return QString("第 %1 盘已夹紧，等待判定").arg(status.waiting);
+    if (status.decision == quint16(Command::Ng))
+        return QString("NG → 暂存位 %1").arg(status.stored + 1, 2, 10, QChar('0'));
+    if (status.decision == quint16(Command::Ok))
+        return "OK → 放回输送带";
+    return "等待检测";
 }
 } // namespace
 
@@ -36,34 +37,68 @@ PlcClient::PlcClient(QObject *parent) : QObject(parent)
     timer_.setSingleShot(true);
     deadline_.setSingleShot(true);
     connect(&deadline_, &QTimer::timeout, this, [this] { fail("PLC 响应超时，请检查 Webots 是否在运行。"); });
-    connect(&timer_, &QTimer::timeout, this,
-            [this] { exchange(stopping_ && !stopSent_ ? Command::Stop : Command::Poll); });
+    connect(&timer_, &QTimer::timeout, this, &PlcClient::nextRequest);
     connect(&client_, &QModbusDevice::stateChanged, this, [this](QModbusDevice::State state) {
         if (!active_)
             return;
         if (state == QModbusDevice::ConnectedState)
-            exchange(Command::Start);
+            exchange(Command::Poll); // 先检查协议版本和余料，再下发启动
         if (state == QModbusDevice::UnconnectedState)
             fail("PLC 未连接或连接中断，请检查 Webots。已接收的任务可能仍在执行。");
     });
 }
 
-void PlcClient::start(int count)
+QString PlcClient::prepare(int count)
 {
-    if (active_)
-        return;
-    active_ = true;
-    stopping_ = stopSent_ = false;
+    checked_ = stopping_ = stopSent_ = false;
+    pending_ = Command::Poll;
+    announced_ = 0;
     batch_ = QRandomGenerator::global()->generate();
     if (!batch_)
         batch_ = 1;
     count_ = quint16(count);
+    return QDir(plc::captureRoot()).filePath(QString("batch_%1").arg(batch_));
+}
+
+// 工作线程已完成标定且可以接收图片后，才允许机械臂开始搬盘。
+void PlcClient::start()
+{
+    if (active_)
+        return;
+    active_ = true;
     deadline_.start(6000);
     if (!client_.connectDevice())
         fail(client_.errorString());
 }
 
 void PlcClient::stop() { stopping_ = true; }
+
+void PlcClient::submit(int sequence, Command decision)
+{
+    if (!active_ || sequence != announced_ || !announced_ ||
+        (decision != Command::Ok && decision != Command::Ng && decision != Command::Error))
+        return;
+    pending_ = decision;
+    if (timer_.isActive())
+        timer_.start(0);
+}
+
+void PlcClient::nextRequest()
+{
+    // 停止只禁止下一盘进站。已夹紧的一盘仍要交付真实结果、完成分拣。
+    if (stopping_ && pending_ == Command::Start) {
+        finish();
+        emit stopped();
+    } else if (stopping_ && !stopSent_) {
+        exchange(Command::Stop);
+    } else if (pending_ != Command::Poll) {
+        const auto command = pending_;
+        pending_ = Command::Poll;
+        exchange(command);
+    } else {
+        exchange(Command::Poll);
+    }
+}
 
 void PlcClient::finish()
 {
@@ -86,22 +121,26 @@ void PlcClient::exchange(Command command)
 {
     if (!active_)
         return;
+    const auto parameter = command == Command::Start || command == Command::Stop ? count_ : announced_;
     auto *reply = command == Command::Poll
                       ? client_.sendReadRequest(plc::readBatch(), plc::UnitId)
-                      : client_.sendWriteRequest(plc::writeCommand(command, batch_, count_), plc::UnitId);
+                      : client_.sendWriteRequest(plc::writeCommand(command, batch_, parameter), plc::UnitId);
     if (!reply) {
         fail(client_.errorString());
         return;
     }
     deadline_.start(6000);
-    connect(reply, &QModbusReply::finished, this, [this, reply, command] {
+    connect(reply, &QModbusReply::finished, this, [this, reply, command, id = batch_] {
         reply->deleteLater();
-        if (!active_)
+        if (!active_ || id != batch_)
             return;
         if (reply->error() != QModbusDevice::NoError) {
             const auto code = reply->rawResult().exceptionCode();
-            fail(code == QModbusPdu::ServerDeviceBusy ? "请检查工位是否忙、处于手动模式或故障锁定。"
-                                                      : reply->errorString());
+            if (!checked_ && code == QModbusPdu::IllegalDataAddress)
+                fail("请在 Webots 重新加载新版 TrayTransfer，旧控制器不支持逐盘分拣。");
+            else
+                fail(code == QModbusPdu::ServerDeviceBusy ? "请检查工位是否忙、处于手动模式或故障锁定。"
+                                                         : reply->errorString());
             return;
         }
         if (command == Command::Stop)
@@ -109,65 +148,70 @@ void PlcClient::exchange(Command command)
         if (command == Command::Poll)
             receive(reply->result());
         if (active_)
-            timer_.start(command == Command::Poll ? 180 : 0);
+            timer_.start(command == Command::Poll && pending_ == Command::Poll ? 100 : 0);
     });
 }
 
 void PlcClient::receive(const QModbusDataUnit &r)
 {
     const auto status = plc::decodeBatch(r);
-    if (!status || !status->matches(batch_, count_)) {
-        fail("PLC 返回的批次或协议不匹配。");
+    if (!status) {
+        fail("PLC 寄存器或版本不匹配，请同时更新上位机和 Webots 控制器。");
         return;
     }
     if (status->state == BatchState::Fault) {
-        const QStringList errors{"未知故障",     "原图保存失败", "动作互锁或设备反馈异常",
-                                 "气缸到位超时", "相机取帧超时", "动作执行超时"};
+        const QStringList errors{"未知故障", "原图保存失败", "动作互锁或设备反馈异常",
+                                 "气缸到位超时", "相机取帧超时", "动作执行超时",
+                                 "等待检测结果超时，载盘仍在载台", "图像无法判定，载盘仍在载台"};
         fail(errors.value(status->fault, "未知故障") + "，请检查工位并在 Webots 重置仿真。");
         return;
     }
-    if (status->state == BatchState::Stopped || (status->state == BatchState::Complete && stopping_)) {
+    if (!checked_) {
+        if (stopping_) {
+            finish();
+            emit stopped();
+            return;
+        }
+        if (status->running() || r.value(13) != 0) {
+            fail("已有批次运行或工位处于手动模式。");
+            return;
+        }
+        if (count_ > status->remaining) {
+            fail(QString("仅余 %1 盘，请调小盘数或重置 Webots 仿真补料。").arg(status->remaining));
+            return;
+        }
+        checked_ = true;
+        pending_ = Command::Start;
+        return;
+    }
+    if (!status->matches(batch_, count_)) {
+        fail("PLC 返回的批次不匹配。");
+        return;
+    }
+    if (status->state == BatchState::Stopped) {
         finish();
         emit stopped();
         return;
     }
     if (status->running()) {
         emit progress(status->saved, count_,
-                      QString("采集批次 %1    ·    %2    ·    已存 %3 / %4 张")
-                          .arg(batch_)
-                          .arg(progressLabel(*status))
-                          .arg(status->saved)
-                          .arg(count_));
-        return;
-    }
-    if (!status->ready()) {
-        fail("PLC 未完成整批采集。");
-        return;
-    }
-    handOffImages();
-}
-
-void PlcClient::handOffImages()
-{
-    // 只有完成位、批次、数量和文件清单均匹配才交给原批次管理器。
-    const QString folder = QDir(plc::captureRoot()).filePath(QString("batch_%1").arg(batch_));
-    try {
-        const auto files = vision::listImages(folder.toStdWString());
-        if (files.size() != count_) {
-            fail("批次图片数量不一致。");
-            return;
-        }
-        for (int i = 0; i < count_; ++i) {
-            const auto name = QString("tray_%1.png").arg(i + 1, 3, 10, QChar('0'));
-            if (files[i].filename() != name.toStdWString()) {
-                fail("批次图片编号不连续。");
+                      QString("联机批次 %1    ·    %2    ·    已拍 %3 / %4    ·    NG 台已放 %5 盘")
+                          .arg(batch_).arg(progressLabel(*status)).arg(status->saved)
+                          .arg(count_).arg(status->stored));
+        if (status->waiting && status->waiting != announced_) {
+            if (status->waiting != announced_ + 1) {
+                fail("PLC 返回的照片序号不连续。");
                 return;
             }
+            announced_ = status->waiting;
+            emit imageReady(announced_);
         }
-    } catch (const std::exception &) {
-        fail("无法读取批次目录 " + folder);
+        return;
+    }
+    if (!status->ready() || announced_ != count_) {
+        fail("PLC 未完成逐盘分拣。");
         return;
     }
     finish();
-    emit ready(folder);
+    emit sorted(status->stored);
 }

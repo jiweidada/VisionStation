@@ -149,13 +149,13 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
     head->addStretch();
     source_ = new QComboBox;
     source_->setObjectName("source");
-    source_->addItems({"离线批量检测","Webots 联机采集"});
+    source_->addItems({"离线批量检测","Webots 联机分拣"});
     head->addWidget(source_);
     count_ = new QSpinBox;
     count_->setRange(1, plc::MaxTrays);
     count_->setValue(3);
     count_->setSuffix(" 盘");
-    count_->setToolTip("本批采集数量，每盘一张图");
+    count_->setToolTip("本批盘数不能超过输送带余料。每盘检测完成后按判定分拣。");
     count_->setStyleSheet("QSpinBox{background:white;border-radius:5px;padding:6px;min-width:82px;}");
     count_->hide();
     head->addWidget(count_);
@@ -309,24 +309,26 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
         if (online) offlineFolder_=folder_->text();
         setFolder(online ? plc::captureRoot() : offlineFolder_);
     });
-    connect(&plc_, &PlcClient::progress, this, [this](int saved,int total,const QString &status){
-        bar_->setRange(0,total);
-        bar_->setValue(saved);
-        progressText_->setText(QString("采集 %1 / %2").arg(saved).arg(total));
+    connect(&plc_, &PlcClient::progress, this, [this](int,int,const QString &status){
+        // 拍照数、已检测数和已放盘数是不同的进度，进度条只统计检测结果。
         footer_->setText(status);
     });
-    connect(&plc_, &PlcClient::ready, this, [this](const QString &path){
-        setFolder(path);
-        runDetection();
+    connect(&plc_, &PlcClient::imageReady, this, [this](int sequence){
+        if (worker_) worker_->imageReady(sequence);
+    });
+    connect(&plc_, &PlcClient::sorted, this, [this](int stored){
+        stored_ = stored;
+        finishRun();
     });
     connect(&plc_, &PlcClient::failed, this, [this](const QString &error){
-        setBusy(false);
-        showError(error);
+        runError_ = error;
+        if (worker_) worker_->endInput();
+        finishRun();
     });
     connect(&plc_, &PlcClient::stopped, this, [this]{
-        setBusy(false);
-        state_->setText("●  已停止");
-        footer_->setText("采集已停止，保留已存原图，未启动检测。");
+        stopped_ = true;
+        if (worker_) worker_->endInput();
+        finishRun();
     });
     connect(browse_, &QPushButton::clicked, this, [this]{
         auto path = QFileDialog::getExistingDirectory(this,"选择待检图片目录",folder_->text());
@@ -339,7 +341,7 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
     connect(start_, &QPushButton::clicked, this, [this]{
         if (!running()) { start(); return; }
         if (plc_.busy()) plc_.stop();
-        else worker_->requestInterruption();
+        else if (worker_) { worker_->requestInterruption(); worker_->endInput(); }
         start_->setText("停止中…");
         start_->setEnabled(false);
     });
@@ -360,6 +362,7 @@ StationWindow::~StationWindow()
     // 退出时让后台完成当前图片及明细落盘，避免在线程运行时销毁窗口。
     if (worker_) {
         worker_->requestInterruption();
+        worker_->endInput();
         worker_->wait();
     }
 }
@@ -391,6 +394,9 @@ void StationWindow::chooseReference()
 void StationWindow::clearBatch(bool previewFirst)
 {
     tasks_.clear();
+    stopped_ = false;
+    runError_.clear();
+    stored_ = 0;
     table_->setRowCount(0);
     resultDir_.clear();
     open_->setEnabled(false);
@@ -408,7 +414,7 @@ void StationWindow::clearBatch(bool previewFirst)
     footer_->setToolTip({});
     start_->setEnabled(true);
     if (source_->currentIndex()==1) {
-        footer_->setText("在 Webots 运行载台场景，设定盘数后启动。整批采集结束后自动检测。");
+        footer_->setText("逐盘拍照检测，OK 放回传送带，NG 搬到暂存台。余料用完后重置 Webots 仿真。");
         return;
     }
     if (!previewFirst) return;
@@ -449,13 +455,9 @@ void StationWindow::start()
     // 启动一次只创建一个后台任务。运行中重复点击由按钮逻辑转为停止请求。
     if (running()) return;
     if (source_->currentIndex()==1) {
-        setFolder(plc::captureRoot());
-        setBusy(true);
-        state_->setText("●  采集中");
-        start_->setText("■   停止采集");
-        footer_->setText("连接 Webots 模拟 PLC…");
-        plc_.start(count_->value());
-        return;
+        const auto folder = plc_.prepare(count_->value());
+        folder_->setText(QDir::toNativeSeparators(folder));
+        folder_->setToolTip(folder_->text());
     }
     runDetection();
 }
@@ -464,16 +466,24 @@ void StationWindow::runDetection()
 {
     clearBatch(false);
     setBusy(true);
-    state_->setText("●  检测中");
+    const bool online = source_->currentIndex() == 1;
+    state_->setText(online ? "●  联机分拣" : "●  检测中");
     footer_->setText("正在加载清单并标定参考槽位…");
     vision::BatchRequest request{filePath(folder_->text()),filePath(recipe_->currentData().toString()),
                                  filePath(outputRoot_)};
+    if (online) request.expected = static_cast<std::size_t>(count_->value());
     worker_ = new BatchWorker(std::move(request),this);
     // 工作线程只发信号。所有控件和表格均由主线程更新。
-    connect(worker_,&BatchWorker::batchStarted,this,[this](int count){
+    connect(worker_,&BatchWorker::batchStarted,this,[this,online](int count){
         total_=count;
         updateProgress();
-        footer_->setText("正在逐张检测，停止后会保留已完成的结果。");
+        if (online) {
+            if (worker_->isInterruptionRequested()) return;
+            footer_->setText("连接 Webots 并检查余料…");
+            plc_.start();
+        } else {
+            footer_->setText("正在逐张检测，停止后会保留已完成的结果。");
+        }
     });
     // 读图、检测、保存都会触发此信号。这里仅刷新三个步骤的显示。
     connect(worker_,&BatchWorker::stepChanged,this,[this](const vision::TaskRecord &task){
@@ -486,29 +496,53 @@ void StationWindow::runDetection()
         marked_->setChecked(true);
     });
     // 一张图结束后再记入汇总。即使图像读取失败，也应在表格里占一行。
-    connect(worker_,&BatchWorker::taskDone,this,&StationWindow::addRow);
+    connect(worker_,&BatchWorker::taskDone,this,[this,online](const vision::TaskRecord &task){
+        addRow(task);
+        if (!online) return;
+        using plc::Command;
+        const auto code = task.verdict == Verdict::Ok ? Command::Ok :
+                          task.verdict == Verdict::Ng ? Command::Ng : Command::Error;
+        plc_.submit(int(tasks_.size()),code);
+    });
     connect(worker_,&BatchWorker::batchDone,this,[this](const QString &dir,bool stopped){
         resultDir_=dir;
-        state_->setText(stopped ? "●  已停止" : "●  检测完成");
-        const auto id = QFileInfo(dir).fileName();
-        footer_->setText(QString("批次 %1    ·    已处理 %2 / %3 张    ·    存图失败 %4 张")
-                         .arg(id).arg(tasks_.size()).arg(total_).arg(saveErrors_));
-        footer_->setToolTip(dir);
+        stopped_ = stopped_ || stopped;
     });
-    connect(worker_,&BatchWorker::batchFailed,this,&StationWindow::showError);
-    // 完成、主动停止和批次失败都要恢复按钮，优先定位到需要排查的那一行。
+    connect(worker_,&BatchWorker::batchFailed,this,[this](const QString &error){
+        runError_ = error;
+        if (plc_.busy()) plc_.stop();
+    });
     connect(worker_,&QThread::finished,this,[this]{
         worker_->deleteLater();
         worker_=nullptr;
-        setBusy(false);
-        if (!tasks_.empty()) {
-            int row=0;
-            for (int i=0;i<int(tasks_.size());++i)
-                if (!tasks_[i].error.empty()) { row=i; break; }
-            selectRow(row);
-        }
+        finishRun();
     });
     worker_->start();
+}
+
+void StationWindow::finishRun()
+{
+    // 最后一张结果通常先于机械臂到位。等两个环节都结束才解锁启动按钮。
+    if (running()) return;
+    setBusy(false);
+    if (!runError_.isEmpty()) {
+        showError(runError_);
+    } else {
+        const bool online = source_->currentIndex()==1;
+        state_->setText(stopped_ ? "●  已停止" : online ? "●  分拣完成" : "●  检测完成");
+        auto summary = QString("批次 %1    ·    已处理 %2 / %3 张    ·    存图失败 %4 张")
+                           .arg(QFileInfo(resultDir_).fileName()).arg(tasks_.size()).arg(total_).arg(saveErrors_);
+        if (online && !stopped_)
+            summary += QString("    ·    本批回线 %1 盘，暂存 %2 盘    ·    NG 台共 %3 盘").arg(ok_).arg(ng_).arg(stored_);
+        footer_->setText(summary);
+        footer_->setToolTip(resultDir_);
+    }
+    if (!tasks_.empty()) {
+        int row=0;
+        for (int i=0;i<int(tasks_.size());++i)
+            if (!tasks_[i].error.empty()) { row=i; break; }
+        selectRow(row);
+    }
 }
 
 void StationWindow::updateProgress()

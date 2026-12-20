@@ -3,6 +3,8 @@
 #include "batch/BatchManager.h"
 #include <QImage>
 #include <QThread>
+#include <condition_variable>
+#include <mutex>
 
 Q_DECLARE_METATYPE(vision::TaskRecord)
 
@@ -12,6 +14,8 @@ class BatchWorker : public QThread {
     Q_OBJECT
 public:
     explicit BatchWorker(vision::BatchRequest request, QObject *parent);
+    void imageReady(int sequence);
+    void endInput();
 signals:
     // 标定成功后发出总数，窗口据此设置进度条的最大值。
     void batchStarted(int total);
@@ -28,4 +32,8 @@ signals:
 private:
     void run() override;
     vision::BatchRequest request_;
+    std::mutex lock_;
+    std::condition_variable changed_;
+    std::size_t available_ = 0;
+    bool ended_ = false;
 };

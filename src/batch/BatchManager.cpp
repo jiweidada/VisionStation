@@ -28,7 +28,17 @@ std::vector<fs::path> listImages(const fs::path &folder)
 BatchReport runBatch(const BatchRequest &request, const BatchEvents &events)
 {
     // 启动时固定清单和标定结果。新加入的图片留到下一批。
-    const auto files = listImages(request.folder);
+    std::vector<fs::path> files;
+    if (request.expected) {
+        if (!events.awaitImage || request.expected > 999)
+            throw std::invalid_argument("Invalid online batch");
+        for (std::size_t i = 1; i <= request.expected; ++i) {
+            const auto number = std::to_string(i);
+            files.push_back(request.folder / ("tray_" + std::string(3 - number.size(), '0') + number + ".png"));
+        }
+    } else {
+        files = listImages(request.folder);
+    }
     if (files.empty())
         throw std::runtime_error("No images in input folder");
     // 参考图决定整批槽位坐标。标定失败时无法可靠判定任何一盘，直接结束本批。
@@ -44,8 +54,11 @@ BatchReport runBatch(const BatchRequest &request, const BatchEvents &events)
         events.started(report.total);
 
     // 一次只推进一张图。停止后仍遍历剩余记录，明细表才能区分未执行和执行失败。
+    std::size_t sequence = 0;
     for (auto &task : report.tasks) {
-        if (events.stopRequested && events.stopRequested()) {
+        ++sequence;
+        if (report.stopped || (events.stopRequested && events.stopRequested()) ||
+            (request.expected && !events.awaitImage(sequence))) {
             report.stopped = true;
             task.read = task.inspect = task.save = StepState::Skipped;
             continue;

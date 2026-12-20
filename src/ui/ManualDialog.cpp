@@ -208,11 +208,11 @@ void ManualDialog::showState(const QModbusDataUnit &r)
     const bool fault = status->batch.state == plc::BatchState::Fault;
     const bool busy = status->batch.running() || status->state == ManualState::Running;
     mode_->setText(fault ? "工位故障" : manual ? "手动模式" : "自动模式");
-    const QStringList poses{"移动中", "取盘上方", "取盘点", "载台上方", "载台点", "避让点"};
-    const QStringList jaws{"运动中", "张开", "闭合"}, locations{"输送中", "取盘点", "已抓取", "载台"};
+    const QStringList poses{"移动中", "取盘上方", "取盘点", "载台上方", "载台点", "避让点", "NG 上方", "NG 暂存位"};
+    const QStringList jaws{"运动中", "张开", "闭合"}, locations{"输送中", "取盘点", "已抓取", "载台", "NG 暂存台"};
     snapshot_->setText(QString("机械臂  %1     |     夹爪  %2     |     载盘 %3  %4     |     输送带  %5")
                            .arg(poses.value(status->arm), jaws.value(status->jaw),
-                                QStringList{"", "A", "B", "C"}.value(status->carrier),
+                                QStringList{"—", "A", "B", "C", "D", "E", "F"}.value(status->carrier),
                                 locations.value(status->tray), status->movingBelt ? "运行" : "停止"));
     QStringList values;
     for (int i = 0; i < 4; ++i) {

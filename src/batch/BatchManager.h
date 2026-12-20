@@ -12,6 +12,7 @@ struct BatchRequest {
     std::filesystem::path folder;
     std::filesystem::path reference;
     std::filesystem::path outputRoot;
+    std::size_t expected = 0; // 零为离线目录，非零为本批将依次到达的原图数
 };
 
 // 一张图只有一个检测结论。缺件是正常得出的 NG，读图或算法出错才是 Error。
@@ -62,6 +63,8 @@ struct BatchEvents {
     std::function<void(const TaskRecord &)> completed;
     // 在两张图片之间检查停止请求，避免打断正在写入的图片。
     std::function<bool()> stopRequested;
+    // 在线工位逐张通知正式文件已就绪。返回 false 结束等待，余下任务跳过。
+    std::function<bool(std::size_t)> awaitImage;
 };
 
 // 同步串行执行，调用方决定在哪个线程运行。回调只在当前任务内借用数据。

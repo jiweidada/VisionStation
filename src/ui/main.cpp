@@ -3,18 +3,20 @@
 #include <QTimer>
 #include <QTableWidget>
 #include <QComboBox>
+#include <QSpinBox>
 
 namespace {
-bool expectedResults(const QTableWidget *table, bool online)
+bool expectedResults(const QTableWidget *table, bool online, bool six)
 {
-    if (!table || table->rowCount() != (online ? 3 : 16))
+    if (!table || table->rowCount() != (online ? (six ? 6 : 3) : 16))
         return false;
     const auto matches = [table](int row, int column, const QString &expected) {
         const auto *item = table->item(row, column);
         return item && item->text() == expected;
     };
     if (online)
-        return matches(0, 2, "3") && matches(1, 1, "OK") && matches(2, 2, "1、3");
+        return matches(0, 1, "NG") && matches(0, 2, "3") && matches(1, 1, "OK") && matches(2, 2, "1、3") &&
+               (!six || (matches(3, 1, "OK") && matches(4, 2, "2") && matches(5, 1, "OK")));
     return matches(3, 2, "1、3");
 }
 } // namespace
@@ -23,6 +25,7 @@ int main(int argc, char **argv)
 {
     QApplication app(argc, argv);
     const bool online = app.arguments().contains("--plc-test");
+    const bool six = online && app.arguments().contains("--six");
     const bool test = online || app.arguments().contains("--ui-test");
     const auto appDir = QCoreApplication::applicationDirPath();
     StationWindow window(appDir + (test ? "/batch-tests/ui" : "/results"));
@@ -34,6 +37,7 @@ int main(int argc, char **argv)
         window.resize(1220, 802);
         if (online)
             window.findChild<QComboBox *>("source")->setCurrentIndex(1);
+        if (six) window.findChild<QSpinBox *>()->setValue(6);
         window.start();
         QTimer monitor;
         QObject::connect(&monitor, &QTimer::timeout, &window, [&] {
@@ -41,7 +45,7 @@ int main(int argc, char **argv)
                 return;
             monitor.stop();
             auto *table = window.findChild<QTableWidget *>();
-            if (!window.complete() || !expectedResults(table, online)) {
+            if (!window.complete() || !expectedResults(table, online, six)) {
                 window.grab().save(appDir + "/ui-failure.png");
                 app.exit(2);
                 return;
@@ -53,7 +57,7 @@ int main(int argc, char **argv)
             });
         });
         monitor.start(60);
-        QTimer::singleShot(online ? 150000 : 30000, &window, [&] { app.exit(4); });
+        QTimer::singleShot(online ? 300000 : 30000, &window, [&] { app.exit(4); });
         return app.exec();
     }
     return app.exec();
