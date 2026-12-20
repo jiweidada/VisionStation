@@ -25,9 +25,9 @@ const QStringList reasons{"",
                           "本盘还没有存图"};
 } // namespace
 
-ManualDialog::ManualDialog(QWidget *parent) : QDialog(parent)
+ManualDialog::ManualDialog(QWidget *parent, vision::Product product) : QDialog(parent),product_(product)
 {
-    setWindowTitle("Webots  ·  设备调试");
+    setWindowTitle(QString("Webots  ·  %1  ·  设备调试  ·  %2").arg(vision::spec(product).name).arg(plc::port(product)));
     setMinimumWidth(690);
     setStyleSheet(R"(
         QDialog {background:#f3f6f9;}
@@ -74,6 +74,8 @@ ManualDialog::ManualDialog(QWidget *parent) : QDialog(parent)
     };
     group("机械臂预设点位", 1, 5, 5);
     group("夹爪、载台、相机与输送带", 6, 11, 3);
+    if (product_!=vision::Product::Round)
+        actions_[9]->setText(QString("整盘扫描 · %1 张").arg(vision::spec(product_).capacity));
     group("气缸单独调试", 12, 19, 4);
     result_ = new QLabel;
     result_->setObjectName("manualResult");
@@ -86,15 +88,15 @@ ManualDialog::ManualDialog(QWidget *parent) : QDialog(parent)
     folder_ = new QPushButton("打开手动原图");
     row->addWidget(folder_);
     box->addLayout(row);
-    connect(folder_, &QPushButton::clicked, this, [] {
-        QDesktopServices::openUrl(QUrl::fromLocalFile(QDir(plc::captureRoot()).filePath("manual")));
+    connect(folder_, &QPushButton::clicked, this, [this] {
+        QDesktopServices::openUrl(QUrl::fromLocalFile(QDir(plc::captureRoot(product_)).filePath("manual")));
     });
     connect(manual_, &QPushButton::clicked, this, [this] { exchange(Command::Manual); });
     connect(automatic_, &QPushButton::clicked, this, [this] { exchange(Command::Auto); });
     disableControls();
     folder_->setEnabled(false);
 
-    plc::configure(client_);
+    plc::configure(client_,product_);
     poll_.setSingleShot(true);
     connect(&poll_, &QTimer::timeout, this, [this] { exchange(); });
     connect(&client_, &QModbusDevice::stateChanged, this, [this](QModbusDevice::State state) {
@@ -155,7 +157,7 @@ void ManualDialog::exchange(Command command, int action)
         reply =
             client_.sendWriteRequest(plc::writeCommand(command, pendingId_, quint16(action)), plc::UnitId);
     } else
-        reply = client_.sendReadRequest(plc::readStation(), plc::UnitId);
+        reply = client_.sendReadRequest(plc::readStation(product_), plc::UnitId);
     if (!reply) {
         offline(client_.errorString());
         return;
@@ -193,7 +195,7 @@ void ManualDialog::exchange(Command command, int action)
 
 void ManualDialog::showState(const QModbusDataUnit &r)
 {
-    const auto status = plc::decodeStation(r);
+    const auto status = plc::decodeStation(r,product_);
     if (!status) {
         offline("PLC 调试协议不匹配。");
         return;
@@ -239,5 +241,5 @@ void ManualDialog::showState(const QModbusDataUnit &r)
     automatic_->setEnabled(idle && manual);
     for (auto *b : actions_)
         b->setEnabled(idle && manual);
-    folder_->setEnabled(QDir(QDir(plc::captureRoot()).filePath("manual")).exists());
+    folder_->setEnabled(QDir(QDir(plc::captureRoot(product_)).filePath("manual")).exists());
 }

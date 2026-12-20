@@ -1,5 +1,6 @@
 #pragma once
 
+#include "electronics/Inspection.h"
 #include <QModbusDataUnit>
 #include <optional>
 
@@ -24,6 +25,7 @@ struct BatchStatus {
     bool paused;
     quint16 waiting; // 0 表示工位没有待判定图，非零为本批序号
     quint16 decision = 0, stored = 0, remaining = 0;
+    quint16 product = 0, capacity = 0, frames = 0, phase = 0, slot = 0;
 
     bool running() const { return state == BatchState::Running || state == BatchState::Stopping; }
     bool matches(quint32 batch, quint16 count) const { return id == batch && target == count; }
@@ -41,13 +43,14 @@ struct ManualStatus {
     bool movingBelt;
 };
 
-void configure(QModbusTcpClient &client);
-QString captureRoot();
+int port(vision::Product product);
+void configure(QModbusTcpClient &client, vision::Product product = vision::Product::Round);
+QString captureRoot(vision::Product product = vision::Product::Round);
 quint32 nextRequest(quint32 previous);
 
-QModbusDataUnit readBatch();
-QModbusDataUnit readStation();
+QModbusDataUnit readBatch(vision::Product product = vision::Product::Round);
+QModbusDataUnit readStation(vision::Product product = vision::Product::Round);
 QModbusDataUnit writeCommand(Command command, quint32 id, quint16 parameter);
-std::optional<BatchStatus> decodeBatch(const QModbusDataUnit &data);
-std::optional<ManualStatus> decodeStation(const QModbusDataUnit &data);
+std::optional<BatchStatus> decodeBatch(const QModbusDataUnit &data, vision::Product product = vision::Product::Round);
+std::optional<ManualStatus> decodeStation(const QModbusDataUnit &data, vision::Product product = vision::Product::Round);
 } // namespace plc

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "tray_missing_parts/TrayDetector.h"
+#include "Image.h"
 #include <filesystem>
 
 namespace vision {

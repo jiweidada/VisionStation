@@ -1,26 +1,8 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
-#include <vector>
+#include "Image.h"
 
 namespace vision {
-
-// 8 位 BGR，按行连续保存，每个像素占 3 字节。
-struct Image {
-    int width = 0;
-    int height = 0;
-    std::vector<std::uint8_t> pixels;
-    bool valid() const noexcept {
-        return width > 0 && height > 0 &&
-               pixels.size() == static_cast<std::size_t>(width) * height * 3;
-    }
-};
-
-struct Point {
-    double x; // 列
-    double y; // 行
-};
 
 struct TrayRecipe {
     int width;

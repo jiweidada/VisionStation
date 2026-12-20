@@ -51,6 +51,34 @@ void checkBatch()
     check(!plc::decodeBatch(QModbusDataUnit{}), "Empty response");
 }
 
+void checkScanning()
+{
+    using vision::Product;
+    for (auto product : {Product::Pico,Product::Charger,Product::Soic16,Product::Lqfp48}) {
+        const auto n=quint16(vision::spec(product).capacity);
+        auto r=plc::readBatch(product);
+        check(r.valueCount()==35 && plc::readStation(product).valueCount()==35,"Wrong scan read range");
+        r.setValues({0,0,41,6,1,0,10,0,4,0,0,3,1,0,0,0,0,0,0,5,1,3,15,0,2,1,0,0,0,6,
+                     quint16(product),n,1,2,1});
+        check(plc::decodeBatch(r,product) && !plc::decodeBatch(r,product)->waiting,"Exposure is not handoff");
+        check(plc::decodeStation(r,product).has_value(),"Manual scan data");
+        check(!plc::decodeBatch(r) && !plc::decodeStation(r),"v2 and v3 cannot be confused");
+        r.setValue(0,1); r.setValue(5,1); r.setValue(6,11);
+        check(!plc::decodeBatch(r,product),"Incomplete scan");
+        r.setValue(32,n); r.setValue(33,3); r.setValue(34,0);
+        check(!plc::decodeBatch(r,product),"Stage not home");
+        r.setValue(33,0);
+        check(plc::decodeBatch(r,product) && plc::decodeBatch(r,product)->waiting==1,"Handoff rejected");
+        for (int index : {8,11,21,22,26,30,31,32,33,34}) {
+            auto invalid=r;
+            invalid.setValue(index,index==26 || index==33 || index==34 ? 1 : 0);
+            check(!plc::decodeBatch(invalid,product),"Unsafe or mismatched handoff");
+        }
+        r.setValue(30,quint16(product==Product::Pico ? Product::Charger : Product::Pico));
+        check(!plc::decodeStation(r,product),"Wrong manual station");
+    }
+}
+
 void checkManual()
 {
     check(plc::nextRequest(0xffffffffu) == 1 && plc::nextRequest(1) == 2, "Request number wrap");
@@ -75,6 +103,7 @@ int main()
 {
     try {
         checkBatch();
+        checkScanning();
         checkManual();
     } catch (const std::exception &e) {
         std::cerr << e.what() << '\n';

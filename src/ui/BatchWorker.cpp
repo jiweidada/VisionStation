@@ -28,10 +28,13 @@ void BatchWorker::run()
             const auto &m = result.marked;
             const QImage view(m.pixels.data(), m.width, m.height, m.width * 3, QImage::Format_BGR888);
             // 队列信号稍后才在界面线程执行，必须拷贝像素，避免读取已释放的单图结果。
-            emit previewReady(QString::fromStdWString(file.filename().wstring()), view.copy());
+            auto name=QString::fromStdWString(file.filename().wstring());
+            if (request_.recipe.product!=vision::Product::Round)
+                name=QString::fromStdWString(file.parent_path().filename().wstring())+"   /   "+name;
+            emit previewReady(name, view.copy());
         };
         events.completed = [this](const auto &task) { emit taskDone(task); };
-        // 点击停止只设置中断标记，批次管理器在下一张开始前检查它。
+        // 离线在下一盘前检查中断。联机停止仍须完成当前盘并等 PLC 回执。
         events.stopRequested = [this] { return isInterruptionRequested(); };
         // 等待只发生在工作线程。主线程继续轮询 PLC、显示进度和处理停止请求。
         events.awaitImage = [this](std::size_t sequence) {

@@ -26,6 +26,12 @@ else()
 endif()
 
 add_library(TrayDetection STATIC
+    algorithms/Image.h
+    algorithms/electronics/Inspection.h
+    algorithms/electronics/Features.h
+    algorithms/electronics/Inspection.cpp
+    algorithms/electronics/BoardInspection.cpp
+    algorithms/electronics/LeadInspection.cpp
     algorithms/tray_missing_parts/TrayDetector.h
     algorithms/tray_missing_parts/TrayDetector.cpp
     algorithms/tray_missing_parts/SlotMarking.cpp)
@@ -47,6 +53,7 @@ function(add_vision_executable name source)
 endfunction()
 
 add_library(BatchManager STATIC src/batch/BatchManager.h src/batch/BatchManager.cpp
+    src/batch/ElectronicBatch.cpp
     src/execution/storage/BatchStorage.h src/execution/storage/BatchStorage.cpp)
 target_link_libraries(BatchManager PUBLIC ImageIO)
 add_vision_executable(VisionStationCli src/main.cpp)
@@ -69,9 +76,14 @@ if(BUILD_UI)
     add_vision_executable(VisionStation src/ui/main.cpp)
     target_sources(VisionStation PRIVATE
         src/ui/StationWindow.h src/ui/StationWindow.cpp
+        src/ui/ImageViewer.h src/ui/ImageViewer.cpp
+        src/ui/TrayMap.h src/ui/TrayMap.cpp
+        src/ui/ProductDialog.h src/ui/ProductDialog.cpp
+        src/ui/ElectronicPanel.cpp
         src/ui/BatchWorker.h src/ui/BatchWorker.cpp)
     set_target_properties(VisionStation PROPERTIES AUTOMOC ON WIN32_EXECUTABLE ON)
-    target_compile_definitions(VisionStation PRIVATE SAMPLE_DIR="${samples}")
+    target_compile_definitions(VisionStation PRIVATE SAMPLE_DIR="${samples}"
+        ELECTRONIC_SAMPLES="${CMAKE_CURRENT_SOURCE_DIR}/tests/samples/electronics")
     target_link_libraries(VisionStation PRIVATE StationLink)
     configure_file(recipes/tray_4/webots_full.png "${CMAKE_CURRENT_BINARY_DIR}/webots_full.png" COPYONLY)
     if(WIN32)
@@ -94,6 +106,35 @@ endforeach()
 
 include(CTest)
 if(BUILD_TESTING)
+    if(BUILD_UI)
+        target_compile_definitions(VisionStation PRIVATE VISION_ACCEPTANCE=1)
+        target_include_directories(VisionStation PRIVATE tests)
+    endif()
+    set(electronics_samples "${CMAKE_CURRENT_SOURCE_DIR}/tests/samples/electronics")
+    if(EXISTS "${electronics_samples}/pico/tray_001/slot_01.png")
+        add_vision_executable(ElectronicBatchTest tests/ElectronicBatchTest.cpp)
+        target_link_libraries(ElectronicBatchTest PRIVATE BatchManager)
+        add_test(NAME complete_tray_handoff COMMAND ElectronicBatchTest
+            "${electronics_samples}" "${CMAKE_CURRENT_BINARY_DIR}/batch-tests/handoff")
+        if(BUILD_UI)
+            add_test(NAME ui_tray_review COMMAND VisionStation --ui-test --check-review)
+            set_tests_properties(ui_tray_review PROPERTIES TIMEOUT 90)
+            if(NOT WIN32)
+                set_tests_properties(ui_tray_review PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+            endif()
+        endif()
+        foreach(product pico charger soic16 lqfp48)
+            foreach(mode defect measure both)
+                if(BUILD_UI)
+                    add_test(NAME ui_${product}_${mode} COMMAND VisionStation --ui-test --product ${product} --mode ${mode})
+                    set_tests_properties(ui_${product}_${mode} PROPERTIES TIMEOUT 90)
+                    if(NOT WIN32)
+                        set_tests_properties(ui_${product}_${mode} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+                    endif()
+                endif()
+            endforeach()
+        endforeach()
+    endif()
     if(BUILD_UI)
         # 只构造寄存器数据，离线验证批次交接和手动命令。
         add_executable(PlcProtocolTest tests/PlcProtocolTest.cpp)

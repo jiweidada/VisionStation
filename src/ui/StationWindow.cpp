@@ -1,5 +1,8 @@
 #include "StationWindow.h"
 #include "ManualDialog.h"
+#include "TrayMap.h"
+#include "ImageViewer.h"
+#include "ProductDialog.h"
 #include "PlcProtocol.h"
 #include "execution/image/ImageIO.h"
 #include <QtWidgets>
@@ -68,46 +71,14 @@ QIcon logo()
 }
 }
 
-// 只在界面层把标准 C++ 像素缓冲区转换成 QImage。
-class Preview : public QWidget {
-    QImage image_;
-public:
-    Preview() { setMinimumSize(300,200); setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding); }
-    void showImage(const QImage &image) { image_ = image; update(); }
-    void paintEvent(QPaintEvent *) override {
-        QPainter painter(this);
-        painter.fillRect(rect(), QColor("#142132"));
-        painter.setPen(QColor("#26364a"));
-        for(int x=8;x<width();x+=16)
-            for(int y=8;y<height();y+=16)
-                painter.drawPoint(x,y);
-        if (image_.isNull()) {
-            painter.setPen(QColor("#afbdce"));
-            painter.drawText(rect(),Qt::AlignCenter,"暂无图像");
-            return;
-        }
-        const QSize fit = image_.size().scaled(size()-QSize(40,36), Qt::KeepAspectRatio);
-        QRect box(QPoint(),fit);
-        box.moveCenter(rect().center());
-        painter.setRenderHint(QPainter::SmoothPixmapTransform);
-        painter.drawImage(box,image_);
-        painter.setPen(QPen(QColor("#4cdac5"),2));
-        for (int dx : {-1,1}) for (int dy : {-1,1}) {
-            QPoint corner(dx<0 ? box.left()-5 : box.right()+5,dy<0 ? box.top()-5 : box.bottom()+5);
-            painter.drawLine(corner,corner-QPoint(dx*14,0));
-            painter.drawLine(corner,corner-QPoint(0,dy*14));
-        }
-    }
-};
-
 StationWindow::StationWindow(QString outputRoot, QWidget *parent)
     : QWidget(parent), outputRoot_(std::move(outputRoot))
 {
-    setWindowTitle("VisionStation   |   载盘缺件检测");
+    setWindowTitle("VisionStation   |   工业视觉检测与分拣");
     setWindowIcon(logo());
     setMinimumSize(1020,650);
     const auto available = screen()->availableGeometry().size();
-    resize(std::min(1280,available.width()-40), std::min(844,available.height()-65));
+    resize(std::min(1370,available.width()-40), std::min(874,available.height()-65));
     setStyleSheet(R"(
         QWidget {color:#182d42;font:14px "Microsoft YaHei UI";}
         QWidget#station {background:#eef2f6;}
@@ -145,7 +116,7 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
     brand->setPixmap(windowIcon().pixmap(34,34));
     head->addWidget(brand);
     head->addWidget(label("VisionStation","font: bold 21px 'Segoe UI';color:white;"));
-    head->addWidget(label("  /   载盘缺件检测","font-size:16px;color:#c9d7e8;"));
+    head->addWidget(label("  /   视觉检测与分拣","font-size:16px;color:#c9d7e8;"));
     head->addStretch();
     source_ = new QComboBox;
     source_->setObjectName("source");
@@ -163,7 +134,7 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
     debug_->hide();
     head->addWidget(debug_);
     connect(debug_, &QPushButton::clicked, this, [this]{
-        ManualDialog dialog(this);
+        ManualDialog dialog(this,product());
         dialog.exec();
     });
     state_ = label("●  就绪","background:#143e47;color:#75ead2;border-radius:13px;padding:5px 13px;");
@@ -183,12 +154,29 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
     folder_->setMinimumWidth(145);
     browse_ = button("浏览…");
     recipe_ = new QComboBox;
-    recipe_->setMinimumWidth(190);
-    recipe_->setMaximumWidth(240);
+    recipe_->setObjectName("recipe");
+    recipe_->setMinimumWidth(188);
+    recipe_->setMaximumWidth(216);
     recipe_->addItem("四工位载盘 · 标准", QCoreApplication::applicationDirPath()+"/tray_001.png");
     recipe_->addItem("四工位 · 气缸载台", QCoreApplication::applicationDirPath()+"/webots_full.png");
-    recipe_->addItem("选择满盘参考图…");
-    recipe_->setToolTip("用满盘图标定四个标准槽位，每批只标定一次");
+    folders_[0]=QString::fromUtf8(SAMPLE_DIR);
+    for (int code=1; code<=4; ++code) {
+        const auto p=vision::Product(code);
+        const auto &s=vision::spec(p);
+        recipe_->addItem(QString("%1 · %2 件").arg(s.name).arg(s.capacity),QString::fromLatin1(s.key));
+        recipe_->setItemData(recipe_->count()-1,code,Qt::UserRole+1);
+        folders_[code]=QDir(QString::fromUtf8(ELECTRONIC_SAMPLES)).filePath(s.key);
+        tolerances_[code]=vision::defaultsFor(p);
+    }
+    recipe_->addItem("四工位 · 选择参考图…");
+    mode_=new QComboBox;
+    mode_->setObjectName("inspectionMode");
+    mode_->addItem("缺陷 + 量测",int(vision::InspectionMode::Both));
+    mode_->addItem("缺陷检测",int(vision::InspectionMode::Defect));
+    mode_->addItem("尺寸量测",int(vision::InspectionMode::Measure));
+    mode_->setMinimumWidth(132);
+    limits_=button("公差","limits");
+    limits_->setToolTip("编辑当前产品的仿真公差，单位 mm");
     start_ = button("▶   启动检测","primary");
     start_->setMinimumWidth(128);
     auto *folderLabel = label("图片目录");
@@ -198,6 +186,8 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
     tools->addSpacing(8);
     tools->addWidget(label("检测配方"));
     tools->addWidget(recipe_);
+    tools->addWidget(mode_);
+    tools->addWidget(limits_);
     tools->addSpacing(8);
     tools->addWidget(start_);
     body->addWidget(toolbar);
@@ -212,6 +202,7 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
     view->setSpacing(0);
     auto *viewHead = new QHBoxLayout;
     viewHead->setContentsMargins(16,11,16,11);
+    viewHead->setSpacing(5);
     filename_ = label("图像预览","font-size:16px;font-weight:600;");
     filename_->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
     viewHead->addWidget(filename_,1);
@@ -223,17 +214,35 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
         switcher->addButton(b);
         viewHead->addWidget(b);
     }
+    enlarge_=button("查看大图","enlarge");
+    enlarge_->setStyleSheet("QPushButton{min-height:28px;font-size:13px;padding:0 10px;}");
+    viewHead->addWidget(enlarge_);
     view->addLayout(viewHead);
-    preview_ = new Preview;
-    view->addWidget(preview_,1);
+    auto *images=new QHBoxLayout;
+    images->setSpacing(0);
+    map_=new TrayMap;
+    images->addWidget(map_,2);
+    preview_=new ImageViewer;
+    preview_->setObjectName("embeddedViewer");
+    images->addWidget(preview_,3);
+    view->addLayout(images,1);
     auto *info = new QHBoxLayout;
     info->setContentsMargins(16,11,16,9);
+    info->setSpacing(12);
     description_ = label("等待检测");
     description_->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
     info->addWidget(description_,1);
     size_ = label("","color:#63758c;font:13px 'Consolas';");
     info->addWidget(size_);
     view->addLayout(info);
+    reading_=label("", "color:#264560;background:#f1f6fa;border-radius:5px;padding:6px 9px;font-size:13px;");
+    reading_->setObjectName("reading");
+    reading_->setTextFormat(Qt::RichText);
+    reading_->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+    auto *readings = new QHBoxLayout;
+    readings->setContentsMargins(14,0,14,6);
+    readings->addWidget(reading_);
+    view->addLayout(readings);
     auto *states = new QHBoxLayout;
     states->setContentsMargins(14,0,14,13);
     for (auto &s : steps_) {
@@ -248,7 +257,7 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
     work->addWidget(right,2);
     auto *side = new QVBoxLayout(right);
     side->setContentsMargins(15,15,15,12);
-    side->setSpacing(12);
+    side->setSpacing(9);
     auto *top = new QHBoxLayout;
     top->addWidget(label("批次进度","font-weight:600;font-size:16px;"));
     progressText_ = label("","font: bold 15px 'Segoe UI';color:#147c75;");
@@ -260,7 +269,7 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
     side->addWidget(bar_);
     auto *numbers = new QHBoxLayout;
     numbers->setSpacing(6);
-    const QStringList names{"总数","合格 OK","缺件 NG","异常"};
+    const QStringList names{"总盘数","合格 OK","不合格 NG","异常"};
     const QStringList colors{"#264560","#00826d","#c6463b","#9c6200"};
     const QStringList bgs{"#eef3fa","#e6f7f1","#fff0ed","#fff6e3"};
     for(int i=0;i<4;++i) {
@@ -275,8 +284,9 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
         numbers->addWidget(card,1);
     }
     side->addLayout(numbers);
-    side->addWidget(label("检测明细","font-size:15px;font-weight:600;padding-top:3px;"));
+    buildTrayTree(side);
     table_ = new QTableWidget(0,3);
+    table_->setObjectName("trays");
     table_->setHorizontalHeaderLabels({"图片名称","判定","缺件槽位"});
     table_->setShowGrid(false);
     table_->setAlternatingRowColors(true);
@@ -298,6 +308,18 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
     open_ = button("打开结果目录");
     bottom->addWidget(open_);
     body->addLayout(bottom);
+    // 小屏优先给缩略图和检测图留空间，不通过隐藏槽位、缩小文字来压缩界面。
+    connect(this,&StationWindow::compactChanged,this,[=](bool compact){
+        const int pad=compact ? 6 : 14;
+        head->setContentsMargins(24,pad,24,pad);
+        body->setContentsMargins(20,compact ? 8 : 16,20,compact ? 6 : 12);
+        body->setSpacing(compact ? 8 : 14);
+        tools->setContentsMargins(16,pad,16,pad);
+        viewHead->setContentsMargins(16,compact ? 6 : 11,16,compact ? 6 : 11);
+        info->setContentsMargins(16,compact ? 5 : 11,16,compact ? 5 : 9);
+        states->setContentsMargins(14,0,14,compact ? 6 : 13);
+        side->setSpacing(compact ? 6 : 9);
+    });
 
     connect(source_, &QComboBox::currentIndexChanged, this, [this,folderLabel](int index){
         const bool online = index == 1;
@@ -305,9 +327,11 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
         debug_->setVisible(online);
         browse_->setVisible(!online);
         folderLabel->setText(online ? "采集目录" : "图片目录");
-        recipe_->setCurrentIndex(index);
-        if (online) offlineFolder_=folder_->text();
-        setFolder(online ? plc::captureRoot() : offlineFolder_);
+        if (!electronics()) {
+            const QSignalBlocker block(recipe_);
+            recipe_->setCurrentIndex(index);
+        }
+        switchRecipe();
     });
     connect(&plc_, &PlcClient::progress, this, [this](int,int,const QString &status){
         // 拍照数、已检测数和已放盘数是不同的进度，进度条只统计检测结果。
@@ -315,6 +339,21 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
     });
     connect(&plc_, &PlcClient::imageReady, this, [this](int sequence){
         if (worker_) worker_->imageReady(sequence);
+    });
+    connect(&plc_,&PlcClient::placed,this,[this](quint32 batch,int sequence,int carrier,int ngSlot) {
+        // 用批内盘序号定位父节点。展开多少个子项都不能改变分拣回执的归属。
+        auto *tray=tree_->topLevelItem(sequence-1);
+        if (!tray || tray->data(0,Qt::UserRole).isValid()) return;
+        placements_.push_back({batch,sequence,carrier,ngSlot});
+        tray->setData(0,Qt::UserRole,carrier);
+        tray->setText(3,ngSlot ? QString("NG %1").arg(ngSlot,2,10,QChar('0')) : "已回线");
+        tray->setForeground(3,QColor(ngSlot ? "#bd482f" : "#007962"));
+        tray->setText(0,QString("%1  ·  %2").arg(QChar('A'+carrier-1)).arg(tray->text(0)));
+        tray->setToolTip(3,"PLC 已确认进给完成及暂存台占位状态");
+        if (reviewRow_==sequence-1) {
+            filename_->setText(QString("%1 盘   /   %2").arg(QChar('A'+carrier-1)).arg(filename_->text()));
+            if (dialog_ && dialog_->isVisible()) syncDialog(true);
+        }
     });
     connect(&plc_, &PlcClient::sorted, this, [this](int stored){
         stored_ = stored;
@@ -336,8 +375,12 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
     });
     connect(recipe_, &QComboBox::activated, this, [this](int i){
         if (!recipe_->itemData(i).isValid()) chooseReference();
-        clearBatch();
     });
+    connect(recipe_,&QComboBox::currentIndexChanged,this,[this](int i){
+        if (recipe_->itemData(i).isValid()) switchRecipe();
+    });
+    connect(mode_,&QComboBox::currentIndexChanged,this,[this]{ switchRecipe(); });
+    connect(limits_,&QPushButton::clicked,this,[this]{ editLimits(); });
     connect(start_, &QPushButton::clicked, this, [this]{
         if (!running()) { start(); return; }
         if (plc_.busy()) plc_.stop();
@@ -345,16 +388,30 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
         start_->setText("停止中…");
         start_->setEnabled(false);
     });
-    connect(original_, &QPushButton::clicked, this, [this]{ display(true); });
-    connect(marked_, &QPushButton::clicked, this, [this]{ display(false); });
+    const auto pinView=[this]{
+        if (electronics() && running() && activeTray()) follow_->setChecked(false);
+    };
+    connect(preview_,&ImageViewer::interacted,this,pinView);
+    connect(original_, &QPushButton::clicked, this, [this,pinView]{ pinView(); display(true,true); });
+    connect(marked_, &QPushButton::clicked, this, [this,pinView]{ pinView(); display(false,true); });
     connect(open_, &QPushButton::clicked, this, [this]{
         QDesktopServices::openUrl(QUrl::fromLocalFile(resultDir_));
     });
     connect(table_, &QTableWidget::currentCellChanged, this, [this](int row){
-        if (!running() && row >= 0 && row < int(tasks_.size()))
+        if (!running() && !electronics() && row>=0 && row<int(tasks_.size()))
             display(original_->isChecked());
     });
-    setFolder(QString::fromUtf8(SAMPLE_DIR));
+    switchRecipe();
+}
+
+void StationWindow::resizeEvent(QResizeEvent *event)
+{
+    QWidget::resizeEvent(event);
+    const bool compact=event->size().height()<770;
+    if (compact!=compact_) {
+        compact_=compact;
+        emit compactChanged(compact);
+    }
 }
 
 StationWindow::~StationWindow()
@@ -369,6 +426,7 @@ StationWindow::~StationWindow()
 
 void StationWindow::setFolder(const QString &path)
 {
+    if (source_->currentIndex()==0) folders_[int(product())]=path;
     folder_->setText(QDir::toNativeSeparators(path));
     folder_->setToolTip(folder_->text());
     clearBatch();
@@ -393,11 +451,24 @@ void StationWindow::chooseReference()
 
 void StationWindow::clearBatch(bool previewFirst)
 {
+    if (dialog_) dialog_->close();
+    reviewRow_=-1;
+    beforeRun_={};
+    description_->setStyleSheet({});
+    filename_->setToolTip({});
     tasks_.clear();
+    placements_.clear();
     stopped_ = false;
     runError_.clear();
     stored_ = 0;
     table_->setRowCount(0);
+    tree_->clear();
+    expand_->setEnabled(false);
+    expand_->setText("全部收起");
+    map_->clearBatch();
+    map_->hide();
+    enlarge_->setEnabled(false);
+    reading_->hide();
     resultDir_.clear();
     open_->setEnabled(false);
     total_ = ok_ = ng_ = failed_ = saveErrors_ = 0;
@@ -411,21 +482,30 @@ void StationWindow::clearBatch(bool previewFirst)
     showTask({});
     updateProgress();
     footer_->setText("按文件名顺序检测，单张失败后自动继续。");
+    if (electronics())
+        footer_->setText(QString("每盘 %1 张    ·    %2    ·    选中载盘后可逐槽回看")
+                         .arg(vision::spec(product()).capacity).arg(mode_->toolTip()));
     footer_->setToolTip({});
     start_->setEnabled(true);
     if (source_->currentIndex()==1) {
         footer_->setText("逐盘拍照检测，OK 放回传送带，NG 搬到暂存台。余料用完后重置 Webots 仿真。");
+        if (electronics())
+            footer_->setText(QString("Webots  127.0.0.1:%1    ·    每盘拍齐 %2 张后检测    ·    OK 回线，NG 暂存")
+                .arg(plc::port(product())).arg(vision::spec(product()).capacity));
         return;
     }
     if (!previewFirst) return;
     try {
-        const auto files = vision::listImages(filePath(folder_->text()));
+        const auto files = electronics() ? vision::listTrays(filePath(folder_->text())) :
+                                          vision::listImages(filePath(folder_->text()));
         if (files.empty()) { showError("目录里没有可检测的图片"); return; }
         total_ = int(files.size());
         updateProgress();
-        // 开始前只显示第一张原图。预览不可读时仍允许启动，由后台登记坏图。
-        filename_->setText(textPath(files.front().filename()));
-        const auto image = vision::readImage(files.front());
+        // 开始前可检查整盘原图，待检状态不标作 OK 或 NG。
+        if (electronics()) { previewTray(files.front()); return; }
+        auto first=files.front();
+        filename_->setText(textPath(first.filename()));
+        const auto image = vision::readImage(first);
         const QImage view(image.pixels.data(),image.width,image.height,image.width*3,QImage::Format_BGR888);
         preview_->showImage(view.copy());
         size_->setText(QString("%1 × %2 px").arg(image.width).arg(image.height));
@@ -443,6 +523,10 @@ void StationWindow::setBusy(bool busy)
     folder_->setEnabled(!busy);
     browse_->setEnabled(!busy);
     recipe_->setEnabled(!busy);
+    mode_->setEnabled(!busy);
+    limits_->setEnabled(!busy);
+    follow_->setVisible(busy && electronics());
+    if (busy) follow_->setChecked(true);
     table_->setEnabled(!busy);
     start_->setText(busy ? "■   停止检测" : "▶   启动检测");
     start_->setEnabled(true);
@@ -455,7 +539,7 @@ void StationWindow::start()
     // 启动一次只创建一个后台任务。运行中重复点击由按钮逻辑转为停止请求。
     if (running()) return;
     if (source_->currentIndex()==1) {
-        const auto folder = plc_.prepare(count_->value());
+        const auto folder = plc_.prepare(count_->value(),product());
         folder_->setText(QDir::toNativeSeparators(folder));
         folder_->setToolTip(folder_->text());
     }
@@ -468,9 +552,10 @@ void StationWindow::runDetection()
     setBusy(true);
     const bool online = source_->currentIndex() == 1;
     state_->setText(online ? "●  联机分拣" : "●  检测中");
-    footer_->setText("正在加载清单并标定参考槽位…");
+    footer_->setText(electronics() ? "正在核对载盘清单和相机配方…" : "正在加载清单并标定参考槽位…");
     vision::BatchRequest request{filePath(folder_->text()),filePath(recipe_->currentData().toString()),
                                  filePath(outputRoot_)};
+    request.recipe=selectedRecipe();
     if (online) request.expected = static_cast<std::size_t>(count_->value());
     worker_ = new BatchWorker(std::move(request),this);
     // 工作线程只发信号。所有控件和表格均由主线程更新。
@@ -482,20 +567,22 @@ void StationWindow::runDetection()
             footer_->setText("连接 Webots 并检查余料…");
             plc_.start();
         } else {
-            footer_->setText("正在逐张检测，停止后会保留已完成的结果。");
+            footer_->setText("正在逐盘检测，停止后会保留已完成的结果。");
         }
     });
     // 读图、检测、保存都会触发此信号。这里仅刷新三个步骤的显示。
     connect(worker_,&BatchWorker::stepChanged,this,[this](const vision::TaskRecord &task){
-        showTask(task);
+        // 有已完成的载盘时，保留该盘测量表和图片，避免与下一盘的中间状态混在一起。
+        if (!electronics() || !activeTray()) showTask(task);
     });
     connect(worker_,&BatchWorker::previewReady,this,[this](const QString &name,const QImage &image){
+        if (electronics() && activeTray()) return;
         filename_->setText(name);
         preview_->showImage(image);
         size_->setText(QString("%1 × %2 px").arg(image.width()).arg(image.height()));
         marked_->setChecked(true);
     });
-    // 一张图结束后再记入汇总。即使图像读取失败，也应在表格里占一行。
+    // 每盘只回写一次。全部槽位都通过才能回线，图像异常回写 Error 保持夹紧。
     connect(worker_,&BatchWorker::taskDone,this,[this,online](const vision::TaskRecord &task){
         addRow(task);
         if (!online) return;
@@ -522,25 +609,36 @@ void StationWindow::runDetection()
 
 void StationWindow::finishRun()
 {
-    // 最后一张结果通常先于机械臂到位。等两个环节都结束才解锁启动按钮。
+    // 最后一盘的检测结论通常先于放盘完成。等两个环节都结束才解锁启动按钮。
     if (running()) return;
     setBusy(false);
+    if (!resultDir_.isEmpty() && !placements_.empty()) {
+        try { vision::writePlacements(filePath(resultDir_),placements_); }
+        catch (const std::exception &e) { runError_+="  "+QString::fromUtf8(e.what()); }
+    }
     if (!runError_.isEmpty()) {
         showError(runError_);
     } else {
         const bool online = source_->currentIndex()==1;
         state_->setText(stopped_ ? "●  已停止" : online ? "●  分拣完成" : "●  检测完成");
-        auto summary = QString("批次 %1    ·    已处理 %2 / %3 张    ·    存图失败 %4 张")
+        auto summary = QString("批次 %1    ·    已处理 %2 / %3 盘    ·    存图失败 %4 盘")
                            .arg(QFileInfo(resultDir_).fileName()).arg(tasks_.size()).arg(total_).arg(saveErrors_);
         if (online && !stopped_)
             summary += QString("    ·    本批回线 %1 盘，暂存 %2 盘    ·    NG 台共 %3 盘").arg(ok_).arg(ng_).arg(stored_);
         footer_->setText(summary);
         footer_->setToolTip(resultDir_);
     }
-    if (!tasks_.empty()) {
+    if (!tasks_.empty() && (!electronics() || follow_->isChecked() || reviewRow_<0)) {
+        // 运行结束优先定位异常和首盘 NG。主动回看的槽位保持不变。
         int row=0;
-        for (int i=0;i<int(tasks_.size());++i)
+        bool foundNg=false;
+        for (int i=0;i<int(tasks_.size());++i) {
             if (!tasks_[i].error.empty()) { row=i; break; }
+            if (electronics() && !foundNg && tasks_[i].verdict==Verdict::Ng) {
+                row=i;
+                foundNg=true;
+            }
+        }
         selectRow(row);
     }
 }
@@ -575,7 +673,10 @@ void StationWindow::showTask(const vision::TaskRecord &task)
     }
     QString detail = "等待检测";
     if (task.verdict==Verdict::Error)
-        detail = task.read==StepState::Failed ? "图片读取失败" : "检测失败";
+        detail = task.read==StepState::Failed ? "整盘读图失败" : "检测失败";
+    else if (!task.frames.empty() && (task.verdict==Verdict::Ok || task.verdict==Verdict::Ng))
+        detail = QString("%1    实有 %2 / %3 件    ·    不合格 %4 件").arg(task.verdict==Verdict::Ok ? "OK" : "NG")
+            .arg(task.partCount).arg(task.frames.size()).arg(task.rejected.size());
     else if (task.verdict==Verdict::Ok)
         detail = "OK    4 个槽位齐全";
     else if (task.verdict==Verdict::Ng)
@@ -589,23 +690,32 @@ void StationWindow::showTask(const vision::TaskRecord &task)
 
 void StationWindow::addRow(const vision::TaskRecord &task)
 {
-    // 表格行号和 tasks_ 下标一一对应。只保存任务记录，回看时再从磁盘取图。
+    // 每盘只计数一次。树中的子项是查看入口，不是新的检测任务。
     tasks_.push_back(task);
-    const int row = table_->rowCount();
-    table_->insertRow(row);
     QString verdict, color;
     if (task.verdict==Verdict::Ok) { ++ok_; verdict="OK"; color="#007962"; }
     else if (task.verdict==Verdict::Ng) { ++ng_; verdict="NG"; color="#c63831"; }
     else {
         ++failed_; verdict="异常"; color="#ac6200";
-        preview_->showImage({});
-        filename_->setText(textPath(task.input.filename()));
-        size_->clear();
+        if (!electronics()) {
+            preview_->showImage({});
+            filename_->setText(textPath(task.input.filename()));
+            size_->clear();
+        }
     }
     // ! 表示未能保存标注图。检测结论仍保留，避免把有效的 NG 误算成检测异常。
     if (task.save==StepState::Failed) { ++saveErrors_; verdict+="  !"; }
-    const QStringList cells{textPath(task.input.filename()),verdict,
-                            task.missing.empty() ? "—" : slotList(task.missing)};
+    updateProgress();
+    if (electronics()) {
+        appendTray(task,verdict,color);
+        if (follow_->isChecked() || reviewRow_<0)
+            reviewTray(int(tasks_.size())-1,-1,true);
+        return;
+    }
+    const int row=table_->rowCount();
+    table_->insertRow(row);
+    const auto &bad=task.missing;
+    const QStringList cells{textPath(task.input.filename()),verdict,bad.empty() ? "—" : slotList(bad)};
     for (int col=0;col<3;++col) {
         auto *item = new QTableWidgetItem(cells[col]);
         item->setTextAlignment(Qt::AlignCenter);
@@ -618,41 +728,80 @@ void StationWindow::addRow(const vision::TaskRecord &task)
     }
     table_->scrollToBottom();
     showTask(task);
-    updateProgress();
 }
 
 void StationWindow::selectRow(int row)
 {
     if (running() || row<0 || row>=int(tasks_.size())) return;
+    if (electronics()) { reviewTray(row,-1,true); return; }
     const QSignalBlocker block(table_);
     table_->selectRow(row);
     display(false);
 }
 
-void StationWindow::display(bool original)
+void StationWindow::display(bool original,bool keepView)
 {
-    // 点选历史行时恢复当时的状态和图片，不重新执行检测，也不改变计数。
-    const auto row = table_->currentRow();
-    if (row<0 || row>=int(tasks_.size())) return;
-    const auto &task=tasks_[row];
+    // 回看只读取已保存的文件。图层切换与切换产品分开，前者保留缩放和拖动位置。
+    const auto row=table_->currentRow();
+    const auto *current=electronics() ? activeTray() :
+                       row>=0 && row<int(tasks_.size()) ? &tasks_[row] : nullptr;
+    if (!current) return;
+    const auto &task=*current;
     showTask(task);
-    filename_->setText(textPath(task.input.filename()));
+    fs::path input=task.input,marked=task.marked;
+    QString name=textPath(task.input.filename());
+    std::optional<QPointF> target;
+    if (!task.frames.empty()) {
+        const int selected=map_->currentIndex();
+        if (selected<0 || selected>=int(task.frames.size())) return;
+        const auto &frame=task.frames[selected];
+        if (auto *tray=tree_->topLevelItem(reviewRow_);tray && tray->data(0,Qt::UserRole).isValid())
+            name=QString("%1 盘   /   %2").arg(QChar('A'+tray->data(0,Qt::UserRole).toInt()-1)).arg(name);
+        name+=QString("   /   槽 %1").arg(frame.slot,2,10,QChar('0'));
+        input=frame.input;
+        marked=frame.marked;
+        showMeasurements(frame);
+        QString detail;
+        if (frame.verdict==Verdict::Ng || frame.verdict==Verdict::Ok) {
+            const auto text=frame.verdict==Verdict::Ok && selectedRecipe().mode==vision::InspectionMode::Both ?
+                        QString("外观及尺寸合格") : QString::fromStdString(frame.result.summary());
+            detail=(frame.verdict==Verdict::Ok ? "OK    " : "NG    ")+text;
+            if (frame.result.present && !frame.result.findings.empty()) {
+                const auto point=frame.result.findings.front().pixel;
+                target=QPointF(point.x,point.y);
+            }
+        } else if (frame.verdict==Verdict::Error) detail="异常    "+QString::fromStdString(frame.error);
+        else if (task.verdict==Verdict::Pending) detail="待检    "+textPath(input.filename());
+        else detail="未检测    "+QString::fromStdString(task.error);
+        if (task.save==StepState::Failed && frame.marked.empty()) detail+="    ·    标注图保存失败";
+        description_->setStyleSheet(frame.verdict==Verdict::Ng ? "color:#b82f2d;font-weight:600;" :
+                                    frame.verdict==Verdict::Ok ? "color:#007761;" : "");
+        description_->setToolTip(detail);
+        // 标注图下方先显示主要缺陷。超差项在量测表逐条列出，悬停或大图可读完整文本。
+        const auto shortText=frame.verdict==Verdict::Ng && frame.result.findings.size()==1 &&
+                        frame.error.empty() ? "NG    "+QString::fromStdString(frame.result.findings[0].text) : detail;
+        description_->setText(description_->fontMetrics().elidedText(shortText,Qt::ElideRight,
+                                     std::max(260,description_->width()-4)));
+    }
+    filename_->setText(name);
+    filename_->setToolTip(textPath(input));
     original_->setEnabled(true);
-    marked_->setEnabled(!task.marked.empty());
-    // 没有标注文件时只能回看原图，不能继续显示上一张的检测画面。
-    original = original || task.marked.empty();
+    marked_->setEnabled(!marked.empty());
+    original=original || marked.empty();
     (original ? original_ : marked_)->setChecked(true);
     try {
-        const auto image = vision::readImage(original ? task.input : task.marked);
+        const auto image=vision::readImage(original ? input : marked);
         const QImage view(image.pixels.data(),image.width,image.height,image.width*3,QImage::Format_BGR888);
-        preview_->showImage(view.copy());
+        preview_->showImage(view.copy(),keepView,target);
         size_->setText(QString("%1 × %2 px").arg(image.width).arg(image.height));
     } catch (const std::exception &e) {
         preview_->showImage({});
         size_->clear();
-        description_->setText("图片无法显示，请检查文件");
-        description_->setToolTip(QString::fromUtf8(e.what()));
+        description_->setText("图片无法显示，请检查 "+textPath((original ? input : marked).filename()));
+        description_->setToolTip(description_->text()+"    "+QString::fromUtf8(e.what()));
     }
+    enlarge_->setEnabled(!preview_->image().isNull());
+    if (dialog_ && dialog_->isVisible()) syncDialog(keepView);
 }
 
 void StationWindow::showError(const QString &text)

@@ -11,7 +11,7 @@ class QPushButton;
 // 调试只发动作号，最终裁决和互锁均在 Webots 控制器。
 class ManualDialog final : public QDialog {
 public:
-    explicit ManualDialog(QWidget *parent);
+    explicit ManualDialog(QWidget *parent, vision::Product product = vision::Product::Round);
     ~ManualDialog() override;
 
 private:
@@ -20,6 +20,7 @@ private:
     void offline(const QString &text);
     void disableControls();
     QModbusTcpClient client_;
+    vision::Product product_;
     QTimer poll_;
     QLabel *mode_, *snapshot_, *result_, *cylinders_;
     QPushButton *manual_, *automatic_, *folder_;

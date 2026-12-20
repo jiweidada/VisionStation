@@ -17,14 +17,26 @@ int main(int argc, char *argv[])
     try {
         cv::utils::logging::setLogLevel(cv::utils::logging::LOG_LEVEL_WARNING);
         const auto appDir = fs::absolute(argv[0]).parent_path();
-        if (argc > 1 && fs::path(argv[1]) == "--batch") {
-            if (argc < 3 || argc > 5)
+        const bool electronic = argc>1 && fs::path(argv[1])=="--electronics";
+        if (argc > 1 && (electronic || fs::path(argv[1]) == "--batch")) {
+            if (electronic && (argc < 5 || argc > 6))
+                throw std::invalid_argument("Usage: --electronics <pico|charger|soic16|lqfp48> <defect|measure|both> <folder> [output]");
+            if (!electronic && (argc < 3 || argc > 5))
                 throw std::invalid_argument("Usage: --batch <folder> [reference] [output root]");
             vision::BatchRequest request{argv[2], appDir / "tray_001.png", appDir / "results"};
-            if (argc > 3)
-                request.reference = argv[3];
-            if (argc > 4)
-                request.outputRoot = argv[4];
+            if (electronic) {
+                const auto product = vision::productByName(fs::path(argv[2]).u8string());
+                const auto mode = fs::path(argv[3]).u8string();
+                if (product==vision::Product::Round || (mode!="measure" && mode!="defect" && mode!="both"))
+                    throw std::invalid_argument("Invalid electronic recipe");
+                request.recipe = vision::makeRecipe(product, mode=="both" ? vision::InspectionMode::Both :
+                    mode=="measure" ? vision::InspectionMode::Measure : vision::InspectionMode::Defect);
+                request.folder=argv[4];
+                if (argc==6) request.outputRoot=argv[5];
+            } else {
+                if (argc > 3) request.reference = argv[3];
+                if (argc > 4) request.outputRoot = argv[4];
+            }
             std::size_t total = 0, done = 0;
             vision::BatchEvents events;
             events.started = [&](std::size_t count) { total = count; };
@@ -34,6 +46,14 @@ int main(int argc, char *argv[])
                               task.verdict == vision::Verdict::Ng ? " NG" : " ERROR");
                 if (!task.error.empty())
                     std::cout << " | " << task.error;
+                for (const auto &frame : task.frames) {
+                    if (frame.verdict != vision::Verdict::Ng) continue;
+                    std::cout << " | slot " << frame.slot;
+                    for (const auto &f : frame.result.findings)
+                        std::cout << " " << f.code << (f.pin ? "#"+std::to_string(f.pin) : "");
+                    for (const auto &m : frame.result.measurements)
+                        if (!m.passed()) std::cout << " " << m.name << "=" << (m.value ? std::to_string(*m.value) : "NA");
+                }
                 std::cout << std::endl;
             };
             const auto report = vision::runBatch(request, events);

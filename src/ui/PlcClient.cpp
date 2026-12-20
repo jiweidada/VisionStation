@@ -19,6 +19,12 @@ QString progressLabel(const plc::BatchStatus &status)
         return "搬运到载台";
     if (status.step == 9)
         return QString("夹紧 %1/4").arg(status.extended);
+    if (status.step == 10 && status.product) {
+        const QStringList phases{"准备扫描", "移位", "停稳拍照", "回零", "核对原点"};
+        return QString("盘 %1 · %2%3 · %4/%5 张").arg(status.saved+1)
+            .arg(status.slot ? QString("槽 %1 ").arg(status.slot) : "", phases.value(status.phase))
+            .arg(status.frames).arg(status.capacity);
+    }
     if (status.step == 10)
         return "拍照";
     if (status.waiting)
@@ -48,16 +54,19 @@ PlcClient::PlcClient(QObject *parent) : QObject(parent)
     });
 }
 
-QString PlcClient::prepare(int count)
+QString PlcClient::prepare(int count, vision::Product product)
 {
+    product_=product;
+    plc::configure(client_,product_);
     checked_ = stopping_ = stopSent_ = false;
     pending_ = Command::Poll;
     announced_ = 0;
+    tray_={};
     batch_ = QRandomGenerator::global()->generate();
     if (!batch_)
         batch_ = 1;
     count_ = quint16(count);
-    return QDir(plc::captureRoot()).filePath(QString("batch_%1").arg(batch_));
+    return QDir(plc::captureRoot(product_)).filePath(QString("batch_%1").arg(batch_));
 }
 
 // 工作线程已完成标定且可以接收图片后，才允许机械臂开始搬盘。
@@ -78,6 +87,10 @@ void PlcClient::submit(int sequence, Command decision)
     if (!active_ || sequence != announced_ || !announced_ ||
         (decision != Command::Ok && decision != Command::Ng && decision != Command::Error))
         return;
+    if (product_!=vision::Product::Round) {
+        if (!tray_.carrier || tray_.submitted!=Command::Poll) return;
+        tray_.submitted=decision;
+    }
     pending_ = decision;
     if (timer_.isActive())
         timer_.start(0);
@@ -123,7 +136,7 @@ void PlcClient::exchange(Command command)
         return;
     const auto parameter = command == Command::Start || command == Command::Stop ? count_ : announced_;
     auto *reply = command == Command::Poll
-                      ? client_.sendReadRequest(plc::readBatch(), plc::UnitId)
+                      ? client_.sendReadRequest(plc::readBatch(product_), plc::UnitId)
                       : client_.sendWriteRequest(plc::writeCommand(command, batch_, parameter), plc::UnitId);
     if (!reply) {
         fail(client_.errorString());
@@ -137,7 +150,7 @@ void PlcClient::exchange(Command command)
         if (reply->error() != QModbusDevice::NoError) {
             const auto code = reply->rawResult().exceptionCode();
             if (!checked_ && code == QModbusPdu::IllegalDataAddress)
-                fail("请在 Webots 重新加载新版 TrayTransfer，旧控制器不支持逐盘分拣。");
+                fail("当前 Webots 控制器不支持该寄存器范围，请核对产品和控制器版本。");
             else
                 fail(code == QModbusPdu::ServerDeviceBusy ? "请检查工位是否忙、处于手动模式或故障锁定。"
                                                          : reply->errorString());
@@ -154,9 +167,9 @@ void PlcClient::exchange(Command command)
 
 void PlcClient::receive(const QModbusDataUnit &r)
 {
-    const auto status = plc::decodeBatch(r);
+    const auto status = plc::decodeBatch(r,product_);
     if (!status) {
-        fail("PLC 寄存器或版本不匹配，请同时更新上位机和 Webots 控制器。");
+        fail("工位与配方不匹配，或收到了未拍齐、未回零的异常交接信号。已停止交接。");
         return;
     }
     if (status->state == BatchState::Fault) {
@@ -188,6 +201,17 @@ void PlcClient::receive(const QModbusDataUnit &r)
         fail("PLC 返回的批次不匹配。");
         return;
     }
+    // 发送判定或收到写寄存器应答，都不能当作已放盘。等待机械臂退开、进给结束。
+    if (tray_.carrier && status->remaining!=tray_.before) {
+        const bool ng=tray_.submitted==Command::Ng;
+        if ((!ng && tray_.submitted!=Command::Ok) || status->remaining+1!=tray_.before ||
+            status->stored!=tray_.occupied+int(ng)) {
+            fail("分拣反馈与本盘判定不一致，请检查输送带及 NG 台。");
+            return;
+        }
+        emit placed(batch_,announced_,tray_.carrier,ng ? status->stored : 0);
+        tray_={};
+    }
     if (status->state == BatchState::Stopped) {
         finish();
         emit stopped();
@@ -195,20 +219,27 @@ void PlcClient::receive(const QModbusDataUnit &r)
     }
     if (status->running()) {
         emit progress(status->saved, count_,
-                      QString("联机批次 %1    ·    %2    ·    已拍 %3 / %4    ·    NG 台已放 %5 盘")
+                      QString("批次 %1    ·    %2    ·    已拍齐 %3 / %4 盘    ·    NG 台 %5 盘")
                           .arg(batch_).arg(progressLabel(*status)).arg(status->saved)
                           .arg(count_).arg(status->stored));
         if (status->waiting && status->waiting != announced_) {
             if (status->waiting != announced_ + 1) {
-                fail("PLC 返回的照片序号不连续。");
+                fail("PLC 返回的载盘序号不连续。");
                 return;
+            }
+            if (product_!=vision::Product::Round) {
+                if (tray_.carrier || !status->remaining || r.value(25)+status->remaining!=plc::MaxTrays+1) {
+                    fail("上一盘尚未确认去向，或当前实物盘号与余料不符。");
+                    return;
+                }
+                tray_={r.value(25),status->remaining,status->stored,Command::Poll};
             }
             announced_ = status->waiting;
             emit imageReady(announced_);
         }
         return;
     }
-    if (!status->ready() || announced_ != count_) {
+    if (!status->ready() || announced_ != count_ || tray_.carrier) {
         fail("PLC 未完成逐盘分拣。");
         return;
     }

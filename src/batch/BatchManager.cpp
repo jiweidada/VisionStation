@@ -1,4 +1,5 @@
 #include "BatchManager.h"
+#include "ElectronicBatch.h"
 #include "execution/image/ImageIO.h"
 #include "execution/storage/BatchStorage.h"
 #include <algorithm>
@@ -28,24 +29,28 @@ std::vector<fs::path> listImages(const fs::path &folder)
 BatchReport runBatch(const BatchRequest &request, const BatchEvents &events)
 {
     // 启动时固定清单和标定结果。新加入的图片留到下一批。
+    const bool electronic = request.recipe.product != Product::Round;
+    if (electronic) validate(request.recipe);
     std::vector<fs::path> files;
     if (request.expected) {
         if (!events.awaitImage || request.expected > 999)
             throw std::invalid_argument("Invalid online batch");
         for (std::size_t i = 1; i <= request.expected; ++i) {
             const auto number = std::to_string(i);
-            files.push_back(request.folder / ("tray_" + std::string(3 - number.size(), '0') + number + ".png"));
+            files.push_back(request.folder / ("tray_" + std::string(3 - number.size(), '0') + number +
+                                               (electronic ? "" : ".png")));
         }
     } else {
-        files = listImages(request.folder);
+        files = electronic ? listTrays(request.folder) : listImages(request.folder);
     }
     if (files.empty())
-        throw std::runtime_error("No images in input folder");
-    // 参考图决定整批槽位坐标。标定失败时无法可靠判定任何一盘，直接结束本批。
-    const auto recipe = calibrateTray(readImage(request.reference));
+        throw std::runtime_error(electronic ? "未找到已发布的载盘目录" : "No images in input folder");
+    // 圆件用满盘参考图标定。电子件通过载台居中，按产品的相机配置检查单件。
+    const auto recipe = electronic ? TrayRecipe{} : calibrateTray(readImage(request.reference));
     BatchReport report;
+    report.recipe = request.recipe;
     report.total = files.size();
-    // 先给全部图片建档，此时每张图的三步状态都是 Pending。
+    // 先给全部载盘建档，每盘的读取、检测、保存状态都是 Pending。
     report.tasks.resize(files.size());
     for (std::size_t i = 0; i < files.size(); ++i)
         report.tasks[i].input = files[i];
@@ -53,7 +58,7 @@ BatchReport runBatch(const BatchRequest &request, const BatchEvents &events)
     if (events.started)
         events.started(report.total);
 
-    // 一次只推进一张图。停止后仍遍历剩余记录，明细表才能区分未执行和执行失败。
+    // 一次只推进一盘。停止后仍标记后续记录，明细表才能区分未执行和执行失败。
     std::size_t sequence = 0;
     for (auto &task : report.tasks) {
         ++sequence;
@@ -64,6 +69,12 @@ BatchReport runBatch(const BatchRequest &request, const BatchEvents &events)
             continue;
         }
         const auto &file = task.input;
+        if (electronic) {
+            processElectronicTray(task, report, events);
+            // 单件预览不触发分拣。整盘完成后才通知联机线程回写一次 OK、NG 或 ERROR。
+            if (events.completed) events.completed(task);
+            continue;
+        }
         // 按引用改动当前任务的对应字段，随后把最新状态通知界面。
         auto begin = [&](StepState &step) {
             step = StepState::Running;

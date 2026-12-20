@@ -42,6 +42,21 @@ static std::string csvField(std::string value)
     return quoted + '"';
 }
 
+void writePlacements(const fs::path &dir,const std::vector<TrayPlacement> &confirmed)
+{
+    // 只记录下位机已经完成的动作。没有回执的盘绝不根据视觉结论推测去向。
+    std::ofstream out(dir/"placements.csv",std::ios::binary);
+    out<<"\xEF\xBB\xBF"<<"plc_batch,tray,carrier,destination,ng_slot\r\n";
+    for (const auto &p:confirmed) {
+        out<<p.batch<<",tray_"<<std::setfill('0')<<std::setw(3)<<p.sequence<<','
+           <<char('A'+p.carrier-1)<<','<<(p.ngSlot ? "NG" : "BELT")<<',';
+        if (p.ngSlot) out<<p.ngSlot;
+        out<<"\r\n";
+    }
+    out.close();
+    if (!out) throw std::runtime_error("无法保存分拣反馈表");
+}
+
 static const char *stateName(StepState step)
 {
     switch (step) {
@@ -54,11 +69,60 @@ static const char *stateName(StepState step)
     return "unknown";
 }
 
+static const char *verdictName(Verdict verdict) {
+    switch (verdict) {
+    case Verdict::Ok: return "OK";
+    case Verdict::Ng: return "NG";
+    case Verdict::Error: return "ERROR";
+    default: return "SKIPPED";
+    }
+}
+
+static void writeElectronics(const BatchReport &report) {
+    const auto &recipe=report.recipe;
+    auto create = [&](const char *name, const char *columns) {
+        std::ofstream out(report.directory/name, std::ios::binary);
+        out << "\xEF\xBB\xBF" << "product,mode,tray,slot," << columns << "\r\n";
+        out << std::fixed << std::setprecision(5);
+        return out;
+    };
+    auto units = create("slots.csv", "verdict,summary,source,marked,error");
+    auto issues = create("findings.csv", "code,description,pin,x_px,y_px");
+    auto values = create("measurements.csv", "item,nominal_mm,lower_mm,upper_mm,value_mm,verdict");
+    for (const auto &task : report.tasks) {
+        for (const auto &frame : task.frames) {
+            auto prefix = std::string(spec(recipe.product).key) + "," + modeName(recipe.mode) + "," +
+                csvField(task.input.filename().u8string()) + "," + std::to_string(frame.slot) + ",";
+            const bool valid=frame.verdict==Verdict::Ok || frame.verdict==Verdict::Ng;
+            units << prefix << verdictName(frame.verdict) << ','
+                  << csvField(valid ? frame.result.summary() : "") << ','
+                  << csvField(fs::absolute(frame.input).u8string()) << ','
+                  << csvField(frame.marked.lexically_relative(report.directory).generic_u8string()) << ','
+                  << csvField(frame.error) << "\r\n";
+            for (const auto &f : frame.result.findings) {
+                issues << prefix << f.code << ',' << csvField(f.text) << ',';
+                if (f.pin) issues << f.pin;
+                issues << ',' << f.pixel.x << ',' << f.pixel.y << "\r\n";
+            }
+            for (const auto &m : frame.result.measurements) {
+                values << prefix << csvField(m.name) << ',' << m.nominal << ',' << m.lower << ',' << m.upper << ',';
+                if (m.value) values << *m.value;
+                values << ',' << (m.passed() ? "OK" : m.value ? "NG" : "NA") << "\r\n";
+            }
+        }
+    }
+    units.close(); issues.close(); values.close();
+    if (!units || !issues || !values) throw std::runtime_error("无法保存电子件明细或量测报告");
+}
+
 void writeReport(const BatchReport &report)
 {
     const auto path = report.directory / "results.csv";
     std::ofstream out(path, std::ios::binary);
-    out << "\xEF\xBB\xBF" << "batch,image,verdict,count,missing_slots,marked_image,read,inspect,save,error\r\n";
+    const bool electronic=report.recipe.product!=Product::Round;
+    out << "\xEF\xBB\xBF" << "batch,image,verdict,count,missing_slots,marked_image,read,inspect,save,error";
+    if (electronic) out << ",product,mode,ng_slots,expected_frames,source_batch,span_tol_mm,pitch_tol_mm,offset_tol_mm";
+    out << "\r\n";
     for (const auto &task : report.tasks) {
         out << csvField(report.directory.filename().u8string()) << ','
             << csvField(task.input.filename().u8string()) << ',';
@@ -70,12 +134,23 @@ void writeReport(const BatchReport &report)
             out << (task.verdict == Verdict::Ok ? "OK," : "NG,") << task.partCount << ',';
         for (std::size_t i = 0; i < task.missing.size(); ++i)
             out << (i ? "|" : "") << task.missing[i];
-        out << ',' << csvField(task.marked.filename().u8string()) << ','
+        out << ',' << csvField(electronic ? task.marked.lexically_relative(report.directory).generic_u8string()
+                                          : task.marked.filename().u8string()) << ','
             << stateName(task.read) << ',' << stateName(task.inspect) << ',' << stateName(task.save) << ','
-            << csvField(task.error) << "\r\n";
+            << csvField(task.error);
+        if (electronic) {
+            const auto &r=report.recipe;
+            out << ',' << spec(r.product).key << ',' << modeName(r.mode) << ',';
+            for (std::size_t i=0; i<task.rejected.size(); ++i)
+                out << (i ? "|" : "") << task.rejected[i];
+            out << ',' << spec(r.product).capacity << ',' << csvField(task.input.parent_path().filename().u8string())
+                << ',' << r.limits.span << ',' << r.limits.pitch << ',' << r.limits.offset;
+        }
+        out << "\r\n";
     }
     out.close();
     if (!out)
         throw std::runtime_error("Cannot save results: " + path.u8string());
+    if (electronic) writeElectronics(report);
 }
 } // namespace vision
