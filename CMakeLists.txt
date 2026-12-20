@@ -54,17 +54,31 @@ target_link_libraries(VisionStationCli PRIVATE BatchManager ${OpenCV_LIBS})
 set(samples "${CMAKE_CURRENT_SOURCE_DIR}/tests/samples/tray_missing_parts")
 option(BUILD_UI "Build the Qt Widgets workstation" ON)
 if(BUILD_UI)
-    find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets HINTS "D:/Qt6/6.5.3/msvc2019_64")
+    find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets SerialBus Network SerialPort
+        PATHS "D:/Qt6/6.5.3/msvc2019_64")
+    # 联机与手动调试共用寄存器协议。只有界面及其测试需要 Qt。
+    get_filename_component(capture_root "${CMAKE_CURRENT_SOURCE_DIR}/../FirstCamera/captures" ABSOLUTE)
+    add_library(StationLink STATIC
+        src/ui/PlcProtocol.h src/ui/PlcProtocol.cpp
+        src/ui/PlcClient.h src/ui/PlcClient.cpp
+        src/ui/ManualDialog.h src/ui/ManualDialog.cpp)
+    set_target_properties(StationLink PROPERTIES AUTOMOC ON)
+    target_compile_definitions(StationLink PRIVATE CAPTURE_ROOT="${capture_root}")
+    target_link_libraries(StationLink PUBLIC BatchManager Qt6::Widgets Qt6::SerialBus Qt6::Network Qt6::SerialPort)
+
     add_vision_executable(VisionStation src/ui/main.cpp)
-    target_sources(VisionStation PRIVATE src/ui/StationWindow.h src/ui/StationWindow.cpp
+    target_sources(VisionStation PRIVATE
+        src/ui/StationWindow.h src/ui/StationWindow.cpp
         src/ui/BatchWorker.h src/ui/BatchWorker.cpp)
     set_target_properties(VisionStation PROPERTIES AUTOMOC ON WIN32_EXECUTABLE ON)
     target_compile_definitions(VisionStation PRIVATE SAMPLE_DIR="${samples}")
-    target_link_libraries(VisionStation PRIVATE BatchManager Qt6::Widgets)
+    target_link_libraries(VisionStation PRIVATE StationLink)
+    configure_file(recipes/tray_4/webots_full.png "${CMAKE_CURRENT_BINARY_DIR}/webots_full.png" COPYONLY)
     if(WIN32)
         add_custom_command(TARGET VisionStation POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
                 "$<TARGET_FILE:Qt6::Core>" "$<TARGET_FILE:Qt6::Gui>" "$<TARGET_FILE:Qt6::Widgets>"
+                "$<TARGET_FILE:Qt6::SerialBus>" "$<TARGET_FILE:Qt6::Network>" "$<TARGET_FILE:Qt6::SerialPort>"
                 "$<TARGET_FILE_DIR:VisionStation>"
             COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:VisionStation>/platforms"
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
@@ -80,6 +94,18 @@ endforeach()
 
 include(CTest)
 if(BUILD_TESTING)
+    if(BUILD_UI)
+        # 只构造寄存器数据，离线验证批次交接和手动命令。
+        add_executable(PlcProtocolTest tests/PlcProtocolTest.cpp)
+        target_link_libraries(PlcProtocolTest PRIVATE StationLink)
+        add_dependencies(PlcProtocolTest VisionStation)
+        add_test(NAME plc_register_contract COMMAND PlcProtocolTest)
+
+        # 下发仿真动作，只在指定独立测试工位时显式构建运行。
+        add_executable(ManualDialogTest EXCLUDE_FROM_ALL tests/ManualDialogTest.cpp)
+        target_link_libraries(ManualDialogTest PRIVATE StationLink)
+        add_dependencies(ManualDialogTest VisionStation)
+    endif()
     add_vision_executable(SlotMarkingTest tests/SlotMarkingTest.cpp)
     add_test(NAME slot_marking_16_patterns COMMAND SlotMarkingTest)
     if(EXISTS "${samples}/tray_004.png" AND EXISTS "${samples}/tray_001.png")

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BatchWorker.h"
+#include "PlcClient.h"
 #include <QWidget>
 #include <array>
 
@@ -10,6 +11,7 @@ class QLineEdit;
 class QTableWidget;
 class QProgressBar;
 class QComboBox;
+class QSpinBox;
 class Preview;
 
 class StationWindow : public QWidget {
@@ -17,11 +19,12 @@ public:
     explicit StationWindow(QString outputRoot, QWidget *parent = nullptr);
     ~StationWindow() override;
     void start();
-    bool running() const { return worker_ != nullptr; }
+    bool running() const { return worker_ != nullptr || plc_.busy(); }
     bool complete() const { return !resultDir_.isEmpty() && !running(); }
     void selectRow(int row);
     void setFolder(const QString &path);
 private:
+    void runDetection();
     void chooseReference();
     void clearBatch(bool previewFirst = true);
     void setBusy(bool busy);
@@ -32,10 +35,14 @@ private:
     void showError(const QString &text);
 
     QString outputRoot_, resultDir_;
+    QString offlineFolder_;
+    PlcClient plc_{this};
+    QComboBox *source_;
+    QSpinBox *count_;
     BatchWorker *worker_ = nullptr;
     QLineEdit *folder_;
     QComboBox *recipe_;
-    QPushButton *browse_, *start_, *open_, *original_, *marked_;
+    QPushButton *browse_, *start_, *open_, *original_, *marked_, *debug_;
     QLabel *state_, *filename_, *progressText_, *footer_, *description_, *size_;
     QProgressBar *bar_;
     QTableWidget *table_;

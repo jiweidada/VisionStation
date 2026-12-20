@@ -1,4 +1,6 @@
 #include "StationWindow.h"
+#include "ManualDialog.h"
+#include "PlcProtocol.h"
 #include "execution/image/ImageIO.h"
 #include <QtWidgets>
 #include <QDesktopServices>
@@ -145,7 +147,25 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
     head->addWidget(label("VisionStation","font: bold 21px 'Segoe UI';color:white;"));
     head->addWidget(label("  /   载盘缺件检测","font-size:16px;color:#c9d7e8;"));
     head->addStretch();
-    head->addWidget(label("离线批量检测","color:#b6c6d9;"));
+    source_ = new QComboBox;
+    source_->setObjectName("source");
+    source_->addItems({"离线批量检测","Webots 联机采集"});
+    head->addWidget(source_);
+    count_ = new QSpinBox;
+    count_->setRange(1, plc::MaxTrays);
+    count_->setValue(3);
+    count_->setSuffix(" 盘");
+    count_->setToolTip("本批采集数量，每盘一张图");
+    count_->setStyleSheet("QSpinBox{background:white;border-radius:5px;padding:6px;min-width:82px;}");
+    count_->hide();
+    head->addWidget(count_);
+    debug_ = button("设备调试","manualDebug");
+    debug_->hide();
+    head->addWidget(debug_);
+    connect(debug_, &QPushButton::clicked, this, [this]{
+        ManualDialog dialog(this);
+        dialog.exec();
+    });
     state_ = label("●  就绪","background:#143e47;color:#75ead2;border-radius:13px;padding:5px 13px;");
     head->addWidget(state_);
     root->addWidget(header);
@@ -166,11 +186,13 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
     recipe_->setMinimumWidth(190);
     recipe_->setMaximumWidth(240);
     recipe_->addItem("四工位载盘 · 标准", QCoreApplication::applicationDirPath()+"/tray_001.png");
+    recipe_->addItem("四工位 · 气缸载台", QCoreApplication::applicationDirPath()+"/webots_full.png");
     recipe_->addItem("选择满盘参考图…");
     recipe_->setToolTip("用满盘图标定四个标准槽位，每批只标定一次");
     start_ = button("▶   启动检测","primary");
     start_->setMinimumWidth(128);
-    tools->addWidget(label("图片目录"));
+    auto *folderLabel = label("图片目录");
+    tools->addWidget(folderLabel);
     tools->addWidget(folder_,1);
     tools->addWidget(browse_);
     tools->addSpacing(8);
@@ -277,6 +299,35 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
     bottom->addWidget(open_);
     body->addLayout(bottom);
 
+    connect(source_, &QComboBox::currentIndexChanged, this, [this,folderLabel](int index){
+        const bool online = index == 1;
+        count_->setVisible(online);
+        debug_->setVisible(online);
+        browse_->setVisible(!online);
+        folderLabel->setText(online ? "采集目录" : "图片目录");
+        recipe_->setCurrentIndex(index);
+        if (online) offlineFolder_=folder_->text();
+        setFolder(online ? plc::captureRoot() : offlineFolder_);
+    });
+    connect(&plc_, &PlcClient::progress, this, [this](int saved,int total,const QString &status){
+        bar_->setRange(0,total);
+        bar_->setValue(saved);
+        progressText_->setText(QString("采集 %1 / %2").arg(saved).arg(total));
+        footer_->setText(status);
+    });
+    connect(&plc_, &PlcClient::ready, this, [this](const QString &path){
+        setFolder(path);
+        runDetection();
+    });
+    connect(&plc_, &PlcClient::failed, this, [this](const QString &error){
+        setBusy(false);
+        showError(error);
+    });
+    connect(&plc_, &PlcClient::stopped, this, [this]{
+        setBusy(false);
+        state_->setText("●  已停止");
+        footer_->setText("采集已停止，保留已存原图，未启动检测。");
+    });
     connect(browse_, &QPushButton::clicked, this, [this]{
         auto path = QFileDialog::getExistingDirectory(this,"选择待检图片目录",folder_->text());
         if (!path.isEmpty()) setFolder(path);
@@ -286,8 +337,9 @@ StationWindow::StationWindow(QString outputRoot, QWidget *parent)
         clearBatch();
     });
     connect(start_, &QPushButton::clicked, this, [this]{
-        if (!worker_) { start(); return; }
-        worker_->requestInterruption();
+        if (!running()) { start(); return; }
+        if (plc_.busy()) plc_.stop();
+        else worker_->requestInterruption();
         start_->setText("停止中…");
         start_->setEnabled(false);
     });
@@ -324,7 +376,7 @@ void StationWindow::chooseReference()
     const auto path = QFileDialog::getOpenFileName(this,"选择四个零件齐全的参考图",folder_->text(),
                                                     "图片 (*.png *.jpg *.bmp *.jpeg *.tif *.tiff)");
     if (path.isEmpty()) {
-        recipe_->setCurrentIndex(0);
+        recipe_->setCurrentIndex(source_->currentIndex());
         return;
     }
     int index = recipe_->findData(path);
@@ -355,6 +407,10 @@ void StationWindow::clearBatch(bool previewFirst)
     footer_->setText("按文件名顺序检测，单张失败后自动继续。");
     footer_->setToolTip({});
     start_->setEnabled(true);
+    if (source_->currentIndex()==1) {
+        footer_->setText("在 Webots 运行载台场景，设定盘数后启动。整批采集结束后自动检测。");
+        return;
+    }
     if (!previewFirst) return;
     try {
         const auto files = vision::listImages(filePath(folder_->text()));
@@ -375,6 +431,9 @@ void StationWindow::clearBatch(bool previewFirst)
 
 void StationWindow::setBusy(bool busy)
 {
+    debug_->setEnabled(!busy);
+    source_->setEnabled(!busy);
+    count_->setEnabled(!busy);
     folder_->setEnabled(!busy);
     browse_->setEnabled(!busy);
     recipe_->setEnabled(!busy);
@@ -388,7 +447,21 @@ void StationWindow::setBusy(bool busy)
 void StationWindow::start()
 {
     // 启动一次只创建一个后台任务。运行中重复点击由按钮逻辑转为停止请求。
-    if (worker_) return;
+    if (running()) return;
+    if (source_->currentIndex()==1) {
+        setFolder(plc::captureRoot());
+        setBusy(true);
+        state_->setText("●  采集中");
+        start_->setText("■   停止采集");
+        footer_->setText("连接 Webots 模拟 PLC…");
+        plc_.start(count_->value());
+        return;
+    }
+    runDetection();
+}
+
+void StationWindow::runDetection()
+{
     clearBatch(false);
     setBusy(true);
     state_->setText("●  检测中");

@@ -1,6 +1,12 @@
 .idea/
+.vs/
 cmake-build-*/
 build/
 out/
 CMakeUserPresets.json
 third_party/opencv/
+
+# 运行产生的批次图片和报告
+/results/
+/batch-tests/
+/captures/
