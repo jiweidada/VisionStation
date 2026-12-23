@@ -1,8 +1,6 @@
 #pragma once
 
-#include "BatchWorker.h"
-#include "PlcClient.h"
-#include "execution/storage/BatchStorage.h"
+#include "application/StationController.h"
 #include <QWidget>
 #include <array>
 
@@ -15,6 +13,7 @@ class QProgressBar;
 class QComboBox;
 class QSpinBox;
 class QVBoxLayout;
+class QHBoxLayout;
 class QCheckBox;
 class TrayMap;
 class ImageViewer;
@@ -23,11 +22,11 @@ class ProductDialog;
 class StationWindow : public QWidget {
     Q_OBJECT
 public:
-    explicit StationWindow(QString outputRoot, QWidget *parent = nullptr);
-    ~StationWindow() override;
+    explicit StationWindow(QString outputRoot, QWidget *parent = nullptr, QString databasePath = {});
     void start();
-    bool running() const { return worker_ != nullptr || plc_.busy(); }
-    bool complete() const { return !resultDir_.isEmpty() && !running() && runError_.isEmpty() && !stopped_; }
+    void checkRecovery();
+    bool running() const { return controller_.running(); }
+    bool complete() const { return controller_.complete(); }
     void selectRow(int row);
     void selectProduct(vision::Product product, vision::InspectionMode mode);
     void setFolder(const QString &path);
@@ -36,6 +35,16 @@ signals:
 protected:
     void resizeEvent(QResizeEvent *event) override;
 private:
+    void buildLayout();
+    QWidget *buildHeader();
+    QWidget *buildToolbar();
+    QWidget *buildPreview();
+    QWidget *buildResults();
+    void bindActions();
+    void buildManagement(QHBoxLayout *bottom);
+    void openHistory(const QString &key = {});
+    void refreshProfiles(qint64 selected);
+    void manageRecipes();
     vision::Product product() const;
     bool electronics() const { return product()!=vision::Product::Round; }
     vision::Recipe selectedRecipe() const;
@@ -50,26 +59,28 @@ private:
     void previewTray(const std::filesystem::path &folder);
     const vision::TaskRecord *activeTray() const;
     void showMeasurements(const vision::FrameRecord &frame);
-    void runDetection();
-    void finishRun();
+    void bindController();
+    void bindRecovery();
+    void updateRecovery();
+    void openRecovery();
+    void showPlacement(int sequence, int carrier, int ngSlot);
+    void showSummary();
     void chooseReference();
     void clearBatch(bool previewFirst = true);
     void setBusy(bool busy);
+    enum class Tone { Ready, Busy, Warning, Error };
+    void setStationState(const QString &text, Tone tone = Tone::Ready);
     void updateProgress();
     void showTask(const vision::TaskRecord &task);
     void addRow(const vision::TaskRecord &task);
     void display(bool original, bool keepView=false);
     void showError(const QString &text);
 
-    QString outputRoot_, resultDir_;
-    QString runError_;
-    bool stopped_ = false;
+    StationController controller_;
     bool compact_ = false;
-    int stored_ = 0;
-    PlcClient plc_{this};
     QComboBox *source_;
     QSpinBox *count_;
-    BatchWorker *worker_ = nullptr;
+    QLabel *folderLabel_;
     QLineEdit *folder_;
     QComboBox *recipe_;
     QComboBox *mode_;
@@ -85,13 +96,14 @@ private:
     vision::TaskRecord beforeRun_;
     QLabel *lotTitle_, *reading_;
     QPushButton *browse_, *start_, *open_, *original_, *marked_, *debug_;
+    QPushButton *recover_;
+    QPushButton *profiles_;
+    bool scanRecovery_ = false;
     QLabel *state_, *filename_, *progressText_, *footer_, *description_, *size_;
     QProgressBar *bar_;
     QTableWidget *table_;
     ImageViewer *preview_;
     std::array<QLabel *, 4> metrics_;
     std::array<QLabel *, 3> steps_;
-    std::vector<vision::TaskRecord> tasks_;
-    std::vector<vision::TrayPlacement> placements_;
-    int total_ = 0, ok_ = 0, ng_ = 0, failed_ = 0, saveErrors_ = 0;
+    int previewTotal_ = 0;
 };

@@ -69,6 +69,22 @@ inline void run(StationWindow &w,QString source,const QString &output) {
     auto *map=w.findChild<TrayMap *>();
     auto *embedded=w.findChild<ImageViewer *>("embeddedViewer");
     require(tree && embedded && map,"Missing review UI");
+    auto *recipe=w.findChild<QComboBox *>("recipe");
+    auto *mode=w.findChild<QComboBox *>("inspectionMode");
+    auto *limits=w.findChild<QPushButton *>("limits");
+    auto *start=w.findChild<QPushButton *>("primary");
+    require(!w.windowIcon().isNull() && start && !start->icon().isNull() && limits && !limits->icon().isNull(),
+            "Missing station toolbar icons");
+    auto checkToolbar=[&] {
+        require(recipe && recipe->isVisible() && mode && mode->isVisible() &&
+                recipe->width()>=170 && mode->width()>=115 &&
+                recipe->geometry().right()<mode->x() && mode->geometry().right()<limits->x() &&
+                limits->geometry().right()<start->x(), "Recipe and action controls overlap");
+        QStyleOptionComboBox option;
+        option.initFrom(mode);
+        const auto textRect=mode->style()->subControlRect(QStyle::CC_ComboBox,&option,QStyle::SC_ComboBoxEditField,mode);
+        require(textRect.width()>=mode->fontMetrics().horizontalAdvance(mode->currentText()), "Inspection mode is clipped");
+    };
     w.selectProduct(vision::Product::Lqfp48,vision::InspectionMode::Both);
     auto checkRun=[&]{
         w.start();
@@ -81,6 +97,8 @@ inline void run(StationWindow &w,QString source,const QString &output) {
     w.resize(1370,874);
     if(QDir(source+"/lqfp48").exists()) source+="/lqfp48";
     w.setFolder(source);
+    require(allThumbnailsReady(w),"Missing thumbnails before inspection");
+    save(w,"ready");
     // 第一条 NG 一出现就选中它。其余四盘到达以及批次结束都不应抢走选中项。
     auto pin=QObject::connect(tree,&QTreeWidget::itemExpanded,tree,[&](QTreeWidgetItem *item){
         if (w.running() && tree->topLevelItemCount()==2 && item->childCount())
@@ -88,6 +106,7 @@ inline void run(StationWindow &w,QString source,const QString &output) {
     });
     checkRun();
     QObject::disconnect(pin);
+    checkToolbar();
     require(tree->topLevelItemCount()==6,"Expected six actual trays");
     require(tree->currentItem()==tree->topLevelItem(1)->child(0) && map->currentIndex()==1,
             "Finishing a batch displaced an active review");
@@ -174,6 +193,17 @@ inline void run(StationWindow &w,QString source,const QString &output) {
     ok->click();
     require(dialog->isVisible() && dialog->windowTitle().contains("槽 03") &&
             sameImage(canvas->image(),source+"/tray_001/slot_03.png"),"Failed to open a good product");
+    // 已看过的盘有缩略图缓存。同名原图被另一张有效图片替换后，切回时仍须重新核对。
+    w.selectRow(1);
+    require(allThumbnailsReady(w),"Second tray thumbnails missing");
+    const auto replaced=fixture.path()+"/tray_001/slot_12.png";
+    require(QFile::remove(replaced) && QFile::copy(source+"/tray_001/slot_12.png",replaced),
+            "Failed to replace temporary thumbnail source");
+    w.selectRow(0);
+    auto *changed=map->findChild<QAbstractButton *>("slot_12");
+    require(changed && waitUntil([&] {return changed->toolTip().contains("原图内容已改变") && map->loaded(10);}) &&
+            !map->loaded(11) && map->verdict(11)==vision::Verdict::Ng,
+            "Replaced source exposed a stale thumbnail or changed a verdict");
     w.selectProduct(vision::Product::Round,vision::InspectionMode::Defect);
     require(!dialog->isVisible() && !map->isVisible() && !tree->isVisible() &&
             w.findChild<QTableWidget *>("trays")->isVisible(),"Round tray regression");
@@ -183,9 +213,47 @@ inline void run(StationWindow &w,QString source,const QString &output) {
     w.selectRow(5);
     require(allThumbnailsReady(w) && map->count()==16,"Small screen SOIC");
     save(w,"compact");
+    checkToolbar();
+    require(map->grab().toImage().pixelColor(2,2).lightness()>220 &&
+            inlineView->grab().toImage().pixelColor(2,2).lightness()>220,
+            "Tray and preview backgrounds should stay light");
     require(w.size()==QSize(1020,650),"Compact layout exceeds minimum window size");
     for (auto *b:map->findChildren<QAbstractButton *>())
         require(map->rect().contains(b->geometry()),"Grid clips product thumbnails");
+
+    auto *historyButton = w.findChild<QPushButton *>("openHistory");
+    require(historyButton && historyButton->isEnabled(),"Missing history entry");
+    historyButton->click();
+    auto *history = w.findChild<QWidget *>("history");
+    require(history && history->isWindow() && history->isVisible(),"History did not open");
+    auto *batches = history->findChild<QTableWidget *>("historyBatches");
+    require(batches && waitUntil([&] { return batches->rowCount() >= 3; }),"History used a different database");
+    history->close();
+    require(map->count()==16 && w.complete(),"History changed the current batch");
+
+    auto *logs = w.findChild<QPushButton *>("openJournal");
+    require(logs,"Missing logs entry");
+    logs->click();
+    auto *journal = w.findChild<QWidget *>("journalWindow");
+    require(journal && waitUntil([&] { return journal->isEnabled(); }),"Log window unavailable");
+    journal->findChild<QTabBar *>("journalTabs")->setCurrentIndex(1);
+    require(waitUntil([&] { return journal->isEnabled() &&
+        journal->findChild<QTableWidget *>("journalTable")->rowCount()>=6; }),"Missing production operations");
+    journal->close();
+    auto *profiles=w.findChild<QPushButton *>("openProfiles");
+    require(profiles && profiles->isEnabled(),"Missing profile entry");
+    QTimer::singleShot(0,&w,[&w] {
+        if (auto *dialog=w.findChild<QDialog *>("recipeWindow")) {
+            auto *apply=dialog->findChild<QPushButton *>("applyProfile");
+            if (apply && apply->isEnabled()) apply->click(); else dialog->reject();
+        }
+    });
+    profiles->click();
+    checkToolbar();
+    require(recipe->currentData(Qt::UserRole+2).toLongLong()>0 &&
+            recipe->currentData(Qt::UserRole+1).toInt()==int(vision::Product::Soic16),
+            "Main window did not switch to saved recipe");
+    save(w,"managed");
 }
 } // namespace review_test
 

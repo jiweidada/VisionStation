@@ -1,5 +1,6 @@
 // 仅供独立仿真工位手动运行。此用例下发真实的仿真调试命令，不加入默认 CTest。
 #include "ui/ManualDialog.h"
+#include "database/Journal.h"
 #include <QApplication>
 #include <QDir>
 #include <QLabel>
@@ -14,7 +15,12 @@ int main(int argc, char **argv)
     const QDir captures(qEnvironmentVariable("VISION_CAPTURE_ROOT"));
     if (!port || port == 1502 || !captures.exists("../controllers/TestGuard/TestGuard.exe"))
         return 10;
-    ManualDialog dialog(nullptr);
+    // 只写入独立测试工位，保留实际收到的互锁原因供验收时复查。
+    const auto file = captures.absoluteFilePath("../manual.db");
+    ManualDialog dialog(nullptr, vision::Product::Round,
+        [file](QString action, QString state, QString detail, QString alarm) {
+            station::Journal::record(file, action, "四孔圆件", state, {{"说明", detail}}, alarm);
+        });
     dialog.setAttribute(Qt::WA_DontShowOnScreen);
     dialog.show();
     auto button = [&](const char *id) { return dialog.findChild<QPushButton *>(id); };
@@ -54,5 +60,21 @@ int main(int argc, char **argv)
     });
     check.start(40);
     QTimer::singleShot(30000, &dialog, [&] { app.exit(16); });
-    return app.exec();
+    if (const int status = app.exec()) return status;
+    const auto alarms = station::Journal::read(file,{});
+    if (!alarms.error.isEmpty() || alarms.rows.size()!=1 || alarms.rows.front().code!="INTERLOCK" ||
+        !alarms.rows.front().message.contains("抬起")) return 17;
+    station::LogFilter filter;
+    filter.kind = station::LogKind::Operation;
+    const auto events = station::Journal::read(file,filter);
+    if (!events.error.isEmpty() || events.rows.size()!=10) return 18;
+    for (int i=0; i<5; ++i) {
+        const auto &sent = events.rows.at(9-i*2);
+        const auto &reply = events.rows.at(8-i*2);
+        const auto op = i==0 ? "MANUAL_MODE" : i==4 ? "AUTO_MODE" : "MANUAL_ACTION";
+        if (sent.code!=op || sent.result!="REQUESTED" || reply.code!=op ||
+            reply.result!=(i==2 ? "REJECTED" : "SUCCESS")) return 19;
+    }
+    std::cout << "Verified 5 manual requests, 5 responses and 1 interlock alarm" << std::endl;
+    return 0;
 }

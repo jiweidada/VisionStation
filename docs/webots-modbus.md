@@ -1,8 +1,10 @@
 # Webots 模拟 PLC 与上位机的批次交接
 
+自动联机对 FC16 关闭通信层重试。短暂断线后重建连接并读取 FC03，核对地址 0–13 的任务与模式、25 的实物号、27–29 的判定和进给状态，电子件另查 30–34。不会在重连时重新发送启动。只有确认同一盘仍处于待判定、没有先前写应答或判定回显且检测结果已持久化时，才允许补交原判定。[恢复规则及限制](recovery.md)
+
 ## 职责和数据
 
-Webots 的 TrayTransfer 控制器每个仿真步处理一次通信并推进设备动作。它管理六盘单向供料、六位 NG 暂存台、机械臂、四缸到位互锁和相机存图。Qt 的 [PlcClient](../src/ui/PlcClient.cpp) 发送批次命令，轮询状态。[PlcProtocol](../src/ui/PlcProtocol.cpp) 负责寄存器编解码和连接参数，自动采集与手动调试共用同一份协议。BatchManager 和算法层无需 Qt 或 Modbus。
+Webots 的 TrayTransfer 控制器每个仿真步处理一次通信并推进设备动作。它管理六盘单向供料、六位 NG 暂存台、机械臂、四缸到位互锁和相机存图。通信模块的 [PlcClient](../src/communication/PlcClient.cpp) 发送批次命令，轮询状态。[PlcProtocol](../src/communication/PlcProtocol.cpp) 负责寄存器编解码和连接参数，自动采集与手动调试共用同一份协议。BatchManager 和算法层无需 Qt 或 Modbus。
 
 
 ## 电子件整盘交接（协议 v3）

@@ -1,6 +1,18 @@
 # VisionStation · 载盘视觉检测与分拣
 
+**上位机界面**　主窗口、看图工具和历史复盘使用浅色主题。红框提示 NG，琥珀色提示异常，图像内容与判定保持原样。[配色、图标与界面复测](docs/appearance.md)
+
+**V2.0 稳定性优化**　上位机会核对分拣反馈，等数据提交后再发布 CSV。复检前会检查原图是否被换过。历史查询可按配方名称和版本筛选，操作日志可以直接搜「启动检测」。[七项改动和复测方法](docs/stability.md)
+
+**V2.0 第五、六阶段**　从「报警与日志」查看异常发生时间、处理经过和关联批次。进入「配方管理」新建、对比或恢复版本。在「历史查询」中打开本机已完成批次，点「换配方复检」，用同一批原图查看哪些细节和判定发生了变化。[操作步骤与数据库升级说明](docs/management.md)
+
+**V2.0 第四阶段**　点击上位机右下角的「历史查询」，按批次、产品、时间、配方版本、缺陷等条件筛选。双击批次，查看哪一盘、哪个槽位出了问题，切换原图和标注图，再核对量测与分拣回执。[历史查询和复盘方法](docs/history.md)
+
+**V2.0 第三阶段**　联机断线时保留当前任务并尝试重连。重新打开上位机时，使用「任务恢复」核对上次未结束的批次。确认状态一致后可以接续原批次。设备重置、盘号不符或证据不足时交给操作员处理。[恢复操作和复验方法](docs/recovery.md)
+
 C++17、Qt 6 Widgets 和 OpenCV 实现的工业视觉上位机。保留四孔圆件的整盘单拍，新增四款电子件的逐槽拍照、整盘检测和分拣。离线和联机共用检测代码。联机时每盘只回传一次判定。
+
+Qt 上位机默认连接 **MySQL 8.4 社区版**。每盘结果提交后才回传判定，放盘回执单独保存。原图、标注图和 CSV 保留在磁盘上。旧版 SQLite 文件仍可从「历史查询」只读打开。[安装、查库与迁移旧数据](docs/mysql.md)
 
 ![4056 充电板实测，D 盘 02 槽芯片装反，整盘进入 NG 台 03 位](docs/images/charger-inspection.png)
 
@@ -50,7 +62,7 @@ C++17、Qt 6 Widgets 和 OpenCV 实现的工业视觉上位机。保留四孔圆
 
 ## Windows 构建
 
-本地验证环境使用 Visual Studio 2022 x64、CMake 3.21 以上、Ninja、Qt 6.5.3 MSVC（Widgets、Network、Serial Bus 和 Serial Port）和 OpenCV 4.12.0。仓库不包含 Qt 和 OpenCV 二进制文件。
+本地验证环境使用 Visual Studio 2022 x64、CMake 3.21 以上、Ninja、Qt 6.5.3 MSVC（Widgets、Network、Serial Bus、Serial Port、SQL、SVG、QSQLITE 和 QSvg 插件及同版本 Qt Sources）、MySQL 8.4 和 OpenCV 4.12.0。Windows 构建会编译 QMYSQL 并复制驱动及客户端运行库。仓库不包含这些第三方二进制文件。
 
 从 [OpenCV 4.12.0 官方发布页](https://github.com/opencv/opencv/releases/tag/4.12.0) 下载 Windows 包，解压后按下表放置依赖。保留对应的许可证文件。
 
@@ -62,12 +74,14 @@ C++17、Qt 6 Widgets 和 OpenCV 实现的工业视觉上位机。保留四孔圆
 
 也可将 `OpenCV_DIR` 指向含有 `OpenCVConfig.cmake` 的目录，并确保运行时能找到对应 DLL。使用自定义 Qt 路径时，通过 `CMAKE_PREFIX_PATH` 指定 MSVC 套件目录。
 
-在已加载 MSVC x64 环境且可使用 Ninja 的 PowerShell 中运行以下命令。请按本机修改 Qt 路径。
+在已加载 MSVC x64 环境且可使用 Ninja 的 PowerShell 7.2 以上版本运行以下命令。请按本机修改 Qt 路径。首次执行安装脚本会下载 MySQL 社区版、创建本机实例和独立工位账号。仅编译时可用 `-SdkOnly`。
 
 ```powershell
+pwsh -File .\tools\Setup-MySql.ps1
 cmake --preset msvc-debug -DCMAKE_PREFIX_PATH="D:/Qt6/6.5.3/msvc2019_64"
 cmake --build --preset msvc-debug
 ctest --preset msvc-debug
+.\build\msvc-debug\VisionStation.exe --check-database | Out-Host
 .\build\msvc-debug\VisionStation.exe
 ```
 
@@ -77,12 +91,33 @@ ctest --preset msvc-debug
 .\build\msvc-debug\VisionStationCli.exe --batch .\tests\samples\tray_missing_parts
 ```
 
+### 单独编译和测试 PLC 通信
+
+`StationLink` 负责设备通信。只调试协议时，可以在独立目录构建通信库和寄存器测试，无需安装 OpenCV、Qt Widgets 或启动 Webots。
+
+```powershell
+cmake -S . -B build/communication -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_COMMUNICATION_ONLY=ON -DCMAKE_PREFIX_PATH="D:/Qt6/6.5.3/msvc2019_64"
+cmake --build build/communication
+ctest --test-dir build/communication --output-on-failure
+```
+
 ## 代码与验证
+
+想从一次实际操作了解上位机，可以从[按下启动后，一盘产品是怎么完成分拣的](docs/station-controller.md)开始。文中给出断点位置和联机复测方法。
 
 | 目录 | 职责 |
 | --- | --- |
-| [StationWindow](src/ui/StationWindow.cpp) · [BatchWorker](src/ui/BatchWorker.cpp) | Qt 主线程处理交互，工作线程串行处理图片，通过信号通知界面 |
-| [PlcProtocol](src/ui/PlcProtocol.cpp) · [PlcClient](src/ui/PlcClient.cpp) | 编解码寄存器、提交批次、轮询逐盘请求、回传判定并等待分拣完成 |
+| [StationWindow](src/ui/StationWindow.cpp) · [StationLayout](src/ui/StationLayout.cpp) | 接收操作，显示检测进度、图片和分拣去向，组织窗口布局 |
+| [StationController](src/application/StationController.cpp) | 协调启动、停止和收尾，等检测与联机任务都结束后才允许启动下一批 |
+| [StationBatch](src/application/StationBatch.cpp) · [BatchWorker](src/application/BatchWorker.cpp) | 控制器接收每盘结果并统计，工作线程串行读图、检测和保存 |
+| [StationSorting](src/application/StationSorting.cpp) | 控制器接收拍照通知、回传整盘判定，按放盘回执保存电子件分拣记录 |
+| [StationPersistence](src/application/StationPersistence.cpp) · [src/database](src/database) | 独立写入线程、MySQL 连接、配方快照、逐盘事务和回执保存 |
+| [HistoryRepository](src/database/HistoryRepository.cpp) · [历史界面](src/ui/history) | 独立只读查询、统计、CSV 导出、逐盘逐槽复盘和缺陷定位 |
+| [StationManagement](src/ui/StationManagement.cpp) · [日志与配方界面](src/ui/management) | 主窗口入口、报警处置、版本对比与复检结果展示 |
+| [Journal](src/database/Journal.cpp) · [RecipeStore](src/database/RecipeStore.cpp) · [Recheck](src/application/Recheck.cpp) | 三类记录的保存与检索、配方版本管理、按原盘序离线复检 |
+| [RecoveryManager](src/recovery/RecoveryManager.cpp) · [StationRecovery](src/application/StationRecovery.cpp) · [RecoveryStore](src/database/RecoveryStore.cpp) | 重连后核对现场、还原原批次、保护中断进度 |
+| [PlcProtocol](src/communication/PlcProtocol.cpp) · [PlcClient](src/communication/PlcClient.cpp) | 编解码寄存器、提交批次、轮询逐盘请求、回传判定并等待分拣完成 |
+| [ProductCatalog](shared/Product.cpp) | 通信和检测共用产品编号、目录名、每盘槽位数和图像规格 |
 | [ManualDialog](src/ui/ManualDialog.cpp) | 模式切换、19 个手动动作、设备位置与互锁提示 |
 | [src/batch](src/batch) | 逐盘调度，校验整组输入，维护整盘和单槽的状态 |
 | [src/execution](src/execution) | 图像读写、批次目录和 CSV 明细 |
@@ -92,6 +127,6 @@ ctest --preset msvc-debug
 | [ImageViewer](src/ui/ImageViewer.cpp) · [ProductDialog](src/ui/ProductDialog.cpp) | 图像缩放、平移、缺陷定位和单件大图 |
 | [tests](tests) | 样本、槽位匹配、批次异常、协议和界面测试 |
 
-默认配置包含 23 项 CTest 测试，覆盖四槽 16 种有无组合、电子件 204 张图片的三种检测配置、不完整载盘、坏图与中途停止、Qt 批次流程、逐槽回看及 PLC 报文校验。协议测试在内存中构造寄存器，无需连接 Webots。涉及实际仿真动作的手动调试测试需在独立工位运行。
+默认配置包含 29 项 CTest 测试，覆盖四槽 16 种有无组合、电子件 204 张图片的三种检测配置、不完整载盘、坏图与中途停止、Qt 批次流程、逐槽回看及 PLC 报文校验。[控制器测试](tests/StationControllerTest.cpp)验证开批和判定前的提交、断线与写入失败。[SQLite 重开测试](tests/StationDatabaseTest.cpp)让子进程在第 3 盘提交后直接退出，再由父进程独立查库。[恢复测试](tests/RecoveryTest.cpp)覆盖断线、进程重启、设备重置和核对时写库失败。[历史测试](tests/HistoryTest.cpp)覆盖跨页查询、同名批次、缺图和历史库只读保护。[管理测试](tests/ManagementTest.cpp)覆盖报警处置、日志查询、旧库升级、配方版本及原图复检。测试使用独立目录和本机临时端口，无需启动 Webots。涉及仿真动作的手动调试测试在独立工位运行。
 
 圆件算法从满盘参考图标定槽位，用亮度和连通域中心匹配零件。样本只覆盖固定机位下的功能验证。更换机位、图像尺寸或照明后需要重新标定，并复核灰度阈值、匹配距离和标注半径。

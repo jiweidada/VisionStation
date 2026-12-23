@@ -1,4 +1,5 @@
 #include "ImageViewer.h"
+#include "Theme.h"
 #include <QtWidgets>
 #include <algorithm>
 #include <cmath>
@@ -79,12 +80,9 @@ void ImageCanvas::locate(QPointF pixel) {
 
 void ImageCanvas::paintEvent(QPaintEvent *) {
     QPainter p(this);
-    p.fillRect(rect(),QColor("#142132"));
-    p.setPen(QColor("#26364a"));
-    for (int x=8;x<width();x+=16)
-        for (int y=8;y<height();y+=16) p.drawPoint(x,y);
+    p.fillRect(rect(),QColor("#f5f5f5"));
     if (image_.isNull()) {
-        p.setPen(QColor("#afbdce"));
+        p.setPen(QColor("#696969"));
         p.drawText(rect(),Qt::AlignCenter,"暂无图像");
         return;
     }
@@ -138,21 +136,38 @@ ImageViewer::ImageViewer(QWidget *parent) : QWidget(parent) {
     canvas_->installEventFilter(this);
     layout->addWidget(canvas_,1);
     auto *bar=new QFrame;
+    bar->setObjectName("zoomBar");
     bar->setStyleSheet(R"(
-        QFrame {background:#142132;}
-        QPushButton {min-height:23px;padding:0 6px;font-size:12px;background:#22364b;
-            border:1px solid #37516a;color:#e4eff8;border-radius:4px;}
-        QPushButton:hover {background:#34536b;color:white;border-color:#56c9ba;}
-        QPushButton:disabled {background:#1c3043;color:#8b9db0;border-color:#283e53;}
-        QLabel {font:13px 'Consolas';color:#d1e2ef;}
+        QFrame#zoomBar {background:#f5f5f5;}
+        QFrame#zoomTools {background:white;border:1px solid #dedede;border-radius:15px;}
+        QPushButton {min-height:22px;padding:0 5px;font-size:12px;background:transparent;
+            border:1px solid transparent;color:#272727;border-radius:10px;}
+        QPushButton:hover {background:#efefef;}
+        QPushButton:pressed {background:#e2e2e2;}
+        QPushButton:focus {border-color:#888;}
+        QPushButton:disabled,QLabel:disabled {color:#909090;}
+        QLabel {font:13px 'Consolas';color:#303030;}
+        QFrame#divider {background:#e2e2e2;}
     )");
-    auto *tools=new QHBoxLayout(bar);
-    tools->setContentsMargins(2,1,2,6);
-    tools->setSpacing(4);
-    tools->addStretch();
+    auto *row=new QHBoxLayout(bar);
+    row->setContentsMargins(2,1,2,8);
+    auto *group=new QFrame;
+    group->setObjectName("zoomTools");
+    row->addWidget(group,0,Qt::AlignCenter);
+    auto *tools=new QHBoxLayout(group);
+    tools->setContentsMargins(4,2,4,2);
+    tools->setSpacing(2);
     auto tool=[&](const char *id, const char *text,const char *hint, auto fn) {
         auto *b=new QPushButton(text);
         b->setObjectName(id);
+        const QByteArray toolId(id);
+        if (toolId=="minus" || toolId=="plus" || toolId=="fit") {
+            b->setText({});
+            b->setFixedWidth(29);
+            stationui::decorate(b,toolId=="fit" ? "scan" : id,stationui::ink,15);
+        } else if (toolId=="locate") {
+            stationui::decorate(b,"crosshair",stationui::ink,15);
+        }
         b->setToolTip(hint);
         b->setAccessibleName(hint);
         b->setCursor(Qt::PointingHandCursor);
@@ -168,12 +183,15 @@ ImageViewer::ImageViewer(QWidget *parent) : QWidget(parent) {
     ratio_->setAlignment(Qt::AlignCenter);
     tools->addWidget(ratio_);
     tool("plus","＋","放大",[this]{canvas_->zoomBy(1.25,canvas_->rect().center());});
+    auto *divider=new QFrame;
+    divider->setObjectName("divider");
+    divider->setFixedSize(1,14);
+    tools->addWidget(divider);
     tool("actual","1:1","按原始像素显示",[this]{canvas_->actualSize();});
     tool("fit","适应","完整显示图片，双击图片也可复位",[this]{canvas_->fit();});
     locate_=tool("locate","定位缺陷","放大到算法标出的缺陷位置",[this]{
         if (target_) canvas_->locate(*target_);
     });
-    tools->addStretch();
     layout->addWidget(bar);
     connect(canvas_,&ImageCanvas::viewChanged,this,[this,bar]{
         const bool loaded=!canvas_->image().isNull();

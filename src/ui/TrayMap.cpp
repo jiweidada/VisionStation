@@ -1,4 +1,6 @@
 #include "TrayMap.h"
+#include "Theme.h"
+#include "database/SourceEvidence.h"
 #include <QtWidgets>
 #include <algorithm>
 
@@ -46,20 +48,22 @@ public:
     Verdict verdict;
     QString number,state;
     QImage image;
-    bool selected=false, unavailable=false;
+    bool selected=false, unavailable=false, changed=false;
 
 protected:
     void paintEvent(QPaintEvent *) override {
         const bool ng=verdict==Verdict::Ng, error=verdict==Verdict::Error;
-        const QColor tint(ng ? "#ff8378" : error ? "#f6bd60" : verdict==Verdict::Ok ? "#60d9bb" : "#b2c4d5");
-        const QColor bg(ng ? "#492b32" : error ? "#483823" : "#20354b");
+        const bool ok=verdict==Verdict::Ok;
+        const QColor tint(ng ? stationui::negative : error ? stationui::warning :
+                          ok ? stationui::positive : stationui::ink);
+        const QColor surface(ng ? "#fff1f3" : error ? "#fff5e2" : ok ? "#eaf7f0" : "#efefef");
+        const QColor edge(ng ? "#efb1bc" : error ? "#eac689" : "#dfdfdf");
         const auto bounds=QRectF(rect()).adjusted(1,1,-1,-1);
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing);
-        p.setBrush(underMouse() ? bg.lighter(122) : bg);
-        p.setPen(QPen(selected ? QColor("#f3fbff") : ng || error ? tint :
-                      (underMouse() || hasFocus()) ? QColor("#73ccb8") : QColor("#344c63"),selected ? 2. : 1.));
-        p.drawRoundedRect(bounds,5,5);
+        p.setBrush((selected || ng || error) ? surface : QColor(Qt::white));
+        p.setPen(QPen((selected || underMouse() || hasFocus()) ? tint : edge,selected ? 2. : 1.));
+        p.drawRoundedRect(bounds,7,7);
 
         const int caption=height()<50 ? 14 : 18;
         QRect area=rect().adjusted(4,4,-4,-caption);
@@ -69,21 +73,16 @@ protected:
             p.setRenderHint(QPainter::SmoothPixmapTransform);
             p.drawImage(box,image);
         } else {
-            p.setPen(QColor("#b8cad8"));
+            p.setPen(QColor(changed ? stationui::warning : "#666666"));
             auto font=p.font();font.setPixelSize(11);p.setFont(font);
-            p.drawText(area,Qt::AlignCenter,unavailable ? "无图" : "…");
+            p.drawText(area,Qt::AlignCenter,changed ? "已换图" : unavailable ? "无图" : "…");
         }
         const auto bar=QRect(4,height()-caption-1,width()-8,caption);
         auto f=p.font();
         f.setPixelSize(width()<58 || height()<50 ? 10 : 12);
         f.setBold(true);
         p.setFont(f);
-        if (selected) {
-            p.setPen(Qt::NoPen);
-            p.setBrush(tint);
-            p.drawRoundedRect(QRectF(bar).adjusted(-1,0,1,-1),2,2);
-            p.setPen(QColor("#102232"));
-        } else p.setPen(tint);
+        p.setPen(tint);
         p.drawText(bar,Qt::AlignCenter,number+" "+state);
     }
     void enterEvent(QEnterEvent *e) override { QAbstractButton::enterEvent(e); update(); }
@@ -93,8 +92,8 @@ protected:
 TrayMap::TrayMap(QWidget *parent) : QWidget(parent) {
     setObjectName("trayMap");
     setAttribute(Qt::WA_StyledBackground,true);
-    setStyleSheet("QWidget#trayMap{background:#0e1d2d;border-right:1px solid #344960;}"
-                  "QWidget#trayMap QLabel{color:#bcd0e2;font-size:12px;}");
+    setStyleSheet("QWidget#trayMap{background:#fafafa;border-right:1px solid #e5e5e5;}"
+                  "QWidget#trayMap QLabel{color:#5d5d5d;font-size:12px;}");
     setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
     setMinimumWidth(192);
     decoder_.setMaxThreadCount(2);
@@ -143,13 +142,16 @@ void TrayMap::load(vision::Product product,const vision::TaskRecord &tray) {
     summary_->setText(tray.verdict==Verdict::Error ? "异常" :
                       tray.verdict==Verdict::Pending ? "待检" :
                       tray.rejected.empty() ? "全部 OK" : QString("%1 NG").arg(tray.rejected.size()));
+    summary_->setStyleSheet(QString("font-weight:600;color:%1").arg(
+        tray.verdict==Verdict::Error ? stationui::warning : tray.verdict==Verdict::Pending ? stationui::ink :
+        tray.rejected.empty() ? stationui::positive : stationui::negative));
     for (int i=0;i<n;++i) {
         const auto &frame=tray.frames[i];
         auto *tile=new SlotTile(frame);
         tiles_.append(tile);
         grid_->addWidget(tile,(frame.slot-1)/cols,(frame.slot-1)%cols);
         connect(tile,&QAbstractButton::clicked,this,[this,i]{emit activated(i);});
-        thumbnail(QString::fromStdWString(frame.input.wstring()),i);
+        thumbnail(frame,i);
     }
 }
 
@@ -172,25 +174,41 @@ Verdict TrayMap::verdict(int index) const {
     return index>=0 && index<count() ? tiles_[index]->verdict : Verdict::Pending;
 }
 
-void TrayMap::thumbnail(const QString &path, int index) {
-    if (const auto *cached=cache_.object(path)) {
-        tiles_[index]->image=*cached;
-        return;
-    }
-    // 解码和缩放不占用界面线程。快速切盘时，旧任务即便晚返回也不能填进新盘。
-    decoder_.start([this,path,index,id=generation_]{
-        QImageReader reader(path);
-        const auto size=reader.size();
-        if (size.isValid()) reader.setScaledSize(size.scaled(272,184,Qt::KeepAspectRatio));
-        const QImage image=reader.read();
-        QMetaObject::invokeMethod(this,[this,id,index,path,image]{
+void TrayMap::thumbnail(const vision::FrameRecord &frame, int index) {
+    const auto path=QString::fromStdWString(frame.input.wstring());
+    const auto digest=QString::fromStdString(frame.source.sha256);
+    const auto *cached=digest.isEmpty() ? nullptr : cache_.object(digest);
+    // 每次切盘都先核对当前文件。缓存只省去解码，不跳过校验，待检预览也不会污染缓存。
+    decoder_.start([this,path,index,digest,prior=cached ? *cached : QImage{},id=generation_]{
+        QFile file(path);
+        QImage image;
+        bool changed=false;
+        if (file.open(QIODevice::ReadOnly)) {
+            QBuffer data;
+            data.setData(file.readAll());
+            changed=!digest.isEmpty() && station::sourceDigest(data.data())!=digest;
+            if (!changed && !prior.isNull()) {
+                image=prior;
+            } else if (!changed && data.open(QIODevice::ReadOnly)) {
+                QImageReader reader(&data);
+                const auto size=reader.size();
+                if (size.isValid()) reader.setScaledSize(size.scaled(272,184,Qt::KeepAspectRatio));
+                image=reader.read();
+            }
+        }
+        QMetaObject::invokeMethod(this,[this,id,index,digest,image,changed]{
             if (id!=generation_) return;
             auto *tile=tiles_[index];
             tile->image=image;
             tile->unavailable=image.isNull();
+            tile->changed=changed;
+            if (changed) {
+                tile->setToolTip("原图内容已改变，已隐藏当前文件");
+                tile->setAccessibleDescription(tile->toolTip());
+            }
             tile->update();
-            if (!image.isNull())
-                cache_.insert(path,new QImage(image),int(image.sizeInBytes()/1024)+1);
+            if (!image.isNull() && !digest.isEmpty() && !cache_.contains(digest))
+                cache_.insert(digest,new QImage(image),int(image.sizeInBytes()/1024)+1);
         },Qt::QueuedConnection);
     });
 }

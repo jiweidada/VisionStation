@@ -2,12 +2,16 @@
 
 #include "tray_missing_parts/TrayDetector.h"
 #include "electronics/Inspection.h"
+#include "SourceStamp.h"
 #include <filesystem>
+#include <cstdint>
 #include <functional>
 #include <string>
 #include <vector>
 
 namespace vision {
+
+struct TaskRecord;
 
 struct BatchRequest {
     std::filesystem::path folder;
@@ -15,6 +19,9 @@ struct BatchRequest {
     std::filesystem::path outputRoot;
     std::size_t expected = 0; // 零为离线目录，非零表示联机计划盘数
     Recipe recipe;
+    std::filesystem::path resumeDirectory;
+    std::vector<TaskRecord> restored;
+    std::vector<std::filesystem::path> recordedInputs; // 复检按原批次盘序读取，避免把后来新增的盘混进来
 };
 
 // 以盘为交接单位。缺件或尺寸超差是 NG，缺图、坏图或算法异常才是 Error。
@@ -40,6 +47,7 @@ struct FrameRecord {
     Verdict verdict = Verdict::Pending;
     UnitResult result;
     std::string error;
+    SourceStamp source;
 };
 
 // 一个任务对应一盘。四孔盘只有一张原图，电子件盘有多张近照，但只能回传一次结论。
@@ -55,6 +63,7 @@ struct TaskRecord {
     std::string error;
     std::vector<FrameRecord> frames;
     std::vector<int> rejected; // 所有 NG 槽位。missing 只记录整件缺失
+    SourceStamp source;
 };
 
 struct BatchReport {
@@ -78,6 +87,11 @@ struct BatchEvents {
     std::function<bool()> stopRequested;
     // 每盘只等一次，收到完整目录发布信号前，不读图、不检测。
     std::function<bool(std::size_t)> awaitImage;
+    // 路径和清单确定后、处理第一盘之前，允许上位机先保存本次运行。
+    std::function<void(const std::filesystem::path &, std::size_t)> prepared;
+    std::function<bool()> deferExport;
+    // 记录与解码器完全相同的字节，不在入库时按路径重新打开图片。
+    std::function<SourceStamp(const std::filesystem::path &, const std::vector<std::uint8_t> &)> fingerprint;
 };
 
 // 同步串行执行，调用方决定在哪个线程运行。回调只在当前任务内借用数据。

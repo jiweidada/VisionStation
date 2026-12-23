@@ -32,7 +32,11 @@ BatchReport runBatch(const BatchRequest &request, const BatchEvents &events)
     const bool electronic = request.recipe.product != Product::Round;
     if (electronic) validate(request.recipe);
     std::vector<fs::path> files;
-    if (request.expected) {
+    if (!request.recordedInputs.empty()) {
+        if (request.expected || !request.resumeDirectory.empty())
+            throw std::invalid_argument("复检不能同时指定联机或恢复任务");
+        files = request.recordedInputs;
+    } else if (request.expected) {
         if (!events.awaitImage || request.expected > 999)
             throw std::invalid_argument("Invalid online batch");
         for (std::size_t i = 1; i <= request.expected; ++i) {
@@ -54,7 +58,26 @@ BatchReport runBatch(const BatchRequest &request, const BatchEvents &events)
     report.tasks.resize(files.size());
     for (std::size_t i = 0; i < files.size(); ++i)
         report.tasks[i].input = files[i];
-    report.directory = createBatchDirectory(request.outputRoot);
+    if (!request.resumeDirectory.empty()) {
+        if (!request.expected || request.restored.size() > files.size() ||
+            !fs::is_directory(request.resumeDirectory))
+            throw std::runtime_error("原批次目录或进度无效");
+        report.directory = request.resumeDirectory;
+        for (std::size_t i = 0; i < request.restored.size(); ++i) {
+            const auto &old = request.restored[i];
+            if (old.input.lexically_normal() != files[i].lexically_normal() || old.verdict == Verdict::Pending)
+                throw std::runtime_error("原批次图片来源或检测记录不一致");
+            report.tasks[i] = old;
+            if (old.verdict == Verdict::Ok) ++report.ok;
+            else if (old.verdict == Verdict::Ng) ++report.ng;
+            else ++report.failed;
+            if (old.save == StepState::Failed) ++report.saveErrors;
+        }
+    } else {
+        report.directory = createBatchDirectory(request.outputRoot);
+    }
+    if (events.prepared)
+        events.prepared(report.directory, report.total);
     if (events.started)
         events.started(report.total);
 
@@ -62,6 +85,8 @@ BatchReport runBatch(const BatchRequest &request, const BatchEvents &events)
     std::size_t sequence = 0;
     for (auto &task : report.tasks) {
         ++sequence;
+        if (sequence <= request.restored.size())
+            continue;
         if (report.stopped || (events.stopRequested && events.stopRequested()) ||
             (request.expected && !events.awaitImage(sequence))) {
             report.stopped = true;
@@ -84,7 +109,9 @@ BatchReport runBatch(const BatchRequest &request, const BatchEvents &events)
         TrayResult result;
         begin(task.read);
         try {
-            const auto image = readImage(file);
+            const auto image = readImage(file, [&](const auto &bytes) {
+                if (events.fingerprint) task.source = events.fingerprint(file, bytes);
+            });
             task.read = StepState::Succeeded;
             begin(task.inspect);
             result = inspectTray(image, recipe);
@@ -132,7 +159,8 @@ BatchReport runBatch(const BatchRequest &request, const BatchEvents &events)
         if (events.completed)
             events.completed(task);
     }
-    writeReport(report);
+    if (!events.deferExport || !events.deferExport())
+        writeReport(report);
     return report;
 }
 } // namespace vision

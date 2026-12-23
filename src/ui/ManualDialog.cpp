@@ -1,4 +1,5 @@
 #include "ManualDialog.h"
+#include "Theme.h"
 #include <QtWidgets>
 
 using plc::Command;
@@ -25,32 +26,35 @@ const QStringList reasons{"",
                           "本盘还没有存图"};
 } // namespace
 
-ManualDialog::ManualDialog(QWidget *parent, vision::Product product) : QDialog(parent),product_(product)
+ManualDialog::ManualDialog(QWidget *parent, vision::Product product, Recorder recorder)
+    : QDialog(parent),product_(product),record_(std::move(recorder))
 {
     setWindowTitle(QString("Webots  ·  %1  ·  设备调试  ·  %2").arg(vision::spec(product).name).arg(plc::port(product)));
     setMinimumWidth(690);
-    setStyleSheet(R"(
-        QDialog {background:#f3f6f9;}
-        QWidget {color:#182d42;font:14px "Microsoft YaHei UI";}
-        QGroupBox {font-weight:600;border:1px solid #d5e1ea;border-radius:8px;margin-top:12px;padding-top:12px;}
+    setStyleSheet(stationui::controls()+R"(
+        QDialog {background:#f5f5f5;}
+        QWidget {color:#212121;font:14px "Microsoft YaHei UI";}
+        QGroupBox {font-weight:600;border:1px solid #dedede;border-radius:8px;margin-top:12px;padding-top:12px;}
         QGroupBox::title {left:12px;}
-        QPushButton {background:white;border:1px solid #cfdae5;border-radius:6px;padding:0 12px;min-height:35px;}
-        QPushButton:hover {border-color:#138a86;background:#eaf9f7;}
-        QPushButton:pressed {background:#d6f4ef;}
-        QPushButton:disabled {color:#8292a3;background:#eef2f6;}
-        QPushButton#enterManual:enabled,QPushButton#enterAuto:enabled {background:#007e76;color:white;}
+        QPushButton {background:white;border:1px solid #dbdbdb;border-radius:6px;padding:0 12px;min-height:35px;}
+        QPushButton:hover {border-color:#909090;background:#f3f3f3;}
+        QPushButton:pressed {background:#efefef;}
+        QPushButton:disabled {color:#888888;background:#f7f7f7;}
+        QPushButton#enterManual:enabled,QPushButton#enterAuto:enabled {background:#0d0d0d;color:white;}
     )");
     auto *box = new QVBoxLayout(this);
     box->setContentsMargins(20, 16, 20, 16);
     box->setSpacing(10);
     auto *top = new QHBoxLayout;
     mode_ = new QLabel("连接工位中…");
-    mode_->setStyleSheet("font-weight:600;font-size:17px;color:#126563");
+    mode_->setStyleSheet("font-weight:600;font-size:17px;color:#212121");
     top->addWidget(mode_, 1);
     manual_ = new QPushButton("进入手动");
     manual_->setObjectName("enterManual");
+    stationui::decorateAction(manual_);
     automatic_ = new QPushButton("切回自动");
     automatic_->setObjectName("enterAuto");
+    stationui::decorateAction(automatic_);
     top->addWidget(manual_);
     top->addWidget(automatic_);
     box->addLayout(top);
@@ -81,11 +85,12 @@ ManualDialog::ManualDialog(QWidget *parent, vision::Product product) : QDialog(p
     result_->setObjectName("manualResult");
     result_->setWordWrap(true);
     result_->setMinimumHeight(44);
-    result_->setStyleSheet("background:#e2eef6;padding:8px;border-radius:6px;");
+    result_->setStyleSheet("background:#eaeaea;padding:8px;border-radius:6px;");
     box->addWidget(result_);
     auto *row = new QHBoxLayout;
     row->addWidget(new QLabel("关闭窗口会保留工位模式，自动采集前请切回自动。"), 1);
     folder_ = new QPushButton("打开手动原图");
+    stationui::decorate(folder_,"folder-open");
     row->addWidget(folder_);
     box->addLayout(row);
     connect(folder_, &QPushButton::clicked, this, [this] {
@@ -113,6 +118,8 @@ ManualDialog::ManualDialog(QWidget *parent, vision::Product product) : QDialog(p
 
 ManualDialog::~ManualDialog()
 {
+    if (record_ && tracked_)
+        record_(operation_, "UNKNOWN", "调试窗口关闭，指令尚未收到最终反馈", {});
     poll_.stop();
     client_.disconnect(this);
     client_.disconnectDevice();
@@ -128,6 +135,11 @@ void ManualDialog::disableControls()
 
 void ManualDialog::offline(const QString &text)
 {
+    if (record_ && !reported_) {
+        record_(tracked_ ? operation_ : "MANUAL_LINK", "UNKNOWN", text, "MANUAL_LINK");
+        tracked_ = 0;
+        reported_ = true;
+    }
     online_ = false;
     poll_.stop();
     disableControls();
@@ -154,6 +166,11 @@ void ManualDialog::exchange(Command command, int action)
     if (writing) {
         disableControls();
         pendingId_ = plc::nextRequest(lastId_);
+        tracked_ = pendingId_;
+        operation_ = command == Command::Manual ? "MANUAL_MODE" :
+                     command == Command::Auto ? "AUTO_MODE" : "MANUAL_ACTION";
+        if (record_) record_(operation_,"REQUESTED",QString("请求 %1  %2").arg(tracked_)
+                             .arg(actionNames.value(action-1,"模式切换")), {});
         reply =
             client_.sendWriteRequest(plc::writeCommand(command, pendingId_, quint16(action)), plc::UnitId);
     } else
@@ -183,6 +200,7 @@ void ManualDialog::exchange(Command command, int action)
             queuedOp_ = Command::Poll;
             if (previous != lastId_ || !(manual_->isEnabled() || automatic_->isEnabled())) {
                 result_->setText("工位状态已变化，本次操作未发送。");
+                if (record_) record_("MANUAL_ACTION","CANCELLED",result_->text(),{});
             } else {
                 exchange(next, queuedAction_);
                 return;
@@ -236,6 +254,21 @@ void ManualDialog::showState(const QModbusDataUnit &r)
         result_->setText("已完成 · " + name);
     else
         result_->setText("已连接。进入手动模式后，每次点击执行一个动作。");
+    if (record_ && fault && !reported_) {
+        record_(tracked_ ? operation_ : "MANUAL_LINK", "FAILED", result_->text(),
+                QString("PLC_%1").arg(status->batch.fault,2,10,QChar('0')));
+        tracked_ = 0;
+        reported_ = true;
+    }
+    if (record_ && tracked_ && !busy) {
+        const bool rejected = status->state == ManualState::Rejected;
+        const bool accepted = !rejected && lastId_ == tracked_ &&
+            (operation_ == "MANUAL_MODE" ? manual : operation_ == "AUTO_MODE" ? !manual :
+             status->state == ManualState::Completed);
+        record_(operation_, rejected ? "REJECTED" : accepted ? "SUCCESS" : "UNKNOWN",
+                QString("请求 %1  %2").arg(tracked_).arg(result_->text()), rejected ? "INTERLOCK" : "");
+        tracked_ = 0;
+    }
     const bool idle = !busy && !fault;
     manual_->setEnabled(idle && !manual);
     automatic_->setEnabled(idle && manual);

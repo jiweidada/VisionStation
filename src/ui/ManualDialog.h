@@ -1,9 +1,10 @@
 #pragma once
-#include "PlcProtocol.h"
+#include "communication/PlcProtocol.h"
 #include <QDialog>
 #include <QModbusTcpClient>
 #include <QTimer>
 #include <array>
+#include <functional>
 
 class QLabel;
 class QPushButton;
@@ -11,7 +12,8 @@ class QPushButton;
 // 调试只发动作号，最终裁决和互锁均在 Webots 控制器。
 class ManualDialog final : public QDialog {
 public:
-    explicit ManualDialog(QWidget *parent, vision::Product product = vision::Product::Round);
+    using Recorder = std::function<void(QString,QString,QString,QString)>;
+    explicit ManualDialog(QWidget *parent, vision::Product product = vision::Product::Round, Recorder recorder = {});
     ~ManualDialog() override;
 
 private:
@@ -29,4 +31,8 @@ private:
     plc::Command queuedOp_ = plc::Command::Poll;
     int queuedAction_ = 0;
     bool inFlight_ = false, online_ = false;
+    Recorder record_;
+    QString operation_;
+    quint32 tracked_ = 0;
+    bool reported_ = false;
 };

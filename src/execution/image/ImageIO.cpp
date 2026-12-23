@@ -6,7 +6,7 @@
 #include <stdexcept>
 
 namespace vision {
-Image readImage(const std::filesystem::path &path)
+Image readImage(const std::filesystem::path &path, const ObserveBytes &observe)
 {
     // 用 filesystem 打开中文路径，由 OpenCV 解码文件内容。
     std::ifstream input(path, std::ios::binary);
@@ -15,6 +15,7 @@ Image readImage(const std::filesystem::path &path)
     const std::vector<std::uint8_t> bytes(std::istreambuf_iterator<char>{input}, {});
     if (bytes.empty())
         throw std::runtime_error("Empty image: " + path.u8string());
+    if (observe) observe(bytes);
     const cv::Mat bgr = cv::imdecode(bytes, cv::IMREAD_COLOR);
     if (bgr.empty() || !bgr.isContinuous())
         throw std::runtime_error("Cannot decode: " + path.u8string());

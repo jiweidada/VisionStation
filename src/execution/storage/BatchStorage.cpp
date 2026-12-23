@@ -57,7 +57,7 @@ void writePlacements(const fs::path &dir,const std::vector<TrayPlacement> &confi
     if (!out) throw std::runtime_error("无法保存分拣反馈表");
 }
 
-static const char *stateName(StepState step)
+const char *stateName(StepState step)
 {
     switch (step) {
     case StepState::Pending: return "pending";
@@ -69,7 +69,7 @@ static const char *stateName(StepState step)
     return "unknown";
 }
 
-static const char *verdictName(Verdict verdict) {
+const char *verdictName(Verdict verdict) {
     switch (verdict) {
     case Verdict::Ok: return "OK";
     case Verdict::Ng: return "NG";
@@ -78,10 +78,10 @@ static const char *verdictName(Verdict verdict) {
     }
 }
 
-static void writeElectronics(const BatchReport &report) {
+static void writeElectronics(const BatchReport &report, const fs::path &destination) {
     const auto &recipe=report.recipe;
     auto create = [&](const char *name, const char *columns) {
-        std::ofstream out(report.directory/name, std::ios::binary);
+        std::ofstream out(destination/name, std::ios::binary);
         out << "\xEF\xBB\xBF" << "product,mode,tray,slot," << columns << "\r\n";
         out << std::fixed << std::setprecision(5);
         return out;
@@ -117,7 +117,12 @@ static void writeElectronics(const BatchReport &report) {
 
 void writeReport(const BatchReport &report)
 {
-    const auto path = report.directory / "results.csv";
+    writeReport(report, report.directory);
+}
+
+void writeReport(const BatchReport &report, const fs::path &destination)
+{
+    const auto path = destination / "results.csv";
     std::ofstream out(path, std::ios::binary);
     const bool electronic=report.recipe.product!=Product::Round;
     out << "\xEF\xBB\xBF" << "batch,image,verdict,count,missing_slots,marked_image,read,inspect,save,error";
@@ -151,6 +156,6 @@ void writeReport(const BatchReport &report)
     out.close();
     if (!out)
         throw std::runtime_error("Cannot save results: " + path.u8string());
-    if (electronic) writeElectronics(report);
+    if (electronic) writeElectronics(report,destination);
 }
 } // namespace vision

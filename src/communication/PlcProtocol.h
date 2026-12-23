@@ -1,12 +1,12 @@
 #pragma once
 
-#include "electronics/Inspection.h"
+#include "Product.h"
 #include <QModbusDataUnit>
 #include <optional>
 
 class QModbusTcpClient;
 
-// 与 TrayTransfer 的寄存器表对应。Qt 通信代码只在上位机的 UI 边界使用。
+// 自动联机和手动调试共用这份寄存器定义。
 namespace plc {
 constexpr int UnitId = 1;
 constexpr int MaxTrays = 6;

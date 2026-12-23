@@ -30,7 +30,7 @@ signals:
 
 private:
     void resetGrid();
-    void thumbnail(const QString &path, int index);
+    void thumbnail(const vision::FrameRecord &frame, int index);
     QGridLayout *grid_;
     QLabel *caption_, *summary_;
     QList<SlotTile *> tiles_;

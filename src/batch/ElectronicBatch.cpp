@@ -70,7 +70,9 @@ void processElectronicTray(TaskRecord &task, BatchReport &batch, const BatchEven
             try {
                 if (!std::binary_search(files.begin(),files.end(),frame.input))
                     throw std::runtime_error("缺少槽位原图");
-                inputs[i] = readImage(frame.input);
+                inputs[i] = readImage(frame.input, [&](const auto &bytes) {
+                    if (events.fingerprint) frame.source = events.fingerprint(frame.input, bytes);
+                });
                 if (inputs[i].width!=product.width || inputs[i].height!=product.height)
                     throw std::runtime_error("图像与产品分辨率不匹配");
             } catch (const std::exception &e) {

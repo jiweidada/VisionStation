@@ -1,10 +1,11 @@
 #include "ProductDialog.h"
+#include "Theme.h"
 #include "ImageViewer.h"
 #include <QtWidgets>
 
 ProductDialog::ProductDialog(QWidget *parent) : QDialog(parent) {
     setObjectName("productDialog");
-    setStyleSheet("QDialog#productDialog {background:#f7f9fc;}");
+    setStyleSheet("QDialog#productDialog {background:#fafafa;}");
     setWindowFlag(Qt::WindowMaximizeButtonHint);
     setMinimumSize(690,460);
     auto available=parent->screen()->availableGeometry().size();
@@ -22,6 +23,7 @@ ProductDialog::ProductDialog(QWidget *parent) : QDialog(parent) {
     auto make=[&](QString name,QString caption) {
         auto *b=new QPushButton(caption);
         b->setObjectName(name);
+        stationui::decorateAction(b);
         b->setCursor(Qt::PointingHandCursor);
         b->setAutoDefault(false);
         header->addWidget(b);
@@ -60,10 +62,10 @@ ProductDialog::ProductDialog(QWidget *parent) : QDialog(parent) {
     foot->addWidget(summary_);
     metrics_=new QLabel;
     metrics_->setTextFormat(Qt::RichText);
-    metrics_->setStyleSheet("color:#264560;background:#e8f0f6;padding:5px 10px;border-radius:6px;");
+    metrics_->setStyleSheet("color:#313131;background:#f1f1f1;padding:5px 10px;border-radius:6px;");
     foot->addWidget(metrics_);
     auto *hint=new QLabel("滚轮缩放    ·    左键拖动    ·    双击复位    ·    ← → 切换产品    ·    Esc 关闭");
-    hint->setStyleSheet("color:#52687e;font-size:12px;");
+    hint->setStyleSheet("color:#626262;font-size:12px;");
     foot->addWidget(hint);
     layout->addLayout(foot);
 }
@@ -80,7 +82,7 @@ void ProductDialog::refresh(const QString &title,const QString &detail,const QSt
     (original ? raw_ : marked_)->setChecked(true);
     summary_->setText(detail);
     summary_->setStyleSheet(QString("font-size:15px;font-weight:600;color:%1;")
-        .arg(detail.startsWith("NG") ? "#b32d2b" : detail.startsWith("OK") ? "#00755c" : "#465c75"));
+        .arg(detail.startsWith("NG") ? stationui::negative : detail.startsWith("OK") ? stationui::positive : stationui::ink));
     metrics_->setVisible(!metrics.isEmpty());
     metrics_->setText(metrics);
     viewer_->showImage(source->image(),keepView,source->target());

@@ -5,6 +5,9 @@ build/
 out/
 CMakeUserPresets.json
 third_party/opencv/
+third_party/mysql/
+*.mysql.ini
+*.mysql.ini.emergency.jsonl
 
 # 运行产生的批次图片和报告
 /results/
