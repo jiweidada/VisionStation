@@ -97,6 +97,7 @@ void StationController::resumePrepared()
     point.batch = data.info.plcBatch;
     point.target = run_.total;
     point.product = data.recipe.product;
+    point.slotMode = data.slotMode;
     point.sequence = int(data.tasks.size());
     point.remaining = data.remaining;
     point.stored = data.stored;

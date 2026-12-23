@@ -12,6 +12,7 @@ struct Checkpoint {
     Command decision = Command::Poll;
     bool outstanding = false, acknowledged = false, echoed = false;
     bool readyRecorded = false, stopRequested = false;
+    bool slotMode = false;
 };
 
 struct RecoveryDecision {

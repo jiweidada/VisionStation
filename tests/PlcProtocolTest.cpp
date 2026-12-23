@@ -62,6 +62,24 @@ void checkScanning()
                      quint16(product),n,1,2,1});
         check(plc::decodeBatch(r,product) && !plc::decodeBatch(r,product)->waiting,"Exposure is not handoff");
         check(plc::decodeStation(r,product).has_value(),"Manual scan data");
+        auto live = r;
+        live.setValue(11,4);
+        live.setValue(34,2);
+        for (int phase : {5,6,7}) {
+            live.setValue(33,phase);
+            const auto decoded=plc::decodeBatch(live,product);
+            check(decoded && decoded->slotMode && decoded->slot==2,"Slot handshake rejected");
+            for (int index : {4,6,7,8,9,11,13,21,22,23,25,26,27,29,32,33,34}) {
+                auto invalid=live;
+                invalid.setValue(index, index==33 ? 8 : (live.value(index) ? 0 : 1));
+                check(!plc::decodeBatch(invalid,product),"Unsafe slot handshake");
+            }
+        }
+        const auto arm=plc::writeSlot(plc::Command::Arm,0x12340001,2,1,0);
+        const auto receipt=plc::writeSlot(plc::Command::SlotAck,0x12340001,2,1,0x9876543210abcdefULL);
+        check(arm.startAddress()==0 && arm.values()==QList<quint16>{7,0x1234,1,0x201} &&
+              receipt.startAddress()==0 && receipt.values()==QList<quint16>{6,0x1234,1,0x201,
+                  0x9876,0x5432,0x10ab,0xcdef},"Slot request encoding");
         check(!plc::decodeBatch(r) && !plc::decodeStation(r),"v2 and v3 cannot be confused");
         r.setValue(0,1); r.setValue(5,1); r.setValue(6,11);
         check(!plc::decodeBatch(r,product),"Incomplete scan");

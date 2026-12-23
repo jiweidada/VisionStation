@@ -1,5 +1,6 @@
 #include "StationController.h"
 #include "BatchWorker.h"
+#include "camera/SlotCamera.h"
 #include "communication/PlcClient.h"
 #include "database/StationDatabase.h"
 #include <QDir>
@@ -8,8 +9,39 @@ QString StationController::prepareOnline(int count, vision::Product product)
 {
     plc_ = new PlcClient(this);
     connectRecovery();
+    auto *camera = new SlotCamera(plc_, restoring_ ? restoring_->cameraEvents : std::vector<QJsonObject>{});
+    connect(plc_, &PlcClient::cameraRequested, this, [this,camera,recheck=bool(restoring_)](plc::CameraTask task) mutable {
+        ++pendingCamera_;
+        const bool verifyRecovery = recheck && task.op != plc::CameraOp::Open;
+        if (verifyRecovery) recheck = false;
+        camera->run(task, run_.captureFolder, [this,task,verifyRecovery](SlotCamera::Result result) {
+            if (plc_->busy() && !storageFailed_) {
+                if (verifyRecovery && result.error.isEmpty()) {
+                    persist([](station::StationDatabase &db) {
+                        for (const auto *code : {"CAMERA_TIMEOUT","CAMERA_SDK","CAMERA_EVIDENCE","CAMERA_UNCERTAIN"})
+                            db.recovered(code, "已核对原图并恢复逐槽采集");
+                    }, [this] { emit journalChanged(); });
+                }
+                if (!result.error.isEmpty() || task.op != plc::CameraOp::Shoot) {
+                    plc_->cameraDone(result.stamp, result.error, result.code);
+                } else {
+                    // 未交接前还没有 trays 行，盘序与实物盘号保存在事件中。
+                    persist([data=result.evidence](station::StationDatabase &db) {
+                        db.event(0, "SLOT_SAVED", data);
+                    }, [this,task,result] {
+                        emit slotCaptured(task.sequence, task.slot, result.evidence["frameId"].toString(), result.preview);
+                        plc_->cameraDone(result.stamp);
+                    });
+                }
+            }
+            --pendingCamera_;
+            finishIfReady();
+        });
+    });
     connect(plc_, &PlcClient::incident, this, [this](const QString &code,const QString &message,int sequence) {
-        persist([=](station::StationDatabase &db) { db.alarm("PLC",code,message,sequence); },
+        persist([=](station::StationDatabase &db) {
+            db.alarm(code.startsWith("CAMERA_") ? "CAMERA" : "PLC",code,message,sequence);
+        },
                 [this] { emit journalChanged(); });
     });
     connect(plc_, &PlcClient::communicationRestored, this, [this] {
@@ -18,7 +50,7 @@ QString StationController::prepareOnline(int count, vision::Product product)
     });
     connect(plc_, &PlcClient::baseline, this, [this, product](int remaining, int stored) {
         const QJsonObject data{{"remaining", remaining}, {"stored", stored}, {"port", port(product)},
-                               {"capture", QDir(run_.captureFolder).absolutePath()}};
+                               {"slotMode",plc_->slotMode()}, {"capture", QDir(run_.captureFolder).absolutePath()}};
         persist([data](station::StationDatabase &db) { db.event(0, "PLC_BASELINE", data); },
                 [this] { plc_->baselineSaved(); });
     });

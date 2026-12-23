@@ -20,7 +20,8 @@ QString progressLabel(const plc::BatchStatus &status)
     if (status.step == 9)
         return QString("夹紧 %1/4").arg(status.extended);
     if (status.step == 10 && status.product) {
-        const QStringList phases{"准备扫描", "移位", "停稳拍照", "回零", "核对原点"};
+        const QStringList phases{"准备扫描", "移位", "停稳", "回零", "核对原点",
+                                 "已到位", "相机触发中", "等待原图确认"};
         return QString("盘 %1 · %2%3 · %4/%5 张").arg(status.saved+1)
             .arg(status.slot ? QString("槽 %1 ").arg(status.slot) : "", phases.value(status.phase))
             .arg(status.frames).arg(status.capacity);
@@ -70,6 +71,9 @@ QString PlcClient::prepare(int count, vision::Product product)
     attempts_ = 0;
     started_ = checking_ = storageFailed_ = stopSent_ = savingBaseline_ = baselineSaved_ = false;
     savingCheck_ = checkSaved_ = false;
+    cameraBusy_ = cameraOpen_ = armed_ = manualResume_ = false;
+    slotSequence_ = slotIndex_ = published_ = 0;
+    savedStamp_ = 0;
     return QDir(plc::captureRoot(product)).filePath(QString("batch_%1").arg(point_.batch));
 }
 
@@ -78,6 +82,7 @@ void PlcClient::resume(const plc::Checkpoint &checkpoint)
     if (active_)
         return;
     point_ = checkpoint;
+    manualResume_ = true;
     started_ = checking_ = true; // 恢复只允许读状态，永远不再走启动分支。
     start();
 }
@@ -94,6 +99,10 @@ void PlcClient::connectLink()
 {
     if (!active_)
         return;
+    if (cameraBusy_) {
+        retryTimer_.start(100);
+        return;
+    }
     deadline_.start(6000);
     if (client_.state() != QModbusDevice::UnconnectedState || !client_.connectDevice())
         retry(client_.errorString());
@@ -154,7 +163,7 @@ void PlcClient::stopAfterStorageFailure()
         return;
     storageFailed_ = point_.stopRequested = true;
     pending_ = Command::Poll;
-    if (checking_ || retryTimer_.isActive() || stopSent_ || !started_) {
+    if (cameraBusy_ || checking_ || retryTimer_.isActive() || stopSent_ || !started_) {
         finish();
         emit stopped();
     }
@@ -176,9 +185,13 @@ void PlcClient::submit(int sequence, Command decision)
 
 void PlcClient::nextRequest()
 {
+    if (cameraBusy_) return;
     if (checking_) {
         exchange(Command::Poll);
     } else if (point_.stopRequested && !stopSent_) {
+        // 停止请求优先，但已入库的整盘判定仍须交付。逐槽命令则先重读位置。
+        if (pending_ == Command::Arm || pending_ == Command::SlotAck)
+            pending_ = Command::Poll;
         exchange(Command::Stop);
     } else {
         const auto command = pending_;
@@ -217,16 +230,21 @@ void PlcClient::interrupt(const QString &message, const QString &code)
 
 void PlcClient::exchange(Command command)
 {
-    if (!active_)
+    if (!active_ || cameraBusy_)
         return;
-    const auto parameter = command == Command::Start || command == Command::Stop ?
+    const bool start = command == Command::Start || command == Command::StartSlots;
+    const auto parameter = start || command == Command::Stop ?
                            point_.target : point_.sequence;
-    if (command == Command::Start)
+    if (start)
         started_ = true; // 即便写应答丢失，也不重发启动。
     const auto generation = generation_;
+    const bool slotWrite = command == Command::Arm || command == Command::SlotAck;
+    if (command == Command::Arm) manualResume_ = false;
     auto *reply = command == Command::Poll
         ? client_.sendReadRequest(plc::readBatch(point_.product), plc::UnitId)
-        : client_.sendWriteRequest(plc::writeCommand(command, point_.batch, parameter), plc::UnitId);
+        : client_.sendWriteRequest(slotWrite
+            ? plc::writeSlot(command, point_.batch, slotSequence_, slotIndex_, savedStamp_)
+            : plc::writeCommand(command, point_.batch, parameter), plc::UnitId);
     if (!reply) {
         retry(client_.errorString());
         return;
@@ -235,7 +253,7 @@ void PlcClient::exchange(Command command)
     if (verdict)
         emit verdictWritten(point_.sequence, int(command));
     deadline_.start(6000);
-    connect(reply, &QModbusReply::finished, this, [this, reply, command, verdict, generation] {
+    connect(reply, &QModbusReply::finished, this, [this, reply, command, verdict, generation, start] {
         reply->deleteLater();
         if (!active_ || generation != generation_)
             return;
@@ -245,7 +263,7 @@ void PlcClient::exchange(Command command)
                 retry(reply->errorString());
                 return;
             }
-            if (started_ && command != Command::Start)
+            if (started_ && !start)
                 interrupt("PLC 拒绝请求，请核对现场。" + reply->errorString());
             else
                 fail("工位拒绝启动或协议不匹配，请核对产品、模式和设备状态。" + reply->errorString());
@@ -253,6 +271,10 @@ void PlcClient::exchange(Command command)
         }
         if (command == Command::Stop)
             stopSent_ = true;
+        if (command == Command::Arm)
+            armed_ = true;
+        if (command == Command::SlotAck)
+            savedStamp_ = 0;
         if (storageFailed_ && stopSent_) {
             finish();
             emit stopped();
@@ -264,9 +286,71 @@ void PlcClient::exchange(Command command)
         }
         if (command == Command::Poll && !storageFailed_)
             receive(reply->result());
-        if (active_ && !savingBaseline_ && !savingCheck_ && !retryTimer_.isActive())
+        if (active_ && !cameraBusy_ && !savingBaseline_ && !savingCheck_ && !retryTimer_.isActive())
             timer_.start(command == Command::Poll && pending_ == Command::Poll ? 100 : 0);
     });
+}
+
+void PlcClient::requestCamera(plc::CameraOp op, int sequence, int carrier, int slot)
+{
+    cameraBusy_ = true;
+    task_ = {op, point_.product, point_.batch, sequence, carrier, slot};
+    emit cameraRequested(task_);
+}
+
+void PlcClient::cameraDone(quint64 timestamp, const QString &error, const QString &code)
+{
+    if (!active_ || !cameraBusy_) return;
+    cameraBusy_ = false;
+    if (!error.isEmpty() || (task_.op == plc::CameraOp::Shoot && !timestamp)) {
+        const auto location = task_.slot ? QString("盘 %1 槽 %2 · ").arg(task_.sequence).arg(task_.slot) : QString();
+        if (started_) interrupt(location + error + "。请核对工位后恢复任务。", code);
+        else fail("相机预检失败，未启动 PLC。" + error, code);
+        return;
+    }
+    if (task_.op == plc::CameraOp::Open) cameraOpen_ = true;
+    if (task_.op == plc::CameraOp::Shoot) savedStamp_ = timestamp;
+    if (task_.op == plc::CameraOp::Publish) published_ = task_.sequence;
+    // 回调只保留拍照凭据。每次写入前必须重新读取现场。
+    if (!retryTimer_.isActive() && !deadline_.isActive()) timer_.start(0);
+}
+
+void PlcClient::handleSlot(const plc::BatchStatus &s, int carrier)
+{
+    if (point_.outstanding || point_.sequence != s.saved || point_.remaining != s.remaining ||
+        point_.stored != s.stored || carrier + s.remaining != plc::MaxTrays + 1) {
+        interrupt("采集盘序、实物盘号或余料与工位不符。");
+        return;
+    }
+    if (s.paused) return;
+    const int sequence = s.saved + 1;
+    if (!cameraOpen_) {
+        requestCamera(plc::CameraOp::Open, sequence, carrier, s.slot);
+        return;
+    }
+    const bool same = sequence == slotSequence_ && slotIndex_ == s.slot;
+    if (savedStamp_) {
+        // 确认应答丢失时，只补交原时间戳，或者依据 PLC 的计数确认已经进给。
+        if (same && s.phase == 7) {
+            pending_ = Command::SlotAck;
+            return;
+        }
+        if (sequence == slotSequence_ && s.frames != slotIndex_) {
+            interrupt("槽位与已保存的曝光不符，未发出移位确认。");
+            return;
+        }
+        savedStamp_ = 0;
+    }
+    if (armed_ && same && s.phase == 6) {
+        armed_ = false;
+        requestCamera(plc::CameraOp::Shoot, sequence, carrier, s.slot);
+    } else if (!armed_ && (s.phase == 5 || manualResume_)) {
+        slotSequence_ = sequence;
+        slotIndex_ = s.slot;
+        pending_ = Command::Arm;
+    } else {
+        interrupt("当前槽触发状态不明确，已禁止自动重拍。请核对工位后恢复任务。","CAMERA_UNCERTAIN");
+    }
 }
 
 void PlcClient::receive(const QModbusDataUnit &r)
@@ -278,6 +362,11 @@ void PlcClient::receive(const QModbusDataUnit &r)
         return;
     }
     const auto &s = *status;
+    if ((started_ || savingBaseline_ || baselineSaved_) && point_.slotMode != s.slotMode) {
+        if (started_) interrupt("采集协议已变化，请核对工位。");
+        else fail("开批前采集协议已变化。");
+        return;
+    }
     if (s.state == BatchState::Fault || s.fault) {
         const QStringList errors{"未知故障", "原图保存失败", "动作互锁或设备反馈异常",
                                  "气缸到位超时", "相机取帧超时", "动作执行超时",
@@ -301,11 +390,15 @@ void PlcClient::receive(const QModbusDataUnit &r)
             if (!savingBaseline_) {
                 point_.remaining = s.remaining;
                 point_.stored = s.stored;
+                point_.slotMode = s.slotMode;
                 savingBaseline_ = true;
                 emit baseline(s.remaining, s.stored);
             }
         } else if (s.remaining == point_.remaining && s.stored == point_.stored) {
-            pending_ = Command::Start;
+            if (s.slotMode && !cameraOpen_)
+                requestCamera(plc::CameraOp::Open);
+            else
+                pending_ = s.slotMode ? Command::StartSlots : Command::Start;
         } else {
             fail("开批前余料或暂存数已变化，未启动。");
         }
@@ -379,11 +472,19 @@ void PlcClient::receive(const QModbusDataUnit &r)
                       QString("批次 %1    ·    %2    ·    已拍齐 %3 / %4 盘    ·    NG 台 %5 盘")
                           .arg(point_.batch).arg(progressLabel(s)).arg(s.saved)
                           .arg(point_.target).arg(s.stored));
+        if (s.slotMode && s.phase >= 5) {
+            handleSlot(s, r.value(25));
+            return;
+        }
         if (s.waiting && s.waiting != point_.sequence) {
             if (point_.outstanding || s.waiting != point_.sequence + 1 ||
                 s.remaining != point_.remaining || s.stored != point_.stored || !s.remaining ||
                 (point_.product != vision::Product::Round && r.value(25) + s.remaining != plc::MaxTrays + 1)) {
                 interrupt("上一盘未确认，或当前盘号、余料、暂存数量不符。");
+                return;
+            }
+            if (s.slotMode && published_ != s.waiting) {
+                requestCamera(plc::CameraOp::Publish, s.waiting, r.value(25));
                 return;
             }
             point_.sequence = s.waiting;

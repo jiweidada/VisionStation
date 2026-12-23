@@ -27,6 +27,7 @@ QString eventName(const QString &type)
 {
     static const QHash<QString,QString> names {
         {"START_REQUESTED","创建批次"}, {"PLC_BASELINE","记录 PLC 初始状态"},
+        {"SLOT_SAVED","已保存槽位原图"},
         {"TRAY_READY","载盘就绪"}, {"INSPECTED","已保存检测结果"}, {"VERDICT_PENDING","结果已入库，待回传"},
         {"VERDICT_SENT","已发送判定"}, {"WRITE_ACK","收到写入应答"}, {"VERDICT_ECHO","收到判定回显"},
         {"FEED_CONFIRMED","已确认放盘"}, {"LINK_LOST","连接断开"}, {"RECONCILED","状态核对"},
@@ -61,6 +62,9 @@ QString recipeText(const QString &json, bool raw)
 QString eventText(const Event &e)
 {
     const auto data = QJsonDocument::fromJson(e.details.toUtf8()).object();
+    if (e.type == "SLOT_SAVED")
+        return QString("盘 %1  槽 %2    %3    帧 %4").arg(data["sequence"].toInt())
+            .arg(padded(data["slot"].toInt()), data["serial"].toString(), data["frameId"].toString());
     QStringList details;
     if (data.contains("reason")) details << data.value("reason").toString();
     if (data.contains("verdict")) details << data.value("verdict").toString();

@@ -131,6 +131,8 @@ const QHash<QString,QString> &Journal::labels()
         {"PLC_01","原图保存失败"},{"PLC_02","动作互锁或设备反馈异常"},{"PLC_03","气缸到位超时"},
         {"PLC_04","相机取帧超时"},{"PLC_05","动作执行超时"},{"PLC_06","等待检测超时"},{"PLC_07","图像无法判定"},
         {"PLC_REJECTED","工位拒绝请求"},{"PLACEMENT_CONFLICT","放盘回执冲突"},
+        {"CAMERA_TIMEOUT","相机取帧超时"},{"CAMERA_SDK","相机通信异常"},
+        {"CAMERA_EVIDENCE","采集参数或原图校验失败"},{"CAMERA_UNCERTAIN","触发状态待核对"},
         {"IMAGE_READ","原图读取失败"},{"IMAGE_SAVE","标注图保存失败"},{"INSPECTION","检测异常"},
         {"REPORT_FAILED","报告保存失败"},{"PREPARE_FAILED","开批准备失败"},{"RECOVERY_FAILED","恢复失败"},
         {"RECHECK_FAILED","复检失败"},{"DATABASE_ERROR","数据库异常"},

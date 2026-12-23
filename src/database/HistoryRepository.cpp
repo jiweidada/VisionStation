@@ -342,7 +342,11 @@ Review review(const QString &file, const QString &runKey)
             time = QString("+%1 ms").arg(events.value(3).toLongLong());
         result.events.append(Event{events.value(0).toInt(), events.value(1).toString(),
                                    time, events.value(4).toString()});
-        const auto &event = result.events.last();
+        auto &event = result.events.last();
+        if (event.type == "SLOT_SAVED") {
+            const auto sequence = QJsonDocument::fromJson(event.details.toUtf8()).object()["sequence"].toInt();
+            if (bySequence.contains(sequence)) event.sequence = sequence;
+        }
         if (event.type!="INSPECTED" && event.type!="VERDICT_PENDING") continue;
         const int row = bySequence.value(event.sequence,-1);
         if (row < 0) continue;

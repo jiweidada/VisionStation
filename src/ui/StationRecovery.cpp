@@ -107,7 +107,7 @@ void StationWindow::openRecovery()
     };
     connect(list, &QComboBox::currentIndexChanged, &dialog, render);
     render(0);
-    auto *note = new QLabel("请核对工位、夹紧状态、余料和 NG 台。继续时先读取 PLC，核对通过后可能补交已保存的判定并继续分拣。终止记录不会停止设备。");
+    auto *note = new QLabel("请核对工位、夹紧状态、当前槽位、余料和 NG 台。核对通过后，可能重拍尚未确认的当前槽，或补交已保存的整盘判定并继续分拣。终止记录不会停止设备。");
     note->setWordWrap(true);
     layout->addWidget(note);
     auto *buttons = new QDialogButtonBox;

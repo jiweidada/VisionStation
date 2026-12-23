@@ -116,7 +116,7 @@ void StationController::addError(const QString &message)
 void StationController::finishIfReady()
 {
     // 等检测、PLC 和数据库队列都收尾，再生成 CSV 并解锁。
-    if (!running() || worker_ || (plc_ && plc_->busy()) || pendingWrites_)
+    if (!running() || worker_ || (plc_ && plc_->busy()) || pendingWrites_ || pendingCamera_)
         return;
     if (plc_) {
         plc_->deleteLater();

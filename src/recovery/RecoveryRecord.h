@@ -3,6 +3,7 @@
 #include "batch/BatchManager.h"
 #include "execution/storage/BatchStorage.h"
 #include <QString>
+#include <QJsonObject>
 
 namespace station {
 struct RecoveryInfo {
@@ -21,5 +22,7 @@ struct RecoveryRecord {
     std::vector<vision::TrayPlacement> placements;
     int remaining = 0, stored = 0, carrier = 0, port = 0;
     bool pending = false, echoed = false, acknowledged = false, stopping = false;
+    bool slotMode = false;
+    std::vector<QJsonObject> cameraEvents;
 };
 } // namespace station

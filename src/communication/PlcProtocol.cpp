@@ -27,12 +27,14 @@ std::optional<BatchStatus> decodeHeader(const QModbusDataUnit &r, int words, vis
         r.values().size() != words)
         return std::nullopt;
     // 0–11 为批次区。空闲时目标盘数可以为零。
-    if (r.value(11) != (scanning ? 3 : ProtocolVersion) || r.value(4) > quint16(BatchState::Stopping) ||
+    const bool sdk = scanning && r.value(11) == 4;
+    if ((!sdk && r.value(11) != (scanning ? 3 : ProtocolVersion)) || r.value(4) > quint16(BatchState::Stopping) ||
         r.value(3) > MaxTrays || r.value(5) > r.value(3))
         return std::nullopt;
     BatchStatus status{readId(r, 1), r.value(3), BatchState(r.value(4)), r.value(5), r.value(6), r.value(7),
                        r.value(8),   r.value(9), r.value(10) != 0, r.value(0)};
     if (scanning) {
+        status.slotMode=sdk;
         status.product=r.value(30);
         status.capacity=r.value(31);
         status.frames=r.value(32);
@@ -40,9 +42,15 @@ std::optional<BatchStatus> decodeHeader(const QModbusDataUnit &r, int words, vis
         status.slot=r.value(34);
         // 不信任仅靠端口选中的配方。错误工位或半盘就绪信号都不能进入算法。
         if (status.product!=quint16(product) || status.capacity!=vision::spec(product).capacity ||
-            status.frames>status.capacity || status.slot>status.capacity || status.phase>4 ||
+            status.frames>status.capacity || status.slot>status.capacity || status.phase>(sdk ? 7 : 4) ||
+            (status.phase>=5 && (!status.running() || !status.id || status.step!=10 ||
+                status.saved>=status.target || status.slot!=status.frames+1 || status.waiting ||
+                status.fault || status.extended!=4 || status.retracted || r.value(13) ||
+                r.value(21)!=3 || r.value(22)!=15 || r.value(23) || r.value(26) || r.value(27) ||
+                !r.value(29) || r.value(25)+r.value(29)!=MaxTrays+1)) ||
             (status.waiting && (status.frames!=status.capacity || status.phase || status.slot ||
-                                r.value(21)!=3 || r.value(22)!=15 || r.value(26))))
+                                r.value(21)!=3 || r.value(22)!=15 || r.value(26) ||
+                                (sdk && (r.value(23) || status.retracted)))))
             return std::nullopt;
     }
     return status;
@@ -82,11 +90,22 @@ QModbusDataUnit readStation(vision::Product p) { return {Registers, 0, p==vision
 
 QModbusDataUnit writeCommand(Command command, quint32 id, quint16 parameter)
 {
-    if (command == Command::Poll)
-        throw std::invalid_argument("Poll is a read request");
-    const bool batch = command >= Command::Start && command <= Command::Error;
+    if (command == Command::Poll || command == Command::SlotAck || command == Command::Arm)
+        throw std::invalid_argument("Invalid four-word command");
+    const bool batch = command >= Command::Start && command <= Command::StartSlots;
     const QList<quint16> words{quint16(command), quint16(id >> 16), quint16(id), parameter};
     return {Registers, batch ? 0 : ManualStart, words};
+}
+
+QModbusDataUnit writeSlot(Command command, quint32 id, int sequence, int slot, quint64 timestamp)
+{
+    if (!id || sequence<1 || sequence>MaxTrays || slot<1 || slot>255 ||
+        !((command==Command::Arm && !timestamp) || (command==Command::SlotAck && timestamp)))
+        throw std::invalid_argument("Invalid slot handshake");
+    QList<quint16> words{quint16(command),quint16(id >> 16),quint16(id),quint16(sequence*256+slot)};
+    if (command==Command::SlotAck)
+        for (int shift=48; shift>=0; shift-=16) words.append(quint16(timestamp >> shift));
+    return {Registers,0,words};
 }
 
 std::optional<BatchStatus> decodeBatch(const QModbusDataUnit &data, vision::Product product)

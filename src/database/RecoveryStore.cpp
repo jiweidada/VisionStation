@@ -241,9 +241,16 @@ RecoveryRecord StationDatabase::restore(const QString &file, const QString &key)
     run.stored = initial["stored"].toInt(-1);
     run.capture = initial["capture"].toString();
     run.port = initial["port"].toInt();
+    run.slotMode = initial["slotMode"].toBool();
     require(run.remaining >= planned_ && run.stored >= 0 && run.remaining + run.stored <= 6 &&
             QFileInfo(run.capture).fileName() == QString("batch_%1").arg(plcBatch_), "原工位记录无效");
     setup.finish();
+    if (run.slotMode) {
+        auto images = query("SELECT payload_json FROM station_events WHERE batch_id=? "
+                            "AND event_type='SLOT_SAVED' ORDER BY id", {batch_});
+        while (images.next())
+            run.cameraEvents.push_back(QJsonDocument::fromJson(images.value(0).toByteArray()).object());
+    }
 
     auto t = query("SELECT t.id,t.sequence,t.verdict,t.input_path,t.marked_path,t.part_count,t.read_state,"
                    "t.inspect_state,t.save_state,t.error,t.remaining_before,t.stored_before,t.carrier,"

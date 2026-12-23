@@ -11,6 +11,8 @@ public:
     QString prepare(int count, vision::Product product=vision::Product::Round);
     void start();
     void baselineSaved();
+    void cameraDone(quint64 timestamp, const QString &error = {}, const QString &code = {});
+    bool slotMode() const { return point_.slotMode; }
     void recoverySaved(quint64 generation);
     void resume(const plc::Checkpoint &checkpoint);
     void submit(int sequence, plc::Command decision);
@@ -22,6 +24,7 @@ public:
 signals:
     void progress(int saved, int total, QString status);
     void baseline(int remaining, int stored);
+    void cameraRequested(plc::CameraTask task);
     void imageReady(int sequence, int carrier, int remaining, int stored);
     void verdictWritten(int sequence, int command);
     void verdictAcknowledged(int sequence, int command);
@@ -43,6 +46,8 @@ private:
     void exchange(plc::Command command);
     void receive(const QModbusDataUnit &data);
     void nextRequest();
+    void requestCamera(plc::CameraOp op, int sequence = 0, int carrier = 0, int slot = 0);
+    void handleSlot(const plc::BatchStatus &status, int carrier);
     void finish();
     void fail(const QString &message, const QString &code = "PLC_REJECTED");
     void interrupt(const QString &message, const QString &code = "STATE_CONFLICT");
@@ -55,4 +60,8 @@ private:
     bool active_ = false, started_ = false, stopSent_ = false;
     bool storageFailed_ = false, checking_ = false, savingBaseline_ = false, baselineSaved_ = false;
     bool savingCheck_ = false, checkSaved_ = false;
+    bool cameraBusy_ = false, cameraOpen_ = false, armed_ = false, manualResume_ = false;
+    int slotSequence_ = 0, slotIndex_ = 0, published_ = 0;
+    quint64 savedStamp_ = 0;
+    plc::CameraTask task_{};
 };

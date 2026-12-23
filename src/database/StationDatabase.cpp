@@ -276,7 +276,7 @@ void StationDatabase::event(int sequence, const QString &type, const QJsonObject
 {
     auto key = QString::number(sequence) + "/" + type;
     // 原判定已提交，但写请求可能未到达 PLC。每次网络发送独立留痕。
-    if (type == "VERDICT_SENT" || type == "LINK_LOST" || type == "RECONCILED" ||
+    if (type == "SLOT_SAVED" || type == "VERDICT_SENT" || type == "LINK_LOST" || type == "RECONCILED" ||
         type == "RESUME_REQUESTED" || type == "INTERRUPTED" || type == "STOP_REQUESTED")
         key += "/" + QUuid::createUuid().toString(QUuid::WithoutBraces);
     query("INSERT INTO station_events(batch_id,tray_sequence,event_key,event_type,occurred_at,payload_json)"

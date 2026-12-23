@@ -167,7 +167,7 @@ void StationWindow::clearBatch(bool previewFirst)
     if (source_->currentIndex()==1) {
         footer_->setText("逐盘拍照检测，OK 放回传送带，NG 搬到暂存台。余料用完后重置 Webots 仿真。");
         if (electronics())
-            footer_->setText(QString("Webots  127.0.0.1:%1    ·    每盘拍齐 %2 张后检测    ·    OK 回线，NG 暂存")
+            footer_->setText(QString("Webots  127.0.0.1:%1    ·    逐槽拍照，每盘 %2 张    ·    OK 回线，NG 暂存")
                 .arg(StationController::port(product())).arg(vision::spec(product()).capacity));
         return;
     }
@@ -245,6 +245,30 @@ void StationWindow::bindController()
     connect(&controller_, &StationController::stepChanged, this, [this](const vision::TaskRecord &task) {
         // 回看已完成的盘时，下一盘的读图进度不能覆盖当前量测表。
         if (!electronics() || !activeTray()) showTask(task);
+    });
+    connect(&controller_, &StationController::slotCaptured, this,
+            [this](int sequence, int slot, const QString &frame, const QImage &image) {
+        if (!follow_->isChecked() || (dialog_ && dialog_->isVisible())) return;
+        // 当前帧没有检测结论，避免把上一盘的测量和标注放在新图旁边。
+        if (activeTray()) {
+            const QSignalBlocker block(tree_);
+            tree_->setCurrentItem(nullptr);
+            reviewRow_ = -1;
+            map_->hide();
+            reading_->hide();
+            showTask({});
+        }
+        original_->setChecked(true);
+        original_->setEnabled(false);
+        marked_->setEnabled(false);
+        enlarge_->setEnabled(false);
+        filename_->setText(QString("第 %1 盘   /   槽 %2").arg(sequence).arg(slot,2,10,QChar('0')));
+        filename_->setToolTip({});
+        description_->setStyleSheet({});
+        description_->setText(QString("已保存原图 %1 / %2    ·    相机帧 %3").arg(slot)
+                              .arg(vision::spec(product()).capacity).arg(frame));
+        size_->setText(QString("%1 × %2 px").arg(image.width()).arg(image.height()));
+        preview_->showImage(image);
     });
     connect(&controller_, &StationController::previewReady, this, [this](const QString &name, const QImage &image) {
         if (electronics() && activeTray()) return;

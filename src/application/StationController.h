@@ -61,6 +61,7 @@ signals:
     void batchStarted(int total);
     void stepChanged(const vision::TaskRecord &task);
     void previewReady(const QString &name, const QImage &image);
+    void slotCaptured(int sequence, int slot, QString frame, const QImage &image);
     void taskDone(const vision::TaskRecord &task);
     void progress(const QString &status);
     void placementConfirmed(int sequence, int carrier, int ngSlot);
@@ -90,7 +91,7 @@ private:
     std::vector<station::RecoveryInfo> unfinished_;
     std::shared_ptr<station::RecoveryRecord> restoring_;
     bool interrupted_ = false;
-    int pendingWrites_ = 0;
+    int pendingWrites_ = 0, pendingCamera_ = 0;
     std::shared_ptr<vision::BatchReport> report_;
     bool storageFailed_ = false, finalizing_ = false, sorted_ = false;
     Run run_;
