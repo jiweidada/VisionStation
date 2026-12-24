@@ -1,0 +1,44 @@
+[
+  {
+    "name": "VS-GIGE-1280", "brand": "VisionStation", "serial": "VS-SOIC16-01",
+    "sensor": [1280, 800], "output": [1280, 800], "pitch_um": null, "rated_fps": 10,
+    "exposure_us": [100, 100000], "gain_units_per_db": 1, "gain_max_db": 10,
+    "formats": ["RGB8", "Mono8"]
+  },
+  {
+    "name": "MV-CA013-A0GM", "brand": "Hikrobot", "serial": "VS-H013GM-01",
+    "sensor": [1280, 1024], "output": [1280, 1024], "pitch_um": 4.8, "rated_fps": 92.8,
+    "exposure_us": [9, 10000000], "gain_units_per_db": 10, "gain_max_db": 16,
+    "formats": ["Mono8", "Mono10", "Mono12"]
+  },
+  {
+    "name": "MV-CA013-A0GC", "brand": "Hikrobot", "serial": "VS-H013GC-01",
+    "sensor": [1280, 1024], "output": [1280, 1024], "pitch_um": 4.8, "rated_fps": 92.8,
+    "exposure_us": [9, 10000000], "gain_units_per_db": 10, "gain_max_db": 16,
+    "formats": ["BayerRG8", "BayerRG10", "BayerRG12", "RGB8", "Mono8", "Mono10", "Mono12"]
+  },
+  {
+    "name": "MER2-503-23GM", "brand": "Daheng", "serial": "VS-D503GM-01",
+    "sensor": [2448, 2048], "output": [2448, 2048], "pitch_um": 3.45, "rated_fps": 23.5,
+    "exposure_us": [20, 1000000], "gain_units_per_db": 10, "gain_max_db": 24,
+    "formats": ["Mono8", "Mono12"]
+  },
+  {
+    "name": "MER2-503-23GC", "brand": "Daheng", "serial": "VS-D503GC-01",
+    "sensor": [2448, 2048], "output": [2448, 2048], "pitch_um": 3.45, "rated_fps": 23.5,
+    "exposure_us": [20, 1000000], "gain_units_per_db": 10, "gain_max_db": 24,
+    "formats": ["BayerRG8", "BayerRG12"]
+  },
+  {
+    "name": "acA2440-20gm", "brand": "Basler", "serial": "VS-B2440GM-01",
+    "sensor": [2464, 2056], "output": [2448, 2048], "pitch_um": 3.45, "rated_fps": 22.7,
+    "exposure_us": [28, 10000000], "gain_units_per_db": 10, "gain_max_db": 36, "gain_max_12_db": 24,
+    "formats": ["Mono8", "Mono12"]
+  },
+  {
+    "name": "acA2440-20gc", "brand": "Basler", "serial": "VS-B2440GC-01",
+    "sensor": [2464, 2056], "output": [2448, 2048], "pitch_um": 3.45, "rated_fps": 22.7,
+    "exposure_us": [28, 10000000], "gain_units_per_db": 10, "gain_max_db": 36, "gain_max_12_db": 24,
+    "formats": ["BayerRG8", "BayerRG12", "Mono8"]
+  }
+]

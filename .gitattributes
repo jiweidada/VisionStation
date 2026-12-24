@@ -1,0 +1,15 @@
+* text=auto
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.sh text eol=lf
+*.png binary
+*.jpg binary
+*.JPG binary
+*.ico binary
+*.bmp binary
+*.raw binary
+*.mp4 binary
+*.pdf binary
+# Webots 网格采用 Wavefront OBJ 文本格式。
+/FirstCamera/meshes/**/*.obj text
+/ElectronicsTray/meshes/**/*.obj text

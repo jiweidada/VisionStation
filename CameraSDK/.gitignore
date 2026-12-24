@@ -1,0 +1,8 @@
+/build/
+/dist/
+/.deps/
+__pycache__/
+*.pyc
+/.idea/
+/captures/
+/CameraSDK-*-win64.zip

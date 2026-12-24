@@ -1,0 +1,6 @@
+/build/
+/dist/
+/CameraViewer-*-win64.zip
+__pycache__/
+*.pyc
+/.idea/

@@ -1,0 +1,66 @@
+#VRML_SIM R2027a utf8
+EXTERNPROTO "../protos/PicoTray.proto"
+
+WorldInfo {
+  basicTimeStep 32
+  title "AOI  /  PICO"
+  info [ "0 overview   1-4 tray   5 top   E empty/load   Left/Right slot   M remove/restore   S photo" ]
+}
+DEF INSPECTION_VIEW Viewpoint {
+  position -0.009574003646 -0.09271055997 0.2050197015
+  orientation -0.4660172127 0.5175645485 0.7176035783 1.795799719
+  fieldOfView 0.50
+  near 0.012
+  far 2
+  ambientOcclusionRadius 0.0035
+  bloomThreshold -1
+}
+Background { skyColor [ 0.51 0.56 0.63 ] }
+DirectionalLight {
+  direction 0.35 -0.47 -1
+  color 1 0.967 0.907
+  ambientIntensity 0.35
+  intensity 2.05
+  castShadows TRUE
+}
+DirectionalLight {
+  direction -0.67 0.39 -0.64
+  color 0.80 0.89 1
+  intensity 1.24
+}
+DirectionalLight {
+  direction 0.16 0.97 -0.32
+  color 0.98 0.99 1
+  intensity 0.74
+}
+DEF MAT Pose {
+  translation 0 0 -0.009
+  children [
+    Shape {
+      appearance PBRAppearance { baseColor 0.088 0.112 0.133 roughness 0.85 metalness 0.06 }
+      geometry Box { size 0.8 0.8 0.008 }
+    }
+  ]
+}
+DEF TRAY_1 PicoTray { translation 0.0 0.0 0 }
+DEF TRAY_STATION Robot {
+  name "TraySet"
+  controller "TraySet"
+  controllerArgs [ "1" ]
+  supervisor TRUE
+  children [
+    DEF AOI_CAMERA Camera {
+      name "aoi"
+      translation 0 0 0.135
+      rotation -0.5773502692 0.5773502692 0.5773502692 2.094395102
+      width 1920
+      height 1440
+      fieldOfView 0.6032380925
+      near 0.01
+      far 0.21
+      antiAliasing TRUE
+      ambientOcclusionRadius 0
+      noise 0
+    }
+  ]
+}

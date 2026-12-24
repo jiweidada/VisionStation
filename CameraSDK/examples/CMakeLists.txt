@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.21)
+project(CameraExample LANGUAGES CXX)
+find_package(CameraSDK 1 CONFIG REQUIRED)
+add_executable(CameraSample CameraSample.cpp)
+target_link_libraries(CameraSample PRIVATE CameraSDK::CameraSDK)
+target_compile_options(CameraSample PRIVATE /W4 /utf-8 /EHsc)
+camerasdk_copy_runtime(CameraSample)
