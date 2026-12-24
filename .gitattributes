@@ -11,5 +11,5 @@
 *.mp4 binary
 *.pdf binary
 # Webots 网格采用 Wavefront OBJ 文本格式。
-/FirstCamera/meshes/**/*.obj text
-/ElectronicsTray/meshes/**/*.obj text
+/simulation/ProductionLine/meshes/**/*.obj text
+/simulation/ElectronicsTray/meshes/**/*.obj text

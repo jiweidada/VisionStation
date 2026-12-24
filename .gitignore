@@ -53,25 +53,25 @@ CMakeUserPresets.json
 *.pfx
 
 # OBJ 在 Webots 的 meshes 中是模型源文件。场景和 .wbproj 必须一起保留。
-!/FirstCamera/meshes/**/*.obj
-!/ElectronicsTray/meshes/**/*.obj
-/FirstCamera/captures/
-/FirstCamera/检测结果/
-/FirstCamera/preview/
-/FirstCamera/*.png
-/FirstCamera/controllers/TrayTransfer/TrayTransfer.pre*
-/FirstCamera/controllers/ElectronicsLine/*.ini
-/FirstCamera/controllers/ElectronicsLine/*.xml
-/ElectronicsTray/captures/
-/ElectronicsTray/preview/*
-!/ElectronicsTray/preview/dedicated/
-/ElectronicsTray/preview/dedicated/*.log
-/CameraViewer/captures/
-/VirtualCameraLab/captures/
+!/simulation/ProductionLine/meshes/**/*.obj
+!/simulation/ElectronicsTray/meshes/**/*.obj
+/simulation/ProductionLine/captures/
+/simulation/ProductionLine/检测结果/
+/simulation/ProductionLine/preview/
+/simulation/ProductionLine/*.png
+/simulation/ProductionLine/controllers/TrayTransfer/TrayTransfer.pre*
+/simulation/ProductionLine/controllers/ElectronicsLine/*.ini
+/simulation/ProductionLine/controllers/ElectronicsLine/*.xml
+/simulation/ElectronicsTray/captures/
+/simulation/ElectronicsTray/preview/*
+!/simulation/ElectronicsTray/preview/dedicated/
+/simulation/ElectronicsTray/preview/dedicated/*.log
+/apps/CameraViewer/captures/
+/simulation/VirtualCameraLab/captures/
 
 # 只保留文档引用的固定证据，避开原始候选数据、用户演示稿和本机数据库。
-/00-项目规划与调研/12-芯片检测候选数据/
-/00-项目规划与调研/13-电路板检测候选数据/
-/00-项目规划与调研/历史方案/**/*.pdf
-!/00-项目规划与调研/*验收*/**/*.log
-/项目知识库/*.pdf
+/docs/项目规划与调研/12-芯片检测候选数据/
+/docs/项目规划与调研/13-电路板检测候选数据/
+/docs/项目规划与调研/历史方案/**/*.pdf
+!/docs/项目规划与调研/*验收*/**/*.log
+/docs/项目知识库/*.pdf

@@ -1,0 +1,12 @@
+core/MainController.cpp
+communication/ModbusServer.cpp
+communication/RegisterMap.cpp
+process/BatchManager.cpp
+process/ManualController.cpp
+process/ProcessEngine.cpp
+process/sequences/TrayInspection.cpp
+interlock/InterlockManager.cpp
+devices/robot/RobotArm.cpp
+devices/cylinder/Cylinder.cpp
+devices/fixture/Fixture.cpp
+devices/camera/Camera.cpp

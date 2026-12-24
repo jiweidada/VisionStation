@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Camera SDK 接入 VisionStation · 第五阶段验收</title><style>
+:root{color-scheme:light;--text:#202020;--muted:#626262;--stroke:#e5e5e5;--surface:#f7f7f7;--green:#087554}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f5;color:var(--text);font:16px/1.95 'Segoe UI','Microsoft YaHei UI','PingFang SC',sans-serif}
+header{border-bottom:1px solid var(--stroke);background:white}
+.row{max-width:1330px;margin:auto;padding:18px 3vw;display:flex;align-items:center;gap:14px}
+.brand{line-height:1.25;color:#0d0d0d;font-size:21px;font-weight:720;letter-spacing:-.4px}
+.badge{color:var(--muted);font-size:13px;border-left:1px solid #ddd;padding-left:14px}
+.toplink{margin-left:auto;padding:5px 17px;border-radius:22px;background:#0d0d0d;color:white;text-decoration:none;font-weight:600;font-size:14px}
+main{display:grid;grid-template-columns:205px minmax(0,1fr);max-width:1330px;margin:auto;padding:28px 3vw 80px;gap:28px;align-items:start}
+nav{position:sticky;top:24px;padding-top:8px;max-height:calc(100vh - 36px);overflow:auto}
+nav strong{display:block;color:#737373;font-size:13px;font-weight:500;padding:8px 13px}
+nav a{display:block;padding:8px 13px;text-decoration:none;border-radius:10px;font-size:14px;color:#343434}
+nav a:hover,nav a[aria-current="true"]{background:#e9e9e9;color:#0d0d0d}
+nav a[aria-current="true"]{font-weight:650}
+section{scroll-margin-top:16px;padding:clamp(24px,3vw,46px);background:white;border:1px solid var(--stroke);border-radius:19px;overflow:hidden;margin-bottom:18px}
+h1,h2,h3{margin:0;line-height:1.48;letter-spacing:-.02em;color:#0d0d0d}
+h1{font-size:clamp(24px,3vw,33px);font-weight:730}
+h2{font-size:clamp(20px,2.1vw,24px)}
+h3{margin-top:25px;font-size:18px}
+p,ol,ul{margin:16px 0}
+li+li{margin-top:7px}
+li::marker{color:var(--muted)}
+p:last-child,section>:last-child{margin-bottom:0}
+p:first-of-type{margin-top:18px}
+#summary h1+p{color:#6a6a6a;font-size:14px;margin-top:8px}
+#summary p:nth-of-type(2){border-left:3px solid #379773;padding:11px 17px;background:#f1f8f4;border-radius:0 10px 10px 0}
+a{color:#1b1b1b;text-underline-offset:4px;text-decoration-color:#aaa}
+a:hover{color:var(--green);text-decoration-color:currentColor}
+.toplink:hover{color:white;background:#333}
+article a{overflow-wrap:anywhere}
+article p:has(> a:only-child){color:var(--muted)}
+article p:has(> a:first-child):not(:has(img)){font-size:14px;line-height:2.15}
+.table{border:1px solid var(--stroke);border-radius:13px;overflow:auto;margin:20px 0}
+table{border:0;border-spacing:0;width:100%;font-size:14px;line-height:1.7;text-align:left;font-variant-numeric:tabular-nums}
+td,th{padding:12px 15px;vertical-align:top}
+th{background:#f6f6f6;font-weight:650;color:#383838}
+td{border-top:1px solid #ececec}
+td:first-child{font-weight:560}
+tr:hover td{background:#fafafa}
+
+code{font:14px/1.8 Consolas,'Microsoft YaHei UI',monospace;border-radius:5px;background:#f3f3f3;padding:2px 5px}
+pre{margin:20px 0;border:1px solid var(--stroke);border-radius:12px;padding:16px 20px;overflow:auto;background:#fafafa}
+pre code{background:none;padding:0}
+figure{margin:24px 0 22px}
+figure img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--stroke);cursor:zoom-in}
+figcaption{font-size:13px;text-align:center;color:#606060;margin-top:10px}
+footer{text-align:center;font-size:13px;margin-top:24px}
+@media(max-width:960px){main{display:block;max-width:880px;padding-top:15px}nav{display:flex;position:static;padding:0 0 10px;white-space:nowrap;overflow:auto}nav strong{display:none}nav a{padding:6px 10px}section{margin-bottom:14px;padding:22px 20px}.badge{font-size:12px}.toplink{font-size:13px;padding:5px 12px}}
+@media(max-width:530px){body{font-size:15px}.badge{display:none}.row{padding:14px 5vw}td,th{min-width:96px;padding:9px 10px}section{padding:20px 16px}ul,ol{padding-left:20px}}
+@media print{body{background:white;font-size:11pt}header,nav,footer{display:none}main{display:block;padding:0}section{padding:0 0 20px;border:0}h2,h3{break-after:avoid}figure,pre,tr{break-inside:avoid}th,td{padding:6px}pre{white-space:pre-wrap}article p{orphans:3;widows:3}}
+
+pre code{white-space:pre; font-family:Consolas,"Microsoft YaHei UI",monospace;line-height:1.85}
+td code{overflow-wrap:anywhere}
+#sec1 td:first-child {font-weight:650;width:22%}
+#sec1 td small{display:block;color:#555}
+#sec1 td img {aspect-ratio:1.2;object-fit:contain;background:#f0f1f1}
+#sec4 table th{white-space:nowrap}
+#sec4 td:first-child{white-space:nowrap}
+#sec2 td:first-child {width:24%}
+#sec1 td {vertical-align:middle}
+@media(max-width:720px){#sec1 table{min-width:565px}}
+
+pre code{white-space:pre}code{overflow-wrap:anywhere}td code{white-space:nowrap}.photo img{width:100%;height:auto;display:block;max-width:670px;border-radius:12px}article{min-width:0}#sec4 table{min-width:640px}#sec5 table{min-width:440px}#sec6 table{min-width:510px}nav a.active{background:#eaeaea;color:#101010;font-weight:600}.photo img{max-width:100%;cursor:zoom-in;border:1px solid #e2e6e3} .table table{min-width:495px} #sec2 table{table-layout:auto} #sec4 td:first-child{width:30%} nav a{white-space:nowrap}
+section img{display:block;width:100%;height:auto;border:1px solid var(--stroke);border-radius:10px}
+#sec3 .photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0}
+figure{margin:0}figcaption{font-size:14px;color:var(--muted);text-align:center;margin:5px}
+.table{overflow:auto}article section{margin-bottom:22px}#sec3 th{white-space:nowrap}
+@media(max-width:670px){#sec3 .photos{grid-template-columns:1fr}}
+</style></head><body><header id="top"><div class="row"><span class="brand">VisionStation</span><span class="badge">Camera SDK　／　第五阶段验收</span><a class="toplink" href="../../apps/VisionStation/docs/camera-line.md">联调说明</a></div></header><main><nav aria-label="章节"><strong>目录</strong><a href="#summary">使用与验收</a><a href="#sec1">01　运行工位</a><a href="#sec2">02　图像链路</a><a href="#sec3">03　迟到帧试验</a><a href="#sec4">04　异常处理</a><a href="#sec5">05　验证范围</a></nav><article><section id="summary"><h1>Camera SDK 接入 VisionStation · 第五阶段验收</h1>
+<p>2026 年 12 月 23 日　·　Windows x64　·　<a href="../../apps/VisionStation/docs/camera-line.md">逐槽拍照操作说明</a>　·　<a href="../../apps/VisionStation/docs/webots-modbus.md">通信协议</a></p>
+<p><strong>现在由上位机决定什么时候拍照。</strong> 以 SOIC-16 为例，平台停在第 5 槽，上位机就通过自己的 Camera SDK 触发一次。照片保存好，数据库也记下了这张图，PLC 才允许平台移到第 6 槽。</p>
+<p><a href="28-CameraSDK接入验收/pico.png"><img alt="Pico 六盘联机结果" src="28-CameraSDK接入验收/pico.png"/></a></p>
+<p>这是实际运行的 VisionStation 窗口。Pico 共检测 6 盘，A 盘回线，B 到 F 盘依次放到 5 个 NG 暂存位。中途曾关闭过一次上位机，重新打开后接着原批次运行。<a href="28-CameraSDK接入验收/placements.csv">查看放盘记录</a></p></section><section id="sec1"><h2>一、怎么运行？</h2>
+<ol>
+<li>在 Webots 中打开 <a href="../../simulation/ProductionLine/worlds/soic16_line.wbt">soic16_line.wbt</a>，启动仿真。如果之前已打开这个世界，先重新加载。</li>
+<li>打开 <a href="../../apps/VisionStation/build/release/VisionStation.exe">VisionStation.exe</a>，选择「Webots 联机分拣」和「SOIC-16」，先设为 1 盘，再点击「启动检测」。</li>
+<li>勾选「跟随最新」，观察槽号和相机帧号。最后一张拍完，滑台回零，窗口显示整盘判定。需要核对某一张图时，在历史查询中打开该盘，查看工位事件。</li>
+</ol>
+<p>工位相机随 Webots 一起启动。无需另开独立虚拟相机或 CameraViewer。调试软件如果已经占用了工位相机，请先断开。D 键用于 Webots 本机演示。</p></section><section id="sec2"><h2>二、图像是怎么进来的？</h2>
+<pre><code class="language-text">                 VisionStation
+               工位控制与任务恢复
+                 ↙           ↘
+            Modbus TCP      Camera SDK
+             位置和确认       触发和图像
+                 ↘           ↙
+          Webots 同一条电子件生产线
+             XY 载台  +  顶视相机
+</code></pre>
+<p>联调时特意让 Webots 和上位机使用两个不同的目录。测试控制器在曝光时留下源像素。上位机拿到 SDK 返回的图像，另存为 PNG。测试程序再按时间戳找到同一次曝光，解码 PNG，逐个像素比较。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>工位</th>
+<th>相机地址</th>
+<th>这次怎么验</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pico 开发板</td>
+<td>127.0.0.11</td>
+<td>真实 Qt 窗口，6 盘，运行中关闭再恢复</td>
+<td>12 张图，6 次放盘，落点全部正确</td>
+</tr>
+<tr>
+<td>4056 充电板</td>
+<td>127.0.0.12</td>
+<td>1 盘，逐像素比对</td>
+<td>4 张一致</td>
+</tr>
+<tr>
+<td>SOIC-16</td>
+<td>127.0.0.13</td>
+<td>隔离 MySQL，连续 2 盘</td>
+<td>32 张一致，1 盘 OK、1 盘 NG</td>
+</tr>
+<tr>
+<td>LQFP-48</td>
+<td>127.0.0.14</td>
+<td>1 盘，逐像素比对</td>
+<td>12 张一致</td>
+</tr>
+</tbody>
+</table></div></section><section id="sec3"><h2>三、第 5 槽的图迟到了，会不会算到第 6 槽？</h2>
+<p>在测试世界中，第 5 槽放红色标记，第 6 槽放绿色标记。故意扣住第 5 槽的图，直到恢复后新请求到达，再交回旧图。下面两张是上位机最终保存的原图。</p>
+<div class="photos"><figure><a href="28-CameraSDK接入验收/slot_05.png"><img alt="第 5 槽重拍的原图，红色标记" src="28-CameraSDK接入验收/slot_05.png"/></a><figcaption>第 5 槽重拍的原图，红色标记</figcaption></figure><figure><a href="28-CameraSDK接入验收/slot_06.png"><img alt="第 6 槽原图，绿色标记" src="28-CameraSDK接入验收/slot_06.png"/></a><figcaption>第 6 槽原图，绿色标记</figcaption></figure></div>
+
+<div class="table"><table>
+<thead>
+<tr>
+<th>拍照动作</th>
+<th style="text-align: right;">相机时间戳，纳秒</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 5 槽第一次曝光</td>
+<td style="text-align: right;">15 968 000 000</td>
+<td>超时，确认数仍为 4。恢复后旧请求被丢弃</td>
+</tr>
+<tr>
+<td>第 5 槽重拍</td>
+<td style="text-align: right;">26 656 000 000</td>
+<td>保存红色标记，PLC 核对通过后才移位</td>
+</tr>
+<tr>
+<td>第 6 槽拍照</td>
+<td style="text-align: right;">28 704 000 000</td>
+<td>保存绿色标记，和该次曝光源图一致</td>
+</tr>
+</tbody>
+</table></div>
+<p>同一批次还试了替换第 2 槽的原图。重新启动上位机，点击「任务恢复」，系统在重新准备曝光前就拦住了错误文件。找回原图后恢复成功，前 4 张文件内容保持不变。</p>
+<p>最终记录了 16 条有效拍照事件、1 次整盘检测结果提交、1 次判定发送和 1 次放盘确认。拍照超时和原图异常都有报警及解除记录。<a href="28-CameraSDK接入验收/frames.csv">查看逐槽记录</a>　·　<a href="28-CameraSDK接入验收/handshake.log">采样与确认日志</a></p></section><section id="sec4"><h2>四、其他异常怎么处理？</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>异常</th>
+<th>验收时看到的结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>相机不在线</td>
+<td>开批前报错，PLC 保持空闲</td>
+</tr>
+<tr>
+<td>确认命令中批号、盘序、槽号或时间戳错误</td>
+<td>四种命令均被拒绝，平台保持在第 5 槽</td>
+</tr>
+<tr>
+<td>已保存第 5 张 PNG，数据库拒绝写入</td>
+<td>只确认前 4 张，整盘不发布。修复测试库后重拍第 5 槽并完成本盘</td>
+</tr>
+<tr>
+<td>上位机在 B 盘判定后关闭</td>
+<td>从原批次接续，没有重复开批或重复放盘</td>
+</tr>
+</tbody>
+</table></div>
+<p>数据库拒写试验使用临时 SQLite 测试库。实际联机的 MySQL 测试使用独立库，未向日常生产库写入测试批次。</p></section><section id="sec5"><h2>五、这一版的范围</h2>
+<p>上位机 Release、Debug 和 Webots 控制器均编译成功。Release 回归测试 29 项全部通过。Debug 用 Pico 验证了实际取图，旧版 v3 文件交接也完成了 6 盘分拣。<a href="28-CameraSDK接入验收/ctest.log">查看回归日志</a>　·　<a href="28-CameraSDK接入验收/integration.log">查看联调结果</a></p>
+<p>四款电子件工位采用固定的全幅 RGB8 采集配置，曝光 10 000 µs，增益 0 dB。现有视觉算法和判定公差保持原样。四孔圆件、手动调试和 D 键演示沿用原流程。</p>
+<p>验收使用 Webots 虚拟相机和本机回环网络。真实工业相机的硬触发、电气接线和现场网络仍需实机验证。独立型号调试请参阅<a href="27-CameraViewer-第四阶段验收.html">第四阶段 CameraViewer</a>。</p></section></article></main><script>const links=[...document.querySelectorAll("nav a")];function sync(){let i=links.findLastIndex(a=>document.querySelector(a.hash).getBoundingClientRect().top<110);links.forEach((a,j)=>a.classList.toggle("active",j===Math.max(0,i)))}addEventListener("scroll",sync,{passive:true});sync()</script></body></html>
