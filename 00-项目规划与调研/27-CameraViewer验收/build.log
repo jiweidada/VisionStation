@@ -1,0 +1,25 @@
+-- Selecting Windows SDK version 10.0.22621.0 to target Windows 10.0.26300.
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Configuring done (1.0s)
+-- Generating done (0.4s)
+-- Build files have been written to: D:/AutomationLab/CameraViewer/build/msvc
+适用于 .NET Framework MSBuild 版本 17.10.4+10fbfbf2e
+
+  Automatic MOC for target ViewerCore
+  ViewerCore.vcxproj -> D:\AutomationLab\CameraViewer\build\msvc\Release\ViewerCore.lib
+  Automatic MOC for target ViewerTests
+  Automatic MOC for target CameraViewer
+  CameraViewer.vcxproj -> D:\AutomationLab\CameraViewer\build\msvc\Release\CameraViewer.exe
+  ViewerTests.cpp
+  mocs_compilation_Release.cpp
+  正在生成代码...
+  ViewerTests.vcxproj -> D:\AutomationLab\CameraViewer\build\msvc\Release\ViewerTests.exe
+Internal ctest changing into directory: D:/AutomationLab/CameraViewer/build/msvc
+Test project D:/AutomationLab/CameraViewer/build/msvc
+    Start 1: Offline
+1/1 Test #1: Offline ..........................   Passed    2.02 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   2.03 sec
+Packaged D:\AutomationLab\CameraViewer\CameraViewer-1.0.0-win64.zip

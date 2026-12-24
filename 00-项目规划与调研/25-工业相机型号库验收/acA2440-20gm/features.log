@@ -1,0 +1,10 @@
+ReferenceBrand = Basler
+ReferenceModel = acA2440-20gm
+SensorWidth = 2464
+SensorHeight = 2056
+OffsetX = 8 min:0 max:16
+OffsetY = 4 min:0 max:8
+GainUnitsPerDb = 10
+GainRaw = 0 min:0 max:360
+RatedFrameRate = 22.7 Hz
+PixelPitchUm = 3.45 um

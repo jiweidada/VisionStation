@@ -1,0 +1,10 @@
+{
+  "software_triggers": 100,
+  "matched_samples": 100,
+  "total_frames": 111,
+  "rgb_byte_differences": 0,
+  "mono_byte_differences": 0,
+  "expected_sensor_timeouts": 1,
+  "unexpected_frames": 0,
+  "heartbeat_recovered": true
+}

@@ -1,0 +1,7 @@
+﻿batch,image,verdict,count,missing_slots,marked_image,read,inspect,save,error,product,mode,ng_slots,expected_frames,source_batch,span_tol_mm,pitch_tol_mm,offset_tol_mm
+"20261223_105456","tray_001",OK,16,,"tray_001/slot_01_marked.png",success,success,success,"",soic16,both,,16,"batch_4246425732",0.18,0.12,0.16
+"20261223_105456","tray_002",NG,15,2,"tray_002/slot_02_marked.png",success,success,success,"",soic16,both,2,16,"batch_4246425732",0.18,0.12,0.16
+"20261223_105456","tray_003",NG,16,,"tray_003/slot_01_marked.png",success,success,success,"",soic16,both,1,16,"batch_4246425732",0.18,0.12,0.16
+"20261223_105456","tray_004",NG,16,,"tray_004/slot_06_marked.png",success,success,success,"",soic16,both,6,16,"batch_4246425732",0.18,0.12,0.16
+"20261223_105456","tray_005",NG,16,,"tray_005/slot_04_marked.png",success,success,success,"",soic16,both,4,16,"batch_4246425732",0.18,0.12,0.16
+"20261223_105456","tray_006",NG,16,,"tray_006/slot_16_marked.png",success,success,success,"",soic16,both,16,16,"batch_4246425732",0.18,0.12,0.16

@@ -1,0 +1,21 @@
+Test project D:/AutomationLab/VisionStation/build/stage56-cli
+    Start 1: complete_tray_handoff
+1/8 Test #1: complete_tray_handoff ............   Passed    1.39 sec
+    Start 2: slot_marking_16_patterns
+2/8 Test #2: slot_marking_16_patterns .........   Passed    0.08 sec
+    Start 3: batch_bad_image_and_stop
+3/8 Test #3: batch_bad_image_and_stop .........   Passed    0.56 sec
+    Start 4: read_sample
+4/8 Test #4: read_sample ......................   Passed    0.08 sec
+    Start 5: opencv_tray_004
+5/8 Test #5: opencv_tray_004 ..................   Passed    0.10 sec
+    Start 6: webots_trays
+6/8 Test #6: webots_trays .....................   Passed    0.23 sec
+    Start 7: serial_batch
+7/8 Test #7: serial_batch .....................   Passed    0.45 sec
+    Start 8: missing_image
+8/8 Test #8: missing_image ....................   Passed    0.07 sec
+
+100% tests passed, 0 tests failed out of 8
+
+Total Test time (real) =   3.00 sec

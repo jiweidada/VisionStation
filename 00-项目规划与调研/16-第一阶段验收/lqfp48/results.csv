@@ -1,0 +1,7 @@
+﻿batch,image,verdict,count,missing_slots,marked_image,read,inspect,save,error,product,mode,ng_slots,expected_frames,source_batch,span_tol_mm,pitch_tol_mm,offset_tol_mm
+"20261223_105235","tray_001",OK,12,,"tray_001/slot_01_marked.png",success,success,success,"",lqfp48,both,,12,"batch_1125876954",0.15,0.065,0.085
+"20261223_105235","tray_002",NG,11,2,"tray_002/slot_02_marked.png",success,success,success,"",lqfp48,both,2,12,"batch_1125876954",0.15,0.065,0.085
+"20261223_105235","tray_003",NG,12,,"tray_003/slot_01_marked.png",success,success,success,"",lqfp48,both,1,12,"batch_1125876954",0.15,0.065,0.085
+"20261223_105235","tray_004",NG,12,,"tray_004/slot_06_marked.png",success,success,success,"",lqfp48,both,6,12,"batch_1125876954",0.15,0.065,0.085
+"20261223_105235","tray_005",NG,12,,"tray_005/slot_04_marked.png",success,success,success,"",lqfp48,both,4,12,"batch_1125876954",0.15,0.065,0.085
+"20261223_105235","tray_006",NG,12,,"tray_006/slot_12_marked.png",success,success,success,"",lqfp48,both,12,12,"batch_1125876954",0.15,0.065,0.085

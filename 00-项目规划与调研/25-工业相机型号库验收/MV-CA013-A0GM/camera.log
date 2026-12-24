@@ -1,0 +1,22 @@
+READY VisionStation VS-MV-CA013-A0GM VS-H013GM-01 127.0.0.2
+OPEN port=49392
+RELEASE closed
+OPEN port=49393
+RELEASE closed
+OPEN port=49394
+RELEASE closed
+OPEN port=51145
+RELEASE closed
+OPEN port=51146
+RELEASE closed
+OPEN port=64438
+RELEASE closed
+OPEN port=64447
+RELEASE closed
+OPEN port=64451
+RELEASE closed
+OPEN port=64454
+RELEASE closed
+OPEN port=64460
+RELEASE closed
+STOP requests=128 lastFrame=128

@@ -1,0 +1,5 @@
+﻿product,mode,tray,slot,code,description,pin,x_px,y_px
+soic16,both,"tray_002",2,EMPTY,"整件缺失",,639.50000,399.50000
+soic16,both,"tray_003",1,MISSING_PIN,"第4脚缺失",4,578.10957,643.12816
+soic16,both,"tray_004",6,ORIENTATION,"芯片方向错误",1,1025.68596,305.87916
+soic16,both,"tray_006",16,BENT_PIN,"第11脚弯曲 0.334 mm",11,786.33735,111.50000

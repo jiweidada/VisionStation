@@ -1,0 +1,32 @@
+db D:/AutomationLab/00-项目规划与调研/17-SQLite数据库设计/visionstation-demo.db
+before A0E5A10DDDF19DFD08536DA40FBDCEF3F9CACF123511BA79A7983A81ADC031A5
+after  A0E5A10DDDF19DFD08536DA40FBDCEF3F9CACF123511BA79A7983A81ADC031A5
+visionstation-demo.db 20261223_105551 batches 6 processed 28 confirmed 24 parts 232 raw 231 marked 216 measurements 703 NA 2 findings 19
+db D:\AutomationLab\VisionStation\build\line-pico-both-108f6100\results\pico-both-online\visionstation.db
+before 0B6E507B8F7797E546B079971E0A79D7984D0F58E0D9A5E1DCC851017E29DDF8
+after  0B6E507B8F7797E546B079971E0A79D7984D0F58E0D9A5E1DCC851017E29DDF8
+visionstation.db 20261223_122026 batches 1 processed 6 confirmed 6 parts 12 raw 12 marked 12 measurements 44 NA 0 findings 4
+db D:\AutomationLab\VisionStation\build\line-charger-both-11ab1a5d\results\charger-both-online\visionstation.db
+before 50097CDC9B6F5FA7462960DC271214A932E32668972F80D8E572969F1C4427DA
+after  50097CDC9B6F5FA7462960DC271214A932E32668972F80D8E572969F1C4427DA
+visionstation.db 20261223_122109 batches 1 processed 6 confirmed 6 parts 24 raw 24 marked 24 measurements 92 NA 0 findings 4
+db D:\AutomationLab\VisionStation\build\line-soic16-partial-bec20f92\results\soic16-both-online\visionstation.db
+before CD5A576D4C66C7A2FC12805C622CA1BA0C6D6A4C37732B3853FAA0CEF4409E3E
+after  CD5A576D4C66C7A2FC12805C622CA1BA0C6D6A4C37732B3853FAA0CEF4409E3E
+visionstation.db 20261223_122205 batches 1 processed 1 confirmed 0 parts 16 raw 15 marked 0 measurements 0 NA 0 findings 0
+db D:\AutomationLab\VisionStation\build\line-lqfp48-both-8d9c353e\results\lqfp48-both-online\visionstation.db
+before 7C597C27F7D5D697D419DF6F8C49D791722214F725B827D9D2ECA01718DAF4BD
+after  7C597C27F7D5D697D419DF6F8C49D791722214F725B827D9D2ECA01718DAF4BD
+visionstation.db 20261223_122306 batches 1 processed 6 confirmed 6 parts 72 raw 72 marked 72 measurements 283 NA 1 findings 4
+db D:\AutomationLab\VisionStation\build\line-soic16-recover-59b085c5\results\soic16-both-online\visionstation.db
+before BC3F25845EE5C9CFB9EC73CC80E1B7CC20438CA1A1B6814003B4463AC45C63DD
+after  BC3F25845EE5C9CFB9EC73CC80E1B7CC20438CA1A1B6814003B4463AC45C63DD
+visionstation.db 20261223_122621 batches 1 processed 6 confirmed 6 parts 96 raw 96 marked 96 measurements 284 NA 1 findings 4
+db D:\AutomationLab\VisionStation\build\stage3-round-84a8a50696dd458794a0cd45c2076460\visionstation-online.db
+before F85A9B2A1A222472BD9C2AF6375EDD7E30440CB4BEC1476CA04B954A44C7426A
+after  F85A9B2A1A222472BD9C2AF6375EDD7E30440CB4BEC1476CA04B954A44C7426A
+visionstation-online.db 20261223_122517 batches 1 processed 3 confirmed 0 parts 12 raw 12 marked 12 measurements 0 NA 0 findings 3
+db D:\AutomationLab\VisionStation\build\line-pico-recover-ad11107c\results\pico-both-online\visionstation.db
+before 7244A97FD019A0DB68CE89A8BE5E60413BE193645EED70650B9B2EB1BC21671C
+after  7244A97FD019A0DB68CE89A8BE5E60413BE193645EED70650B9B2EB1BC21671C
+visionstation.db 20261223_122223 batches 1 processed 6 confirmed 6 parts 12 raw 12 marked 12 measurements 44 NA 0 findings 4

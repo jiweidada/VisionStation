@@ -1,0 +1,33 @@
+Test project D:/AutomationLab/VisionStation/build/mysql-release
+      Start  9: ui_tray_review
+      Start 16: ui_soic16_defect
+ 1/14 Test #16: ui_soic16_defect .................   Passed   11.15 sec
+      Start 17: ui_soic16_measure
+ 2/14 Test #17: ui_soic16_measure ................   Passed    9.98 sec
+      Start 18: ui_soic16_both
+ 3/14 Test  #9: ui_tray_review ...................   Passed   23.17 sec
+      Start 20: ui_lqfp48_measure
+ 4/14 Test #18: ui_soic16_both ...................   Passed    9.13 sec
+      Start 21: ui_lqfp48_both
+ 5/14 Test #20: ui_lqfp48_measure ................   Passed    8.22 sec
+      Start 19: ui_lqfp48_defect
+ 6/14 Test #21: ui_lqfp48_both ...................   Passed    8.90 sec
+      Start 13: ui_charger_defect
+ 7/14 Test #19: ui_lqfp48_defect .................   Passed    8.22 sec
+      Start 14: ui_charger_measure
+ 8/14 Test #13: ui_charger_defect ................   Passed    4.25 sec
+      Start 15: ui_charger_both
+ 9/14 Test #14: ui_charger_measure ...............   Passed    4.46 sec
+      Start 12: ui_pico_both
+10/14 Test #12: ui_pico_both .....................   Passed    3.26 sec
+      Start 11: ui_pico_measure
+11/14 Test #15: ui_charger_both ..................   Passed    4.24 sec
+      Start 10: ui_pico_defect
+12/14 Test #11: ui_pico_measure ..................   Passed    3.89 sec
+      Start 27: qt_batch_workflow
+13/14 Test #10: ui_pico_defect ...................   Passed    3.74 sec
+14/14 Test #27: qt_batch_workflow ................   Passed    2.49 sec
+
+100% tests passed, 0 tests failed out of 14
+
+Total Test time (real) =  53.74 sec

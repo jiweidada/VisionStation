@@ -1,0 +1,14 @@
+[0/1] Re-running CMake...
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Configuring done (0.9s)
+-- Generating done (0.6s)
+-- Build files have been written to: D:/AutomationLab/VisionStation/build/msvc-debug
+[1/20] Automatic MOC for target StationLink
+[2/18] Automatic MOC for target StationHistory
+[3/16] Automatic MOC for target StationApplication
+[4/14] Automatic MOC for target StationTools
+[5/12] Automatic MOC for target VisionStation
+[6/10] Building CXX object CMakeFiles\ManualDialogTest.dir\tests\ManualDialogTest.cpp.obj
+[7/10] Linking CXX executable ManualDialogTest.exe
+[8/10] Building CXX object CMakeFiles\ManagementTest.dir\tests\ManagementTest.cpp.obj
+[9/10] Linking CXX executable ManagementTest.exe

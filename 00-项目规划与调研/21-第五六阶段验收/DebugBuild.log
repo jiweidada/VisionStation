@@ -1,0 +1,29 @@
+[1/33] Automatic MOC for target StationHistory
+[2/32] Building CXX object CMakeFiles\StationDatabase.dir\src\database\StationDatabase.cpp.obj
+[3/32] Building CXX object CMakeFiles\StationDatabase.dir\src\database\RecipeStore.cpp.obj
+[4/32] Building CXX object CMakeFiles\StationDatabase.dir\src\database\RecoveryStore.cpp.obj
+[5/32] Linking CXX static library StationDatabase.lib
+[6/32] Automatic MOC for target StationApplication
+[7/31] Building CXX object CMakeFiles\StationApplication.dir\src\application\StationController.cpp.obj
+[8/31] Building CXX object CMakeFiles\StationApplication.dir\src\application\StationBatch.cpp.obj
+[9/31] Building CXX object CMakeFiles\StationApplication.dir\src\application\StationSorting.cpp.obj
+[10/31] Building CXX object CMakeFiles\StationHistory.dir\src\ui\history\ReviewPage.cpp.obj
+[11/31] Linking CXX static library StationApplication.lib
+[12/31] Linking CXX static library StationHistory.lib
+[13/31] Automatic MOC for target StationTools
+[14/30] Building CXX object CMakeFiles\StationDatabaseTest.dir\tests\StationDatabaseTest.cpp.obj
+[15/30] Building CXX object CMakeFiles\StationControllerTest.dir\tests\StationControllerTest.cpp.obj
+[16/30] Building CXX object CMakeFiles\RecoveryTest.dir\tests\RecoveryTest.cpp.obj
+[17/30] Linking CXX executable StationControllerTest.exe
+[18/30] Linking CXX executable StationDatabaseTest.exe
+[19/30] Linking CXX executable RecoveryTest.exe
+[20/30] Building CXX object CMakeFiles\StationTools.dir\src\ui\management\RecheckDialog.cpp.obj
+[21/30] Building CXX object CMakeFiles\StationTools.dir\src\ui\management\JournalWindow.cpp.obj
+[22/30] Linking CXX static library StationTools.lib
+[23/30] Automatic MOC for target VisionStation
+[24/29] Building CXX object CMakeFiles\VisionStation.dir\src\ui\StationManagement.cpp.obj
+[25/29] Building CXX object CMakeFiles\VisionStation.dir\src\ui\main.cpp.obj
+[26/29] Linking CXX executable VisionStation.exe
+[27/29] Linking CXX executable HistoryTest.exe
+[28/29] Building CXX object CMakeFiles\ManagementTest.dir\tests\ManagementTest.cpp.obj
+[29/29] Linking CXX executable ManagementTest.exe

@@ -1,0 +1,24 @@
+[0/1] Re-running CMake...
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Configuring done (0.8s)
+-- Generating done (0.3s)
+-- Build files have been written to: D:/AutomationLab/VisionStation/build/stage56-release
+[1/28] Automatic MOC for target StationLink
+[2/25] Automatic MOC for target StationHistory
+[3/23] Building CXX object CMakeFiles\StationDatabase.dir\src\database\RecoveryStore.cpp.obj
+[4/23] Linking CXX static library StationDatabase.lib
+[5/23] Automatic MOC for target StationApplication
+[6/22] Automatic MOC for target StationTools
+[7/21] Building CXX object CMakeFiles\StationApplication.dir\src\application\StationController.cpp.obj
+[8/21] Building CXX object CMakeFiles\StationApplication.dir\src\application\StationSorting.cpp.obj
+[9/21] Linking CXX static library StationApplication.lib
+[10/21] Linking CXX executable StationControllerTest.exe
+[11/21] Linking CXX executable StationDatabaseTest.exe
+[12/21] Linking CXX executable RecoveryTest.exe
+[13/21] Building CXX object CMakeFiles\StationTools.dir\src\ui\management\JournalWindow.cpp.obj
+[14/21] Linking CXX static library StationTools.lib
+[15/21] Automatic MOC for target VisionStation
+[16/20] Linking CXX executable VisionStation.exe
+[17/20] Linking CXX executable HistoryTest.exe
+[18/20] Building CXX object CMakeFiles\ManagementTest.dir\tests\ManagementTest.cpp.obj
+[19/20] Linking CXX executable ManagementTest.exe

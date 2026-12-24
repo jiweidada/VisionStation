@@ -1,0 +1,165 @@
+{
+  "MV-CA013-A0GM": {
+    "model": "MV-CA013-A0GM",
+    "serial": "VS-H013GM-01",
+    "scene": "run-20261223-171914-29a1eb",
+    "output": [
+      1280,
+      1024
+    ],
+    "origin": [
+      0,
+      0
+    ],
+    "default": "Mono8",
+    "formats_checked": {
+      "Mono8": 1310720,
+      "Mono10": 2621440,
+      "Mono12": 2621440
+    },
+    "stream_frames": 25,
+    "matched_triggers": 100,
+    "gain_20_db": "rejected",
+    "missing_packets": 0,
+    "byte_orders": [
+      "big",
+      "little"
+    ]
+  },
+  "MV-CA013-A0GC": {
+    "model": "MV-CA013-A0GC",
+    "serial": "VS-H013GC-01",
+    "scene": "run-20261223-171958-1d62df",
+    "output": [
+      1280,
+      1024
+    ],
+    "origin": [
+      0,
+      0
+    ],
+    "default": "BayerRG8",
+    "formats_checked": {
+      "BayerRG8": 1310720,
+      "BayerRG10": 2621440,
+      "BayerRG12": 2621440,
+      "RGB8": 3932160,
+      "Mono8": 1310720,
+      "Mono10": 2621440,
+      "Mono12": 2621440
+    },
+    "stream_frames": 25,
+    "matched_triggers": 100,
+    "gain_20_db": "rejected",
+    "missing_packets": 0,
+    "byte_orders": [
+      "big",
+      "little"
+    ]
+  },
+  "MER2-503-23GM": {
+    "model": "MER2-503-23GM",
+    "serial": "VS-D503GM-01",
+    "scene": "run-20261223-172045-86d0cc",
+    "output": [
+      2448,
+      2048
+    ],
+    "origin": [
+      0,
+      0
+    ],
+    "default": "Mono8",
+    "formats_checked": {
+      "Mono8": 5013504,
+      "Mono12": 10027008
+    },
+    "stream_frames": 18,
+    "matched_triggers": 100,
+    "gain_20_db": "accepted",
+    "missing_packets": 0,
+    "byte_orders": [
+      "big",
+      "little"
+    ]
+  },
+  "MER2-503-23GC": {
+    "model": "MER2-503-23GC",
+    "serial": "VS-D503GC-01",
+    "scene": "run-20261223-172138-853337",
+    "output": [
+      2448,
+      2048
+    ],
+    "origin": [
+      0,
+      0
+    ],
+    "default": "BayerRG8",
+    "formats_checked": {
+      "BayerRG8": 5013504,
+      "BayerRG12": 10027008
+    },
+    "stream_frames": 24,
+    "matched_triggers": 100,
+    "gain_20_db": "accepted",
+    "missing_packets": 0,
+    "byte_orders": [
+      "big",
+      "little"
+    ]
+  },
+  "acA2440-20gm": {
+    "model": "acA2440-20gm",
+    "serial": "VS-B2440GM-01",
+    "scene": "run-20261223-172225-4a8030",
+    "output": [
+      2448,
+      2048
+    ],
+    "origin": [
+      8,
+      4
+    ],
+    "default": "Mono8",
+    "formats_checked": {
+      "Mono8": 5013504,
+      "Mono12": 10027008
+    },
+    "stream_frames": 19,
+    "matched_triggers": 100,
+    "gain_20_db": "accepted",
+    "missing_packets": 0,
+    "byte_orders": [
+      "big",
+      "little"
+    ]
+  },
+  "acA2440-20gc": {
+    "model": "acA2440-20gc",
+    "serial": "VS-B2440GC-01",
+    "scene": "run-20261223-172305-589d43",
+    "output": [
+      2448,
+      2048
+    ],
+    "origin": [
+      8,
+      4
+    ],
+    "default": "BayerRG8",
+    "formats_checked": {
+      "BayerRG8": 5013504,
+      "BayerRG12": 10027008,
+      "Mono8": 5013504
+    },
+    "stream_frames": 25,
+    "matched_triggers": 100,
+    "gain_20_db": "accepted",
+    "missing_packets": 0,
+    "byte_orders": [
+      "big",
+      "little"
+    ]
+  }
+}

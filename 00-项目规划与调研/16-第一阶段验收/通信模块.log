@@ -1,0 +1,18 @@
+Start testing: Dec 23 10:53 中国标准时间
+----------------------------------------------------------
+1/1 Testing: plc_register_contract
+1/1 Test: plc_register_contract
+Command: "D:/AutomationLab/VisionStation/build/communication/PlcProtocolTest.exe"
+Directory: D:/AutomationLab/VisionStation/build/communication
+"plc_register_contract" start time: Dec 23 10:53 中国标准时间
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"plc_register_contract" end time: Dec 23 10:53 中国标准时间
+"plc_register_contract" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 23 10:53 中国标准时间

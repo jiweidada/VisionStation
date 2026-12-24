@@ -1,0 +1,27 @@
+{
+  "model": "MV-CA013-A0GM",
+  "serial": "VS-H013GM-01",
+  "scene": "run-20261223-171914-29a1eb",
+  "output": [
+    1280,
+    1024
+  ],
+  "origin": [
+    0,
+    0
+  ],
+  "default": "Mono8",
+  "formats_checked": {
+    "Mono8": 1310720,
+    "Mono10": 2621440,
+    "Mono12": 2621440
+  },
+  "stream_frames": 25,
+  "matched_triggers": 100,
+  "gain_20_db": "rejected",
+  "missing_packets": 0,
+  "byte_orders": [
+    "big",
+    "little"
+  ]
+}

@@ -1,0 +1,3 @@
+PASS batches 250002 first_ms 547 review_ms 38 pending_ms 28 filter_ms 218
+close_ms 201 destroyed_ms 204 max_heartbeat_gap_ms 81
+close_ms 65 destroyed_ms 69 max_heartbeat_gap_ms 69

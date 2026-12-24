@@ -1,0 +1,5 @@
+﻿product,mode,tray,slot,code,description,pin,x_px,y_px
+lqfp48,both,"tray_002",2,EMPTY,"整件缺失",,511.50000,511.50000
+lqfp48,both,"tray_003",1,MISSING_PIN,"第17脚缺失",17,443.13496,877.93663
+lqfp48,both,"tray_004",6,ORIENTATION,"芯片方向错误",1,273.62784,749.37216
+lqfp48,both,"tray_006",12,BENT_PIN,"第6脚弯曲 0.169 mm",6,101.50000,505.50196

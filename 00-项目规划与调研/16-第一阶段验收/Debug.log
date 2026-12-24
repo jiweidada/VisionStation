@@ -1,0 +1,546 @@
+Start testing: Dec 23 10:50 中国标准时间
+----------------------------------------------------------
+13/25 Testing: ui_soic16_measure
+13/25 Test: ui_soic16_measure
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/VisionStation.exe" "--ui-test" "--product" "soic16" "--mode" "measure"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"ui_soic16_measure" start time: Dec 23 10:50 中国标准时间
+Output:
+----------------------------------------------------------
+[ INFO:0@5.151] global registry_parallel.impl.hpp:96 cv::parallel::ParallelBackendRegistry::ParallelBackendRegistry core(parallel): Enabled backends(3, sorted by priority): ONETBB(1000); TBB(990); OPENMP(980)
+[ INFO:0@5.152] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@5.159] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@5.160] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@5.167] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@5.167] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_openmp4120_64d.dll => FAILED
+[ INFO:0@5.172] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_openmp4120_64d.dll => FAILED
+<end of output>
+Test time =  31.90 sec
+----------------------------------------------------------
+Test Passed.
+"ui_soic16_measure" end time: Dec 23 10:51 中国标准时间
+"ui_soic16_measure" time elapsed: 00:00:31
+----------------------------------------------------------
+
+14/25 Testing: ui_soic16_both
+14/25 Test: ui_soic16_both
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/VisionStation.exe" "--ui-test" "--product" "soic16" "--mode" "both"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"ui_soic16_both" start time: Dec 23 10:50 中国标准时间
+Output:
+----------------------------------------------------------
+[ INFO:0@5.293] global registry_parallel.impl.hpp:96 cv::parallel::ParallelBackendRegistry::ParallelBackendRegistry core(parallel): Enabled backends(3, sorted by priority): ONETBB(1000); TBB(990); OPENMP(980)
+[ INFO:0@5.295] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@5.304] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@5.304] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@5.308] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@5.309] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_openmp4120_64d.dll => FAILED
+[ INFO:0@5.315] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_openmp4120_64d.dll => FAILED
+<end of output>
+Test time =  32.53 sec
+----------------------------------------------------------
+Test Passed.
+"ui_soic16_both" end time: Dec 23 10:51 中国标准时间
+"ui_soic16_both" time elapsed: 00:00:32
+----------------------------------------------------------
+
+16/25 Testing: ui_lqfp48_measure
+16/25 Test: ui_lqfp48_measure
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/VisionStation.exe" "--ui-test" "--product" "lqfp48" "--mode" "measure"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"ui_lqfp48_measure" start time: Dec 23 10:51 中国标准时间
+Output:
+----------------------------------------------------------
+[ INFO:0@5.027] global registry_parallel.impl.hpp:96 cv::parallel::ParallelBackendRegistry::ParallelBackendRegistry core(parallel): Enabled backends(3, sorted by priority): ONETBB(1000); TBB(990); OPENMP(980)
+[ INFO:0@5.028] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@5.042] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@5.042] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@5.046] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@5.047] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_openmp4120_64d.dll => FAILED
+[ INFO:0@5.050] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_openmp4120_64d.dll => FAILED
+<end of output>
+Test time =  27.18 sec
+----------------------------------------------------------
+Test Passed.
+"ui_lqfp48_measure" end time: Dec 23 10:51 中国标准时间
+"ui_lqfp48_measure" time elapsed: 00:00:27
+----------------------------------------------------------
+
+12/25 Testing: ui_soic16_defect
+12/25 Test: ui_soic16_defect
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/VisionStation.exe" "--ui-test" "--product" "soic16" "--mode" "defect"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"ui_soic16_defect" start time: Dec 23 10:51 中国标准时间
+Output:
+----------------------------------------------------------
+[ INFO:0@5.329] global registry_parallel.impl.hpp:96 cv::parallel::ParallelBackendRegistry::ParallelBackendRegistry core(parallel): Enabled backends(3, sorted by priority): ONETBB(1000); TBB(990); OPENMP(980)
+[ INFO:0@5.329] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@5.333] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@5.334] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@5.337] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@5.338] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_openmp4120_64d.dll => FAILED
+[ INFO:0@5.344] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_openmp4120_64d.dll => FAILED
+<end of output>
+Test time =  30.39 sec
+----------------------------------------------------------
+Test Passed.
+"ui_soic16_defect" end time: Dec 23 10:51 中国标准时间
+"ui_soic16_defect" time elapsed: 00:00:30
+----------------------------------------------------------
+
+17/25 Testing: ui_lqfp48_both
+17/25 Test: ui_lqfp48_both
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/VisionStation.exe" "--ui-test" "--product" "lqfp48" "--mode" "both"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"ui_lqfp48_both" start time: Dec 23 10:51 中国标准时间
+Output:
+----------------------------------------------------------
+[ INFO:0@4.203] global registry_parallel.impl.hpp:96 cv::parallel::ParallelBackendRegistry::ParallelBackendRegistry core(parallel): Enabled backends(3, sorted by priority): ONETBB(1000); TBB(990); OPENMP(980)
+[ INFO:0@4.204] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@4.208] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@4.208] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@4.212] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@4.212] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_openmp4120_64d.dll => FAILED
+[ INFO:0@4.216] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_openmp4120_64d.dll => FAILED
+<end of output>
+Test time =  25.38 sec
+----------------------------------------------------------
+Test Passed.
+"ui_lqfp48_both" end time: Dec 23 10:51 中国标准时间
+"ui_lqfp48_both" time elapsed: 00:00:25
+----------------------------------------------------------
+
+15/25 Testing: ui_lqfp48_defect
+15/25 Test: ui_lqfp48_defect
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/VisionStation.exe" "--ui-test" "--product" "lqfp48" "--mode" "defect"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"ui_lqfp48_defect" start time: Dec 23 10:51 中国标准时间
+Output:
+----------------------------------------------------------
+[ INFO:0@3.912] global registry_parallel.impl.hpp:96 cv::parallel::ParallelBackendRegistry::ParallelBackendRegistry core(parallel): Enabled backends(3, sorted by priority): ONETBB(1000); TBB(990); OPENMP(980)
+[ INFO:0@3.913] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@3.917] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@3.917] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@3.922] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@3.923] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_openmp4120_64d.dll => FAILED
+[ INFO:0@3.928] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_openmp4120_64d.dll => FAILED
+<end of output>
+Test time =  24.56 sec
+----------------------------------------------------------
+Test Passed.
+"ui_lqfp48_defect" end time: Dec 23 10:52 中国标准时间
+"ui_lqfp48_defect" time elapsed: 00:00:24
+----------------------------------------------------------
+
+5/25 Testing: ui_tray_review
+5/25 Test: ui_tray_review
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/VisionStation.exe" "--ui-test" "--check-review"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"ui_tray_review" start time: Dec 23 10:51 中国标准时间
+Output:
+----------------------------------------------------------
+[ INFO:0@4.136] global registry_parallel.impl.hpp:96 cv::parallel::ParallelBackendRegistry::ParallelBackendRegistry core(parallel): Enabled backends(3, sorted by priority): ONETBB(1000); TBB(990); OPENMP(980)
+[ INFO:0@4.137] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@4.140] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@4.140] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@4.144] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@4.145] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_openmp4120_64d.dll => FAILED
+[ INFO:0@4.149] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_openmp4120_64d.dll => FAILED
+<end of output>
+Test time =  64.11 sec
+----------------------------------------------------------
+Test Passed.
+"ui_tray_review" end time: Dec 23 10:52 中国标准时间
+"ui_tray_review" time elapsed: 00:01:04
+----------------------------------------------------------
+
+11/25 Testing: ui_charger_both
+11/25 Test: ui_charger_both
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/VisionStation.exe" "--ui-test" "--product" "charger" "--mode" "both"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"ui_charger_both" start time: Dec 23 10:52 中国标准时间
+Output:
+----------------------------------------------------------
+[ INFO:0@2.420] global registry_parallel.impl.hpp:96 cv::parallel::ParallelBackendRegistry::ParallelBackendRegistry core(parallel): Enabled backends(3, sorted by priority): ONETBB(1000); TBB(990); OPENMP(980)
+[ INFO:0@2.421] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@2.425] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@2.425] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@2.433] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@2.434] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_openmp4120_64d.dll => FAILED
+[ INFO:0@2.438] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_openmp4120_64d.dll => FAILED
+<end of output>
+Test time =  12.28 sec
+----------------------------------------------------------
+Test Passed.
+"ui_charger_both" end time: Dec 23 10:52 中国标准时间
+"ui_charger_both" time elapsed: 00:00:12
+----------------------------------------------------------
+
+10/25 Testing: ui_charger_measure
+10/25 Test: ui_charger_measure
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/VisionStation.exe" "--ui-test" "--product" "charger" "--mode" "measure"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"ui_charger_measure" start time: Dec 23 10:52 中国标准时间
+Output:
+----------------------------------------------------------
+[ INFO:0@2.804] global registry_parallel.impl.hpp:96 cv::parallel::ParallelBackendRegistry::ParallelBackendRegistry core(parallel): Enabled backends(3, sorted by priority): ONETBB(1000); TBB(990); OPENMP(980)
+[ INFO:0@2.804] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@2.810] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@2.811] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@2.816] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@2.817] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_openmp4120_64d.dll => FAILED
+[ INFO:0@2.821] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_openmp4120_64d.dll => FAILED
+<end of output>
+Test time =  13.84 sec
+----------------------------------------------------------
+Test Passed.
+"ui_charger_measure" end time: Dec 23 10:52 中国标准时间
+"ui_charger_measure" time elapsed: 00:00:13
+----------------------------------------------------------
+
+9/25 Testing: ui_charger_defect
+9/25 Test: ui_charger_defect
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/VisionStation.exe" "--ui-test" "--product" "charger" "--mode" "defect"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"ui_charger_defect" start time: Dec 23 10:52 中国标准时间
+Output:
+----------------------------------------------------------
+[ INFO:0@3.409] global registry_parallel.impl.hpp:96 cv::parallel::ParallelBackendRegistry::ParallelBackendRegistry core(parallel): Enabled backends(3, sorted by priority): ONETBB(1000); TBB(990); OPENMP(980)
+[ INFO:0@3.410] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@3.415] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@3.416] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@3.419] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@3.420] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_openmp4120_64d.dll => FAILED
+[ INFO:0@3.425] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_openmp4120_64d.dll => FAILED
+<end of output>
+Test time =  13.68 sec
+----------------------------------------------------------
+Test Passed.
+"ui_charger_defect" end time: Dec 23 10:52 中国标准时间
+"ui_charger_defect" time elapsed: 00:00:13
+----------------------------------------------------------
+
+8/25 Testing: ui_pico_both
+8/25 Test: ui_pico_both
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/VisionStation.exe" "--ui-test" "--product" "pico" "--mode" "both"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"ui_pico_both" start time: Dec 23 10:52 中国标准时间
+Output:
+----------------------------------------------------------
+[ INFO:0@2.264] global registry_parallel.impl.hpp:96 cv::parallel::ParallelBackendRegistry::ParallelBackendRegistry core(parallel): Enabled backends(3, sorted by priority): ONETBB(1000); TBB(990); OPENMP(980)
+[ INFO:0@2.264] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@2.267] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@2.267] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@2.271] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@2.272] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_openmp4120_64d.dll => FAILED
+[ INFO:0@2.276] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_openmp4120_64d.dll => FAILED
+<end of output>
+Test time =   7.60 sec
+----------------------------------------------------------
+Test Passed.
+"ui_pico_both" end time: Dec 23 10:52 中国标准时间
+"ui_pico_both" time elapsed: 00:00:07
+----------------------------------------------------------
+
+7/25 Testing: ui_pico_measure
+7/25 Test: ui_pico_measure
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/VisionStation.exe" "--ui-test" "--product" "pico" "--mode" "measure"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"ui_pico_measure" start time: Dec 23 10:52 中国标准时间
+Output:
+----------------------------------------------------------
+[ INFO:0@2.336] global registry_parallel.impl.hpp:96 cv::parallel::ParallelBackendRegistry::ParallelBackendRegistry core(parallel): Enabled backends(3, sorted by priority): ONETBB(1000); TBB(990); OPENMP(980)
+[ INFO:0@2.336] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@2.341] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@2.342] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@2.347] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@2.347] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_openmp4120_64d.dll => FAILED
+[ INFO:0@2.351] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_openmp4120_64d.dll => FAILED
+<end of output>
+Test time =   7.51 sec
+----------------------------------------------------------
+Test Passed.
+"ui_pico_measure" end time: Dec 23 10:52 中国标准时间
+"ui_pico_measure" time elapsed: 00:00:07
+----------------------------------------------------------
+
+6/25 Testing: ui_pico_defect
+6/25 Test: ui_pico_defect
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/VisionStation.exe" "--ui-test" "--product" "pico" "--mode" "defect"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"ui_pico_defect" start time: Dec 23 10:52 中国标准时间
+Output:
+----------------------------------------------------------
+[ INFO:0@1.973] global registry_parallel.impl.hpp:96 cv::parallel::ParallelBackendRegistry::ParallelBackendRegistry core(parallel): Enabled backends(3, sorted by priority): ONETBB(1000); TBB(990); OPENMP(980)
+[ INFO:0@1.974] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@1.977] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@1.978] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@1.982] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@1.983] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_openmp4120_64d.dll => FAILED
+[ INFO:0@1.986] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_openmp4120_64d.dll => FAILED
+<end of output>
+Test time =   6.83 sec
+----------------------------------------------------------
+Test Passed.
+"ui_pico_defect" end time: Dec 23 10:53 中国标准时间
+"ui_pico_defect" time elapsed: 00:00:06
+----------------------------------------------------------
+
+3/25 Testing: complete_tray_handoff
+3/25 Test: complete_tray_handoff
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/ElectronicBatchTest.exe" "D:/AutomationLab/VisionStation/tests/samples/electronics" "D:/AutomationLab/VisionStation/build/msvc-debug/batch-tests/handoff"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"complete_tray_handoff" start time: Dec 23 10:52 中国标准时间
+Output:
+----------------------------------------------------------
+[ INFO:0@0.065] global registry_parallel.impl.hpp:96 cv::parallel::ParallelBackendRegistry::ParallelBackendRegistry core(parallel): Enabled backends(3, sorted by priority): ONETBB(1000); TBB(990); OPENMP(980)
+[ INFO:0@0.065] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@0.069] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@0.070] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@0.073] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@0.073] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_openmp4120_64d.dll => FAILED
+[ INFO:0@0.076] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_openmp4120_64d.dll => FAILED
+<end of output>
+Test time =   6.95 sec
+----------------------------------------------------------
+Test Passed.
+"complete_tray_handoff" end time: Dec 23 10:53 中国标准时间
+"complete_tray_handoff" time elapsed: 00:00:06
+----------------------------------------------------------
+
+19/25 Testing: batch_bad_image_and_stop
+19/25 Test: batch_bad_image_and_stop
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/BatchTest.exe" "D:/AutomationLab/VisionStation/tests/samples/tray_missing_parts" "D:/AutomationLab/VisionStation/build/msvc-debug/batch-tests"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"batch_bad_image_and_stop" start time: Dec 23 10:53 中国标准时间
+Output:
+----------------------------------------------------------
+[ INFO:0@0.069] global registry_parallel.impl.hpp:96 cv::parallel::ParallelBackendRegistry::ParallelBackendRegistry core(parallel): Enabled backends(3, sorted by priority): ONETBB(1000); TBB(990); OPENMP(980)
+[ INFO:0@0.070] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@0.075] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@0.075] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@0.079] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@0.079] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_openmp4120_64d.dll => FAILED
+[ INFO:0@0.082] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_openmp4120_64d.dll => FAILED
+<end of output>
+Test time =   1.40 sec
+----------------------------------------------------------
+Test Passed.
+"batch_bad_image_and_stop" end time: Dec 23 10:53 中国标准时间
+"batch_bad_image_and_stop" time elapsed: 00:00:01
+----------------------------------------------------------
+
+24/25 Testing: serial_batch
+24/25 Test: serial_batch
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/VisionStationCli.exe" "--batch" "D:/AutomationLab/VisionStation/tests/samples/tray_missing_parts" "D:/AutomationLab/VisionStation/tests/samples/tray_missing_parts/tray_001.png" "D:/AutomationLab/VisionStation/build/msvc-debug/batch-tests/results"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"serial_batch" start time: Dec 23 10:53 中国标准时间
+Output:
+----------------------------------------------------------
+[1/16] tray_001.png OK
+[2/16] tray_002.png NG
+[3/16] tray_003.png NG
+[4/16] tray_004.png NG
+[5/16] tray_005.png NG
+[6/16] tray_006.png NG
+[7/16] tray_007.png NG
+[8/16] tray_008.png NG
+[9/16] tray_009.png NG
+[10/16] tray_010.png NG
+[11/16] tray_011.png NG
+[12/16] tray_012.png NG
+[13/16] tray_013.png NG
+[14/16] tray_014.png NG
+[15/16] tray_015.png NG
+[16/16] tray_016.png NG
+OK=1 NG=15 ERROR=0 SAVE_ERRORS=0
+Results: D:/AutomationLab/VisionStation/build/msvc-debug/batch-tests/results\20261223_105302
+<end of output>
+Test time =   1.13 sec
+----------------------------------------------------------
+Test Pass Reason:
+Required regular expression found. Regex=[OK=1 NG=15 ERROR=0 SAVE_ERRORS=0]
+"serial_batch" end time: Dec 23 10:53 中国标准时间
+"serial_batch" time elapsed: 00:00:01
+----------------------------------------------------------
+
+22/25 Testing: webots_trays
+22/25 Test: webots_trays
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/SlotMarkingTest.exe" "D:/AutomationLab/VisionStation/tests/samples/tray_missing_parts"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"webots_trays" start time: Dec 23 10:53 中国标准时间
+Output:
+----------------------------------------------------------
+[ INFO:0@0.027] global registry_parallel.impl.hpp:96 cv::parallel::ParallelBackendRegistry::ParallelBackendRegistry core(parallel): Enabled backends(3, sorted by priority): ONETBB(1000); TBB(990); OPENMP(980)
+[ INFO:0@0.028] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@0.033] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@0.033] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@0.037] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@0.037] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_openmp4120_64d.dll => FAILED
+[ INFO:0@0.040] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_openmp4120_64d.dll => FAILED
+Checking tray_001
+Checking tray_002
+Checking tray_003
+Checking tray_004
+Checking tray_005
+Checking tray_006
+Checking tray_007
+Checking tray_008
+Checking tray_009
+Checking tray_010
+Checking tray_011
+Checking tray_012
+Checking tray_013
+Checking tray_014
+Checking tray_015
+Checking tray_016
+<end of output>
+Test time =   0.68 sec
+----------------------------------------------------------
+Test Passed.
+"webots_trays" end time: Dec 23 10:53 中国标准时间
+"webots_trays" time elapsed: 00:00:00
+----------------------------------------------------------
+
+21/25 Testing: opencv_tray_004
+21/25 Test: opencv_tray_004
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/VisionStationCli.exe" "D:/AutomationLab/VisionStation/tests/samples/tray_missing_parts/tray_004.png" "D:/AutomationLab/VisionStation/tests/samples/tray_missing_parts/tray_001.png" "D:/AutomationLab/VisionStation/build/msvc-debug/test_tray_004_marked.png"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"opencv_tray_004" start time: Dec 23 10:53 中国标准时间
+Output:
+----------------------------------------------------------
+VisionStation | Image loaded: tray_004.png | 640 x 480
+NG | count=2 | missing=[1,3]
+Marked: D:/AutomationLab/VisionStation/build/msvc-debug/test_tray_004_marked.png
+<end of output>
+Test time =   0.18 sec
+----------------------------------------------------------
+Test Pass Reason:
+Required regular expression found. Regex=[NG [|] count=2 [|] missing=\[1,3\]]
+"opencv_tray_004" end time: Dec 23 10:53 中国标准时间
+"opencv_tray_004" time elapsed: 00:00:00
+----------------------------------------------------------
+
+18/25 Testing: slot_marking_16_patterns
+18/25 Test: slot_marking_16_patterns
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/SlotMarkingTest.exe"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"slot_marking_16_patterns" start time: Dec 23 10:53 中国标准时间
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"slot_marking_16_patterns" end time: Dec 23 10:53 中国标准时间
+"slot_marking_16_patterns" time elapsed: 00:00:00
+----------------------------------------------------------
+
+1/25 Testing: plc_register_contract
+1/25 Test: plc_register_contract
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/PlcProtocolTest.exe"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"plc_register_contract" start time: Dec 23 10:53 中国标准时间
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"plc_register_contract" end time: Dec 23 10:53 中国标准时间
+"plc_register_contract" time elapsed: 00:00:00
+----------------------------------------------------------
+
+20/25 Testing: read_sample
+20/25 Test: read_sample
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/VisionStationCli.exe" "--read-only"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"read_sample" start time: Dec 23 10:53 中国标准时间
+Output:
+----------------------------------------------------------
+VisionStation | Image loaded: tray_004.png | 640 x 480
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Pass Reason:
+Required regular expression found. Regex=[640 x 480]
+"read_sample" end time: Dec 23 10:53 中国标准时间
+"read_sample" time elapsed: 00:00:00
+----------------------------------------------------------
+
+25/25 Testing: missing_image
+25/25 Test: missing_image
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/VisionStationCli.exe" "D:/AutomationLab/VisionStation/build/msvc-debug/nonexistent/image.png"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"missing_image" start time: Dec 23 10:53 中国标准时间
+Output:
+----------------------------------------------------------
+Inspection failed: Cannot open: D:/AutomationLab/VisionStation/build/msvc-debug/nonexistent/image.png
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"missing_image" end time: Dec 23 10:53 中国标准时间
+"missing_image" time elapsed: 00:00:00
+----------------------------------------------------------
+
+23/25 Testing: qt_batch_workflow
+23/25 Test: qt_batch_workflow
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/VisionStation.exe" "--ui-test"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"qt_batch_workflow" start time: Dec 23 10:53 中国标准时间
+Output:
+----------------------------------------------------------
+[ INFO:0@1.990] global registry_parallel.impl.hpp:96 cv::parallel::ParallelBackendRegistry::ParallelBackendRegistry core(parallel): Enabled backends(3, sorted by priority): ONETBB(1000); TBB(990); OPENMP(980)
+[ INFO:0@1.991] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@1.996] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@1.996] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@2.002] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@2.003] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_openmp4120_64d.dll => FAILED
+[ INFO:0@2.010] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_openmp4120_64d.dll => FAILED
+<end of output>
+Test time =   4.82 sec
+----------------------------------------------------------
+Test Passed.
+"qt_batch_workflow" end time: Dec 23 10:53 中国标准时间
+"qt_batch_workflow" time elapsed: 00:00:04
+----------------------------------------------------------
+
+2/25 Testing: station_controller
+2/25 Test: station_controller
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/StationControllerTest.exe"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"station_controller" start time: Dec 23 10:53 中国标准时间
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.81 sec
+----------------------------------------------------------
+Test Passed.
+"station_controller" end time: Dec 23 10:53 中国标准时间
+"station_controller" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/25 Testing: station_sorting
+4/25 Test: station_sorting
+Command: "D:/AutomationLab/VisionStation/build/msvc-debug/StationControllerTest.exe" "D:/AutomationLab/VisionStation/tests/samples/electronics/pico/tray_001"
+Directory: D:/AutomationLab/VisionStation/build/msvc-debug
+"station_sorting" start time: Dec 23 10:53 中国标准时间
+Output:
+----------------------------------------------------------
+[ INFO:0@0.305] global registry_parallel.impl.hpp:96 cv::parallel::ParallelBackendRegistry::ParallelBackendRegistry core(parallel): Enabled backends(3, sorted by priority): ONETBB(1000); TBB(990); OPENMP(980)
+[ INFO:0@0.305] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@0.307] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_onetbb4120_64d.dll => FAILED
+[ INFO:0@0.308] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@0.310] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_tbb4120_64d.dll => FAILED
+[ INFO:0@0.310] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load D:\AutomationLab\VisionStation\build\msvc-debug\opencv_core_parallel_openmp4120_64d.dll => FAILED
+[ INFO:0@0.313] global plugin_loader.impl.hpp:67 cv::plugin::impl::DynamicLib::libraryLoad load opencv_core_parallel_openmp4120_64d.dll => FAILED
+<end of output>
+Test time =   2.95 sec
+----------------------------------------------------------
+Test Passed.
+"station_sorting" end time: Dec 23 10:53 中国标准时间
+"station_sorting" time elapsed: 00:00:02
+----------------------------------------------------------
+
+End testing: Dec 23 10:53 中国标准时间

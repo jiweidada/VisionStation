@@ -1,0 +1,4 @@
+﻿batch,image,verdict,count,missing_slots,marked_image,read,inspect,save,error,product,mode,ng_slots,expected_frames,source_batch,span_tol_mm,pitch_tol_mm,offset_tol_mm
+"20261223_105551","tray_001",ERROR,,,"",failed,skipped,skipped,"要求 16 张，实际 15 张 | slot_16.png 缺少槽位原图",soic16,both,,16,"batch_3714633150",0.18,0.12,0.16
+"20261223_105551","tray_002",SKIPPED,,,"",skipped,skipped,skipped,"",soic16,both,,16,"batch_3714633150",0.18,0.12,0.16
+"20261223_105551","tray_003",SKIPPED,,,"",skipped,skipped,skipped,"",soic16,both,,16,"batch_3714633150",0.18,0.12,0.16

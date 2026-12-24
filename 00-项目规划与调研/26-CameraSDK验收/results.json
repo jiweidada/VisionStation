@@ -1,0 +1,148 @@
+{
+  "version": "1.0.0",
+  "package_sha256": "db5ce03a345f31ba4ea74cf023f1e83942b30c08dfda1f5ed4a98c2095589155",
+  "profiles": {
+    "VS-GIGE-1280": {
+      "model": "VS-GIGE-1280",
+      "serial": "VS-SOIC16-01",
+      "scene": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-175335-72cf48",
+      "formats": {
+        "RGB8": 3072000,
+        "Mono8": 1024000
+      },
+      "matched_default": 100,
+      "gain20": "rejected",
+      "triggered": 103,
+      "preview": 10
+    },
+    "MV-CA013-A0GC": {
+      "model": "MV-CA013-A0GC",
+      "serial": "VS-H013GC-01",
+      "scene": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-174921-b0c89c",
+      "formats": {
+        "BayerRG8": 1310720,
+        "BayerRG10": 2621440,
+        "BayerRG12": 2621440,
+        "RGB8": 3932160,
+        "Mono8": 1310720,
+        "Mono10": 2621440,
+        "Mono12": 2621440
+      },
+      "matched_default": 100,
+      "gain20": "rejected",
+      "triggered": 108,
+      "preview": 10
+    },
+    "acA2440-20gm": {
+      "model": "acA2440-20gm",
+      "serial": "VS-B2440GM-01",
+      "scene": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-174949-434e52",
+      "formats": {
+        "Mono8": 5013504,
+        "Mono12": 10027008
+      },
+      "matched_default": 100,
+      "gain20": "accepted",
+      "triggered": 103,
+      "preview": 10
+    },
+    "MER2-503-23GC": {
+      "model": "MER2-503-23GC",
+      "serial": "VS-D503GC-01",
+      "scene": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-175034-03c34f",
+      "formats": {
+        "BayerRG8": 5013504,
+        "BayerRG12": 10027008
+      },
+      "matched_default": 100,
+      "gain20": "accepted",
+      "triggered": 103,
+      "preview": 10
+    },
+    "MV-CA013-A0GM": {
+      "model": "MV-CA013-A0GM",
+      "serial": "VS-H013GM-01",
+      "scene": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-175114-1f486c",
+      "formats": {
+        "Mono8": 1310720,
+        "Mono10": 2621440,
+        "Mono12": 2621440
+      },
+      "matched_default": 100,
+      "gain20": "rejected",
+      "triggered": 104,
+      "preview": 10
+    },
+    "MER2-503-23GM": {
+      "model": "MER2-503-23GM",
+      "serial": "VS-D503GM-01",
+      "scene": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-175140-c673bf",
+      "formats": {
+        "Mono8": 5013504,
+        "Mono12": 10027008
+      },
+      "matched_default": 100,
+      "gain20": "accepted",
+      "triggered": 103,
+      "preview": 10
+    },
+    "acA2440-20gc": {
+      "model": "acA2440-20gc",
+      "serial": "VS-B2440GC-01",
+      "scene": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-175227-d1c69c",
+      "formats": {
+        "BayerRG8": 5013504,
+        "BayerRG12": 10027008,
+        "Mono8": 5013504
+      },
+      "matched_default": 100,
+      "gain20": "accepted",
+      "triggered": 104,
+      "preview": 10
+    }
+  },
+  "fault_tests": {
+    "faults": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-175142-35a9d6",
+    "recovery": [
+      "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-175203-854c96",
+      "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-175234-e2180a",
+      "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-175256-674d3d"
+    ]
+  },
+  "example_scene": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-175414-c09071",
+  "tests": {
+    "offline": [
+      "PASS offline  C ABI, errors, dimensions, Bayer, Mono12, endian, row padding"
+    ],
+    "faults": [
+      "PASS exclusive control",
+      "PASS blocked exposure timed out; explicit next trigger 3",
+      "PASS concurrent trigger refused and close interrupted read",
+      "PASS device gone, no trigger replay",
+      "PASS address reuse rejected",
+      "PASS restarted camera recovered, session 1 -> 2",
+      "PASS faults, recovery"
+    ],
+    "example": [
+      "PASS BMP equals sensor D:\\AutomationLab\\CameraSDK\\build\\verify-76d19bc0\\from-cpp.bmp",
+      "PASS BMP equals sensor D:\\AutomationLab\\CameraSDK\\build\\verify-76d19bc0\\standalone\\captures\\shot-8862-30738.bmp"
+    ],
+    "zip": [
+      "PASS relocated package D:\\AutomationLab\\CameraSDK\\CameraSDK-1.0.0-win64.zip db5ce03a345f31ba4ea74cf023f1e83942b30c08dfda1f5ed4a98c2095589155"
+    ]
+  },
+  "matched_triggers": 700,
+  "preview": {
+    "seconds": "600.04",
+    "frames": "2985",
+    "fps": "4.97466",
+    "failed": "0",
+    "missing": "0",
+    "underruns": "0",
+    "bad": "0",
+    "stale": "0",
+    "timeouts": "0",
+    "scene": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-174702-ace93f",
+    "device_frames": 2986
+  }
+}

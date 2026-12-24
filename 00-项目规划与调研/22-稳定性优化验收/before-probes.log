@@ -1,0 +1,7 @@
+after offline exit | RUNNING 3/6 | recovery candidates= 0
+mock after OK echo | changed register 0 | decision= 3 carrier= 2 remaining= 5 | outcome= COMPLETED placement= BELT alarms= 0
+mock after OK echo | changed register 27 | decision= 4 carrier= 2 remaining= 5 | outcome= COMPLETED placement= BELT alarms= 0
+mock after OK echo | changed register 25 | decision= 3 carrier= 5 remaining= 5 | outcome= COMPLETED placement= BELT alarms= 0
+filter pico V1 => batches= 2 recipes= B A
+same profile recheck (different contents under same path) | verdict= OK => NG status= COMPLETED slot path unchanged= true alarms= 0
+operations search visible label vs internal code: 0 5

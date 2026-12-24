@@ -1,0 +1,10 @@
+ReferenceBrand = Daheng
+ReferenceModel = MER2-503-23GC
+SensorWidth = 2448
+SensorHeight = 2048
+OffsetX = 0 min:0 max:0 inc:2
+OffsetY = 0 min:0 max:0 inc:2
+GainUnitsPerDb = 10
+GainRaw = 0 min:0 max:240
+RatedFrameRate = 23.5 Hz
+PixelPitchUm = 3.45 um

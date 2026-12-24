@@ -1,0 +1,4 @@
+READY VisionStation VS-GIGE-1280 VS-SOIC16-01 127.0.0.1
+OPEN port=63243
+RELEASE closed
+STOP requests=2992 lastFrame=2991

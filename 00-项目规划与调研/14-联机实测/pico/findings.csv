@@ -1,0 +1,5 @@
+﻿product,mode,tray,slot,code,description,pin,x_px,y_px
+pico,both,"tray_002",2,EMPTY,"整件缺失",,719.50000,299.50000
+pico,both,"tray_003",1,USB_MISSING,"USB 接口漏装",,131.08621,299.50000
+pico,both,"tray_004",2,BUTTON_MISSING,"BOOTSEL 按键漏装",,378.53766,387.89764
+pico,both,"tray_006",1,USB_SHIFT,"USB 垂直偏位 -0.455 mm",,131.08621,288.00000

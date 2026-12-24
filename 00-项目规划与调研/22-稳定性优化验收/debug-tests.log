@@ -1,0 +1,63 @@
+Test project D:/AutomationLab/VisionStation/build/mysql-debug
+      Start  9: ui_tray_review
+      Start 20: ui_lqfp48_measure
+ 1/29 Test #20: ui_lqfp48_measure ................   Passed   26.09 sec
+      Start 19: ui_lqfp48_defect
+ 2/29 Test #19: ui_lqfp48_defect .................   Passed   28.04 sec
+      Start 16: ui_soic16_defect
+ 3/29 Test  #9: ui_tray_review ...................   Passed   72.67 sec
+      Start 17: ui_soic16_measure
+ 4/29 Test #16: ui_soic16_defect .................   Passed   32.20 sec
+      Start 21: ui_lqfp48_both
+ 5/29 Test #17: ui_soic16_measure ................   Passed   32.52 sec
+      Start 18: ui_soic16_both
+ 6/29 Test #21: ui_lqfp48_both ...................   Passed   30.08 sec
+      Start  7: station_sorting
+ 7/29 Test #18: ui_soic16_both ...................   Passed   33.26 sec
+      Start  5: station_management
+ 8/29 Test  #7: station_sorting ..................   Passed   22.33 sec
+      Start 13: ui_charger_defect
+ 9/29 Test #13: ui_charger_defect ................   Passed   11.68 sec
+      Start 14: ui_charger_measure
+10/29 Test #14: ui_charger_measure ...............   Passed   13.16 sec
+      Start 15: ui_charger_both
+11/29 Test  #5: station_management ...............   Passed   35.04 sec
+      Start  8: station_recovery
+12/29 Test #15: ui_charger_both ..................   Passed   13.59 sec
+      Start 12: ui_pico_both
+13/29 Test #12: ui_pico_both .....................   Passed   13.49 sec
+      Start 11: ui_pico_measure
+14/29 Test  #8: station_recovery .................   Passed   22.19 sec
+      Start 10: ui_pico_defect
+15/29 Test #11: ui_pico_measure ..................   Passed   20.27 sec
+      Start  6: complete_tray_handoff
+16/29 Test #10: ui_pico_defect ...................   Passed   18.97 sec
+      Start 27: qt_batch_workflow
+17/29 Test  #6: complete_tray_handoff ............   Passed   14.37 sec
+      Start  2: station_history
+18/29 Test #27: qt_batch_workflow ................   Passed   11.66 sec
+      Start  4: station_sqlite_reopen
+19/29 Test  #4: station_sqlite_reopen ............   Passed    3.81 sec
+      Start 23: batch_bad_image_and_stop
+20/29 Test #23: batch_bad_image_and_stop .........   Passed    2.31 sec
+      Start 28: serial_batch
+21/29 Test #28: serial_batch .....................   Passed    1.90 sec
+      Start  3: station_controller
+22/29 Test  #2: station_history ..................   Passed   10.63 sec
+      Start 26: webots_trays
+23/29 Test  #3: station_controller ...............   Passed    1.74 sec
+      Start 24: read_sample
+24/29 Test #24: read_sample ......................   Passed    0.19 sec
+      Start  1: plc_register_contract
+25/29 Test  #1: plc_register_contract ............   Passed    0.16 sec
+      Start 25: opencv_tray_004
+26/29 Test #25: opencv_tray_004 ..................   Passed    0.36 sec
+      Start 22: slot_marking_16_patterns
+27/29 Test #22: slot_marking_16_patterns .........   Passed    0.19 sec
+      Start 29: missing_image
+28/29 Test #26: webots_trays .....................   Passed    1.18 sec
+29/29 Test #29: missing_image ....................   Passed    0.14 sec
+
+100% tests passed, 0 tests failed out of 29
+
+Total Test time (real) = 237.26 sec

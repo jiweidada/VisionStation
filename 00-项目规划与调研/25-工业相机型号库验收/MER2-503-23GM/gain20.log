@@ -1,0 +1,3 @@
+opened VS-MER2-503-23GM serial=VS-D503GM-01
+received=1 complete=1 failures=0 underruns=0 missing_packets=0
+2448x2048 Mono8 frame=121 simulation_ns=17568000000 exposure_us=500 gain_db=20

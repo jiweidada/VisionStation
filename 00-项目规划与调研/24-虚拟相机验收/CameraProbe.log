@@ -1,0 +1,11 @@
+opened VS-GIGE-1280 serial=VS-SOIC16-01
+100 individual software triggers passed
+mean at 10000us=87.8833, 2500us=48.5976, 2500us+6dB=96.6851
+stalled sensor: no placeholder, no late image, next trigger passed
+received=110 complete=110 failures=0 underruns=0 missing_packets=0
+preview -> stop -> software trigger passed
+opened VS-GIGE-1280 serial=VS-SOIC16-01
+received=1 complete=1 failures=0 underruns=0 missing_packets=0
+Mono8 ROI (96,64) 320x240 SingleFrame passed
+opened VS-GIGE-1280 serial=VS-SOIC16-01
+PASS

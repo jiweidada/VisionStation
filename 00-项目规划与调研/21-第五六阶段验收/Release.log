@@ -1,0 +1,63 @@
+Test project D:/AutomationLab/VisionStation/build/stage56-release
+      Start  1: plc_register_contract
+      Start  2: station_history
+ 1/29 Test  #1: plc_register_contract ............   Passed    0.05 sec
+      Start  3: station_controller
+ 2/29 Test  #3: station_controller ...............   Passed    0.71 sec
+      Start  4: station_sqlite_reopen
+ 3/29 Test  #2: station_history ..................   Passed    1.40 sec
+      Start  5: station_management
+ 4/29 Test  #4: station_sqlite_reopen ............   Passed    1.40 sec
+      Start  6: complete_tray_handoff
+ 5/29 Test  #6: complete_tray_handoff ............   Passed    1.37 sec
+      Start  7: station_sorting
+ 6/29 Test  #5: station_management ...............   Passed    4.55 sec
+      Start  8: station_recovery
+ 7/29 Test  #8: station_recovery .................   Passed    6.92 sec
+      Start  9: ui_tray_review
+ 8/29 Test  #7: station_sorting ..................   Passed   18.11 sec
+      Start 10: ui_pico_defect
+ 9/29 Test #10: ui_pico_defect ...................   Passed    2.85 sec
+      Start 11: ui_pico_measure
+10/29 Test  #9: ui_tray_review ...................   Passed   14.71 sec
+      Start 12: ui_pico_both
+11/29 Test #11: ui_pico_measure ..................   Passed    3.21 sec
+      Start 13: ui_charger_defect
+12/29 Test #12: ui_pico_both .....................   Passed    3.77 sec
+      Start 14: ui_charger_measure
+13/29 Test #13: ui_charger_defect ................   Passed    4.54 sec
+      Start 15: ui_charger_both
+14/29 Test #14: ui_charger_measure ...............   Passed    5.07 sec
+      Start 16: ui_soic16_defect
+15/29 Test #15: ui_charger_both ..................   Passed    5.33 sec
+      Start 17: ui_soic16_measure
+16/29 Test #16: ui_soic16_defect .................   Passed    9.60 sec
+      Start 18: ui_soic16_both
+17/29 Test #17: ui_soic16_measure ................   Passed    9.79 sec
+      Start 19: ui_lqfp48_defect
+18/29 Test #18: ui_soic16_both ...................   Passed    8.81 sec
+      Start 20: ui_lqfp48_measure
+19/29 Test #19: ui_lqfp48_defect .................   Passed    7.87 sec
+      Start 21: ui_lqfp48_both
+20/29 Test #20: ui_lqfp48_measure ................   Passed    8.54 sec
+      Start 22: slot_marking_16_patterns
+21/29 Test #22: slot_marking_16_patterns .........   Passed    0.10 sec
+      Start 23: batch_bad_image_and_stop
+22/29 Test #21: ui_lqfp48_both ...................   Passed    8.79 sec
+      Start 24: read_sample
+23/29 Test #23: batch_bad_image_and_stop .........   Passed    0.58 sec
+      Start 25: opencv_tray_004
+24/29 Test #24: read_sample ......................   Passed    0.13 sec
+      Start 26: webots_trays
+25/29 Test #25: opencv_tray_004 ..................   Passed    0.17 sec
+      Start 27: qt_batch_workflow
+26/29 Test #26: webots_trays .....................   Passed    0.39 sec
+      Start 28: serial_batch
+27/29 Test #28: serial_batch .....................   Passed    0.46 sec
+      Start 29: missing_image
+28/29 Test #29: missing_image ....................   Passed    0.08 sec
+29/29 Test #27: qt_batch_workflow ................   Passed    3.19 sec
+
+100% tests passed, 0 tests failed out of 29
+
+Total Test time (real) =  67.48 sec

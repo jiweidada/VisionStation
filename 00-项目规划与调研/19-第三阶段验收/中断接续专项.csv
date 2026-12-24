@@ -1,0 +1,3 @@
+﻿产品,模式,批次号,状态,计划盘数,槽位数,缺陷数,量测数,NA,放盘回执数,与基线逐文件一致的原图和标注图对数,相对 VisionStation 的验收库路径
+pico,both,20261223_122223,COMPLETED,6,12,4,44,0,6,12,build\line-pico-recover-ad11107c\results\pico-both-online\visionstation.db
+soic16,both,20261223_122621,COMPLETED,6,96,4,284,1,6,96,build\line-soic16-recover-59b085c5\results\soic16-both-online\visionstation.db

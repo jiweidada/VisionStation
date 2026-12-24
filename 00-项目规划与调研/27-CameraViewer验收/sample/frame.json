@@ -1,0 +1,20 @@
+{
+    "byteOrder": "big",
+    "deviceTimeNs": "2336000000",
+    "exposureUs": 10000,
+    "fps": 5,
+    "frameId": "1",
+    "gainDb": 0,
+    "height": 800,
+    "payloadBytes": 3072000,
+    "pfnc": 35127316,
+    "pixelFormat": "RGB8",
+    "savedAt": "2026-12-23T19:31:30.878",
+    "serial": "VS-SOIC16-01",
+    "sessionId": "1",
+    "source": "trigger",
+    "strideBytes": 3840,
+    "width": 1280,
+    "x": 0,
+    "y": 0
+}

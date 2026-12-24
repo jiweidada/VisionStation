@@ -1,0 +1,3 @@
+opened VS-acA2440-20gm serial=VS-B2440GM-01
+received=100 complete=100 failures=0 underruns=0 missing_packets=0
+2448x2048 Mono8 frame=119 simulation_ns=14944000000 exposure_us=10000 gain_db=0

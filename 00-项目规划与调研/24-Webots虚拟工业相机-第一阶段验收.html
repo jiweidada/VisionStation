@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Webots 虚拟工业相机 · 第一阶段验收</title><style>
+:root{color-scheme:light;--text:#202020;--muted:#626262;--stroke:#e5e5e5;--surface:#f7f7f7;--green:#087554}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f5;color:var(--text);font:16px/1.95 'Segoe UI','Microsoft YaHei UI','PingFang SC',sans-serif}
+header{border-bottom:1px solid var(--stroke);background:white}
+.row{max-width:1330px;margin:auto;padding:18px 3vw;display:flex;align-items:center;gap:14px}
+.brand{line-height:1.25;color:#0d0d0d;font-size:21px;font-weight:720;letter-spacing:-.4px}
+.badge{color:var(--muted);font-size:13px;border-left:1px solid #ddd;padding-left:14px}
+.toplink{margin-left:auto;padding:5px 17px;border-radius:22px;background:#0d0d0d;color:white;text-decoration:none;font-weight:600;font-size:14px}
+main{display:grid;grid-template-columns:205px minmax(0,1fr);max-width:1330px;margin:auto;padding:28px 3vw 80px;gap:28px;align-items:start}
+nav{position:sticky;top:24px;padding-top:8px;max-height:calc(100vh - 36px);overflow:auto}
+nav strong{display:block;color:#737373;font-size:13px;font-weight:500;padding:8px 13px}
+nav a{display:block;padding:8px 13px;text-decoration:none;border-radius:10px;font-size:14px;color:#343434}
+nav a:hover,nav a[aria-current="true"]{background:#e9e9e9;color:#0d0d0d}
+nav a[aria-current="true"]{font-weight:650}
+section{scroll-margin-top:16px;padding:clamp(24px,3vw,46px);background:white;border:1px solid var(--stroke);border-radius:19px;overflow:hidden;margin-bottom:18px}
+h1,h2,h3{margin:0;line-height:1.48;letter-spacing:-.02em;color:#0d0d0d}
+h1{font-size:clamp(24px,3vw,33px);font-weight:730}
+h2{font-size:clamp(20px,2.1vw,24px)}
+h3{margin-top:25px;font-size:18px}
+p,ol,ul{margin:16px 0}
+li+li{margin-top:7px}
+li::marker{color:var(--muted)}
+p:last-child,section>:last-child{margin-bottom:0}
+p:first-of-type{margin-top:18px}
+#summary h1+p{color:#6a6a6a;font-size:14px;margin-top:8px}
+#summary p:nth-of-type(2){border-left:3px solid #379773;padding:11px 17px;background:#f1f8f4;border-radius:0 10px 10px 0}
+a{color:#1b1b1b;text-underline-offset:4px;text-decoration-color:#aaa}
+a:hover{color:var(--green);text-decoration-color:currentColor}
+.toplink:hover{color:white;background:#333}
+article a{overflow-wrap:anywhere}
+article p:has(> a:only-child){color:var(--muted)}
+article p:has(> a:first-child):not(:has(img)){font-size:14px;line-height:2.15}
+.table{border:1px solid var(--stroke);border-radius:13px;overflow:auto;margin:20px 0}
+table{border:0;border-spacing:0;width:100%;font-size:14px;line-height:1.7;text-align:left;font-variant-numeric:tabular-nums}
+td,th{padding:12px 15px;vertical-align:top}
+th{background:#f6f6f6;font-weight:650;color:#383838}
+td{border-top:1px solid #ececec}
+td:first-child{font-weight:560}
+tr:hover td{background:#fafafa}
+
+code{font:14px/1.8 Consolas,'Microsoft YaHei UI',monospace;border-radius:5px;background:#f3f3f3;padding:2px 5px}
+pre{margin:20px 0;border:1px solid var(--stroke);border-radius:12px;padding:16px 20px;overflow:auto;background:#fafafa}
+pre code{background:none;padding:0}
+figure{margin:24px 0 22px}
+figure img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--stroke);cursor:zoom-in}
+figcaption{font-size:13px;text-align:center;color:#606060;margin-top:10px}
+footer{text-align:center;font-size:13px;margin-top:24px}
+@media(max-width:960px){main{display:block;max-width:880px;padding-top:15px}nav{display:flex;position:static;padding:0 0 10px;white-space:nowrap;overflow:auto}nav strong{display:none}nav a{padding:6px 10px}section{margin-bottom:14px;padding:22px 20px}.badge{font-size:12px}.toplink{font-size:13px;padding:5px 12px}}
+@media(max-width:530px){body{font-size:15px}.badge{display:none}.row{padding:14px 5vw}td,th{min-width:96px;padding:9px 10px}section{padding:20px 16px}ul,ol{padding-left:20px}}
+@media print{body{background:white;font-size:11pt}header,nav,footer{display:none}main{display:block;padding:0}section{padding:0 0 20px;border:0}h2,h3{break-after:avoid}figure,pre,tr{break-inside:avoid}th,td{padding:6px}pre{white-space:pre-wrap}article p{orphans:3;widows:3}}
+
+pre code{white-space:pre; font-family:Consolas,"Microsoft YaHei UI",monospace;line-height:1.85}
+td code{overflow-wrap:anywhere}
+#sec1 table,#sec2 table{table-layout:fixed;text-align:center}
+#sec1 th,#sec2 th{text-align:center}
+#sec1 td,#sec2 td{padding:10px}
+article table img{width:100%;border-radius:6px;display:block;cursor:zoom-in}
+#sec4 td:first-child,#sec5 td:first-child{width:28%;font-weight:600}
+#sec2 td{font-variant-numeric:tabular-nums}
+h2{margin-bottom:16px}
+@media(max-width:640px){#sec2 .table table{min-width:490px} #sec1 td{padding:4px}}
+</style></head>
+<body><header id="top"><div class="row"><span class="brand">VisionStation</span><span class="badge">Webots　／　相机验收</span><a href="#sec3" class="toplink">启动和拍照</a></div></header>
+<main><nav aria-label="章节"><strong>目录</strong><a href="#summary">验收结论</a><a href="#sec1">01　相机接收图</a><a href="#sec2">02　调曝光与增益</a><a href="#sec3">03　启动和拍照</a><a href="#sec4">04　触发与恢复</a><a href="#sec5">05　连续取流</a><a href="#sec6">06　适用范围</a></nav><article><section id="summary"><h1>Webots 虚拟工业相机 · 第一阶段验收</h1>
+<p>2026 年 12 月 23 日　·　VS-GIGE-1280　·　<a href="../VirtualCameraLab/README.md">工程与复测说明</a></p>
+<p><strong>关闭 VisionStation，也能独立拍照。</strong> 这台虚拟相机从 Webots 取图，独立客户端通过本机 GigE Vision 接口触发采集、接收图像。100 次软件触发均收到对应的新帧。连续取流 10 分钟，客户端共收齐 <strong>2991 帧</strong>，平均 <strong>4.985 FPS</strong>。</p></section><section id="sec1"><h2>一、先看看实际收到的照片</h2>
+<p>两张图都由独立客户端保存。相机位置不变，左边是 A 盘第 6 槽，右边换成 D 盘第 6 槽。观察芯片上的文字和圆形定位点就能看出方向变化。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>A 盘 · 第 6 槽</th>
+<th>D 盘 · 第 6 槽</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="24-虚拟相机验收/received.rgb.png"><img alt="正常方向" src="24-虚拟相机验收/received.rgb.png" /></a></td>
+<td><a href="24-虚拟相机验收/tray-D-06.png"><img alt="方向反转" src="24-虚拟相机验收/tray-D-06.png" /></a></td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="24-虚拟相机验收/received.rgb.source.png">查看 A 盘同次采样源图</a> · <a href="24-虚拟相机验收/tray-D-06-source.png">查看 D 盘场景源图</a> · <a href="24-虚拟相机验收/world.png">查看 Webots 工位</a></p>
+<p>原型只能证明客户端收到了图像数据。这次在 Webots 采样时保留源像素，用仿真时间戳找到客户端收到的同一帧。统一通道顺序后，RGB 全图的 3,072,000 字节全部一致。另取左上角坐标为 (96, 64) 的 320 × 240 灰度区域，76,800 字节也全部一致。</p></section><section id="sec2"><h2>二、曝光和增益真的能改变画面吗？</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>默认曝光</th>
+<th>降低曝光</th>
+<th>增加增益</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="24-虚拟相机验收/received.rgb.png"><img alt="10000 微秒" src="24-虚拟相机验收/received.rgb.png" /></a></td>
+<td><a href="24-虚拟相机验收/low-exposure.rgb.png"><img alt="2500 微秒" src="24-虚拟相机验收/low-exposure.rgb.png" /></a></td>
+<td><a href="24-虚拟相机验收/gain-6.rgb.png"><img alt="增加 6 dB" src="24-虚拟相机验收/gain-6.rgb.png" /></a></td>
+</tr>
+<tr>
+<td>10000 µs，0 dB</td>
+<td>2500 µs，0 dB</td>
+<td>2500 µs，6 dB</td>
+</tr>
+<tr>
+<td>平均像素值 87.88</td>
+<td>平均像素值 48.60</td>
+<td>平均像素值 96.69</td>
+</tr>
+</tbody>
+</table></div>
+<p>同一槽位、同一光照，曝光下降后画面变暗，增益升高后画面变亮。这里的曝光控制 Webots 相对亮度，增益作用于 8 位像素。真实传感器的噪声、动态范围和积分时间还要单独建模。</p></section><section id="sec3"><h2>三、开机之后怎么用？</h2>
+<ol>
+<li>双击 <a href="../VirtualCameraLab/StartCamera.cmd">StartCamera.cmd</a> 启动独立 Webots 场景。看到 <code>GVCP ready</code> 后，相机就可以连接了。</li>
+<li>双击 <a href="../VirtualCameraLab/TakePhoto.cmd">TakePhoto.cmd</a> 拍照。终端会显示 PNG 保存位置。每拍一次，客户端都会主动释放相机。</li>
+<li>切换到 Webots 三维视图，用左右键切换槽位。结束时在启动终端按 Ctrl+C。</li>
+</ol>
+<p>也可以打开两个 PowerShell 窗口。在第一个窗口运行下面两行，直接对准 D 盘第 6 槽。</p>
+<pre><code class="language-powershell">Set-Location D:\AutomationLab\VirtualCameraLab
+python run.py --visible --tray D --slot 6
+</code></pre>
+<p>在第二个窗口搜索相机，拍照并调节参数。</p>
+<pre><code class="language-powershell">Set-Location D:\AutomationLab\VirtualCameraLab
+python run.py --list
+python capture.py
+python capture.py --exposure 2500 --gain 6
+</code></pre></section><section id="sec4"><h2>四、连接、触发和恢复如何验收？</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>试验</th>
+<th>实际结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>独立设备发现</td>
+<td>定向查询成功。127.255.255.255 回环广播同时发现 127.0.0.1 和 127.0.0.2 两台相机</td>
+</tr>
+<tr>
+<td>100 次软件触发</td>
+<td>100 张新图。逐张核对帧号、仿真时间戳和设备采样记录，未触发时不交图</td>
+</tr>
+<tr>
+<td>模式切换</td>
+<td>从连续预览切回软件触发，下一次触发前未收到预览残帧。单帧模式只交付一张</td>
+</tr>
+<tr>
+<td>参数越界</td>
+<td>非法宽度、像素格式、曝光、增益或包长被拒绝。已核对原曝光、增益和宽度没有改变</td>
+</tr>
+<tr>
+<td>同时抢占</td>
+<td>第二个控制端不能覆盖参数。采集中拒绝改图像宽度，尚未拍完时拒绝第二次触发</td>
+</tr>
+<tr>
+<td>故意不提供图像</td>
+<td>等待 1 秒后取消请求，未发送占位图或迟到图，恢复后再次触发成功</td>
+</tr>
+<tr>
+<td>拍照中断开</td>
+<td>测试将心跳超时缩短到 700 ms，停止原客户端。设备自动清除旧请求和流地址，第二个客户端接管成功</td>
+</tr>
+</tbody>
+</table></div>
+<p>功能验收设备共登记 113 次采样请求，主动中断 1 次、故意超时 1 次，成功发出 111 帧。其中 100 帧用于连续软件触发，另 11 帧用于调参、恢复、预览和灰度单帧测试。两次故障注入均符合预期。</p>
+<p><a href="24-虚拟相机验收/CameraProbe.log">客户端记录</a> · <a href="24-虚拟相机验收/camera.log">设备事件</a> · <a href="24-虚拟相机验收/trigger.csv">逐次触发</a> · <a href="24-虚拟相机验收/frames.csv">逐帧采样</a> · <a href="24-虚拟相机验收/acceptance.json">验收汇总</a></p></section><section id="sec5"><h2>五、连续取流能跑多久？</h2>
+<p>第一次短测出现过超时。之后设备将整帧分段发送，按累计发送字节数安排节奏，减少瞬时堆积。接收端也改用自动缓冲并将帧保留时间设置为 500 ms。以下数据对应这组配置。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>观察项</th>
+<th>10 分钟长测结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原版客户端</td>
+<td>Aravis 0.8.36，arv-camera-test，独立进程</td>
+</tr>
+<tr>
+<td>取流条件</td>
+<td>1280 × 800，RGB8，目标 5 FPS，包长 8192 字节</td>
+</tr>
+<tr>
+<td>设备发出 / 客户端收齐</td>
+<td>2991 / 2991 帧</td>
+</tr>
+<tr>
+<td>实测平均帧率</td>
+<td>4.985 FPS</td>
+</tr>
+<tr>
+<td>失败 / 超时</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>缺帧 / 缺包</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>重传请求</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>5 FPS 是设备设定值，实际采集受仿真渲染和系统调度影响。设备发出的图像全部被客户端收齐。</p>
+<p><a href="24-虚拟相机验收/continuous.json">连续取流汇总</a> · <a href="24-虚拟相机验收/continuous.log">Aravis 逐秒输出</a> · <a href="24-虚拟相机验收/continuous-frames.csv">设备逐帧记录</a> · <a href="24-虚拟相机验收/camera.xml">GenICam 设备描述</a></p></section><section id="sec6"><h2>六、这次完成了哪一部分？</h2>
+<p>本次交付的是单一型号的 Webots 虚拟工业相机和独立验证工具。Aravis 提供设备寄存器内存和客户端接口，本项目实现所需的 GVCP 控制命令、GVSP 图像发送、触发与心跳管理。</p>
+<p>运行范围限定为 Windows 本机回环。尚未验证真实网卡、其他电脑、海康 MVS、Basler pylon 或标准符合性。未实现电气硬触发与网络丢包重传。</p>
+<p>原有的 V2.0 产线、数据库、检测算法和整盘交接方式均保持不变。多型号仿真、自研 Camera SDK 和正式工位接入留给后续阶段。</p></section><footer><a href="24-Webots虚拟工业相机-第一阶段验收.md">Markdown 原稿</a>　·　<a href="#top">回到顶部</a></footer></article></main></body></html>

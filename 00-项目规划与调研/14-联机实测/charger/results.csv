@@ -1,0 +1,7 @@
+﻿batch,image,verdict,count,missing_slots,marked_image,read,inspect,save,error,product,mode,ng_slots,expected_frames,source_batch,span_tol_mm,pitch_tol_mm,offset_tol_mm
+"20261220_183748","tray_001",OK,4,,"tray_001/slot_01_marked.png",success,success,success,"",charger,both,,4,"batch_3328299698",0.18,0,0
+"20261220_183748","tray_002",NG,3,2,"tray_002/slot_02_marked.png",success,success,success,"",charger,both,2,4,"batch_3328299698",0.18,0,0
+"20261220_183748","tray_003",NG,4,,"tray_003/slot_01_marked.png",success,success,success,"",charger,both,1,4,"batch_3328299698",0.18,0,0
+"20261220_183748","tray_004",NG,4,,"tray_004/slot_02_marked.png",success,success,success,"",charger,both,2,4,"batch_3328299698",0.18,0,0
+"20261220_183748","tray_005",NG,4,,"tray_005/slot_03_marked.png",success,success,success,"",charger,both,3,4,"batch_3328299698",0.18,0,0
+"20261220_183748","tray_006",NG,4,,"tray_006/slot_04_marked.png",success,success,success,"",charger,both,4,4,"batch_3328299698",0.18,0,0

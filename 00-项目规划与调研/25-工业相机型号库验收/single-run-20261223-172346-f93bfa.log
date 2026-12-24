@@ -1,0 +1,36 @@
+Looking for camera '127.0.0.1'
+vendor name            = VisionStation
+model name             = VS-MER2-503-23GM
+device serial number   = VS-D503GM-01
+image width            = 2448
+image height           = 2048
+exposure               = 10000 µs
+gain                   = 0 dB
+payload                = 5013504 bytes
+gv n_stream channels   = 1
+gv current channel     = 0
+gv packet delay        = 0 ns
+gv packet size         = 8192 bytes
+  4 frames/s -    20.1 MiB/s
+  5 frames/s -    25.1 MiB/s
+  6 frames/s -    30.1 MiB/s
+  5 frames/s -    25.1 MiB/s
+  4 frames/s -    20.1 MiB/s
+n_completed_buffers    = 24
+n_failures             = 0
+n_underruns            = 0
+n_timeouts             = 0
+n_aborted              = 0
+n_missing_frames       = 0
+n_size_mismatch_errors = 0
+n_received_packets     = 15368
+n_missing_packets      = 0
+n_error_packets        = 0
+n_ignored_packets      = 0
+n_resend_requests      = 0
+n_resent_packets       = 0
+n_resend_ratio_reached = 0
+n_resend_disabled      = 0
+n_duplicated_packets   = 0
+n_transferred_bytes    = 125015500
+n_ignored_bytes        = 0

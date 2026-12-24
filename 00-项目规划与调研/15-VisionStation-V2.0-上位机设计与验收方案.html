@@ -1,0 +1,724 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VisionStation V2.0 上位机设计与验收方案</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#142e3f;--body:#223f4f;--muted:#576f7c;--paper:#fff;--teal:#006958;--navy:#12364a;--mint:#e7f5ef;--wash:#f3f7f8;--border:#d4e2e4;--arrow:#508d8a;--gold:#915018}
+html{scroll-padding-top:26px}
+body{margin:0;color:var(--body);background:#f2f6f7;font:16.8px/1.83 "Segoe UI","Microsoft YaHei","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,b,strong{color:var(--ink)}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:.3em}
+p,figure{margin:0}p{margin:.6em 0 0}
+code,.tree,.app strong,.t24 td:first-child{font-family:Consolas,"Microsoft YaHei",monospace}
+code{background:#edf4f6;border-radius:.22em;font-size:.96em;padding:.07em .22em;color:#125878;overflow-wrap:anywhere}
+aside{position:fixed;top:0;left:max(0px,calc((100vw - 1320px)/2));width:274px;bottom:0;overflow-y:auto;padding:45px 18px 30px 20px}
+.brand,.running b,.wiretop b{display:flex;align-items:center;gap:.54em;letter-spacing:-.025em;font:700 24px/1.25 "Segoe UI",sans-serif;color:var(--ink)}
+.mark{display:inline-block;background:#007863;width:1.1em;height:1.1em;border-radius:25%;position:relative}
+.mark:before,.mark:after{content:"";position:absolute;inset:19%;border-radius:20%;border:.085em solid white}
+.mark:after{inset:40%;border:none;background:white;border-radius:50%}
+.subtitle{margin:.65em 0 2.1em;color:var(--muted);font-size:14px}.mobile,#backdrop,.running,.end{display:none}
+nav a{display:flex;gap:.85em;font-size:14.8px;align-items:center;line-height:1.48;padding:13px 10px;border-radius:7px;color:#385261;margin:.17em 0}
+nav a span{font:normal .87em Consolas,monospace;color:#6a8a95}
+nav a:hover{background:#fff;text-decoration:none}nav a[aria-current]{color:#005d50;background:#dceee8;font-weight:700}
+nav a[aria-current] span{color:#066f60;font-weight:700}.downloads{border-top:1px solid #ccdfe1;margin-top:25px;padding-top:15px;font-size:13px;display:flex;gap:1.3em}.index{font-size:13px;color:#506c79}
+main{margin:24px 24px 80px max(285px,calc((100vw - 1320px)/2 + 288px));padding:54px clamp(40px,6vw,90px) 70px;background:var(--paper);max-width:990px;box-shadow:0 1px 5px #092a3b0a;border:1px solid #dfebed;border-radius:12px}
+.intro{margin:0 0 1.2em}.kicker{display:flex;gap:.66em;align-items:center;color:var(--teal);font:700 1.33em/1.2 "Segoe UI",sans-serif;letter-spacing:-.03em}
+.kicker em{font:normal 700 .68em/1.35 "Segoe UI",sans-serif;letter-spacing:.04em;color:var(--teal);background:var(--mint);border-radius:.33em;padding:.12em .55em}
+h1{margin:.28em 0 0;letter-spacing:.02em;font-size:2.3em;line-height:1.32}
+h2{font-size:1.52em;line-height:1.4;padding-top:1.27em;border-top:1px solid var(--border);margin:1.58em 0 .58em}
+h2 .han{color:var(--teal)}
+h2#versions{border:none;padding:0;margin-top:1.28em}
+h3{font-size:1.19em;line-height:1.4;margin:1.46em 0 .64em;color:#0e514e}
+.n1 strong,.n21 strong,.n28 strong{color:#006657}
+.n1{font-size:1.04em}.n5,.n53,.n76{color:var(--muted);font-size:.9em}
+ul{padding:0 0 0 1.28em;margin:.56em 0 1.16em}
+li{margin:.26em 0}li::marker{color:#138470}
+.tables{margin:.96em 0 1.1em;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+table{width:100%;border-spacing:0;table-layout:fixed;font-size:.96em;line-height:1.62;text-align:left}
+th,td{padding:.67em .93em;overflow-wrap:break-word;vertical-align:middle}
+th{color:#274656;background:#eaf1f3;font-weight:700}
+td{border-top:1px solid #e1eaeb}td:first-child{color:#153c50;font-weight:600}
+th+th,td+td{border-left:1px solid #d8e4e66b}
+.t4 th:first-child{width:21%}.t4 th:nth-child(2){width:27%}
+.t4 tbody tr:nth-child(2){background:#e1f5ee}.t4 strong{color:#005d50}
+.t8 th:first-child{width:13%}.t8 th:last-child{width:18%}.t8 td:nth-child(1),.t8 th:nth-child(1),.t8 td:last-child,.t8 th:last-child{text-align:center}
+.t8 td:first-child{font-family:Consolas,monospace;color:#50707b}
+.pri{color:#32597a;background:#ebf1f8;font:bold .88em/1.52 Consolas,monospace;border-radius:5px;padding:.14em .62em}
+.t8 tr:nth-child(-n+3) .pri{color:#00634f;background:#dff4eb}
+.t17 th:first-child{width:34%}.t17 td:first-child{font-family:Consolas,monospace}
+.t24 th:first-child{width:28%}.t24 th:nth-child(2){width:24%}.t24 code{background:none;padding:0;font-size:.98em}
+.t37 th:first-child{width:42%}
+.t52 th:first-child{width:30%}.t52 tr:last-child td:nth-child(2){color:#a7442a;font-weight:bold}.t52 tr:last-child td:last-child{color:#02745f;font-weight:bold}
+.t57 th:first-child{width:25%}.t67 th:first-child{width:17%}.t67 th:nth-child(2){width:26%}
+.note,.n63,.n75{border-left:3px solid #12816b;background:#eff8f4;color:#164c45;padding:.88em 1.06em;margin-top:1em;border-radius:0 6px 6px 0}
+.note p{margin:0}.n28{font-size:1.08em;margin-top:1.06em}
+.n28 strong{position:relative}.n28 strong:before{content:"";position:absolute;inset:60% 0 0;background:#73d3b42b}
+.n75 strong{color:#08564b}.n76{margin-top:1.6em}.n39{font-weight:700;color:var(--ink)}.u40 li:last-child{color:#884d21;font-weight:bold}
+.n71 strong{color:#066351}.n72{font-weight:600}.u73 li{margin:.38em 0}
+figure{margin:1.28em 0}
+.arch,.flow,.dbtree{background:#f7fafb;border:1px solid var(--border);border-radius:12px;line-height:1.5;text-align:center}
+.arch{padding:2em}
+.layer{padding:1.24em;border-radius:9px;color:#153d52;background:white;border:1.5px solid #c0d2d9}
+.layer b{font-size:1.24em}.layer>div{display:flex;gap:0;justify-content:center;margin-top:.65em}
+.layer>div span{padding:0 1em;line-height:1.23}
+.layer>div span+span{border-left:1px solid #b9ced4}
+.layer.app{background:#123c4b;border:0;color:#e2f5f5}
+.app b{color:#a0e7d2;font-size:1.05em}
+.app strong{display:block;color:#fff;font-size:1.48em;margin:.14em 0 .48em}
+.app>div span+span{border-left-color:#4a7881}
+.arr{width:2px;background:var(--arrow);display:block;position:relative;height:2.5em;margin:0 auto}
+.arr:after,.fork i:after,.normal li:not(:last-child):after{position:absolute;content:"";border:.33em solid transparent;border-top:.47em solid var(--arrow);left:50%;transform:translateX(-50%);top:calc(100% - .37em)}
+.fork,.module-row,.outcomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9em}
+.fork{height:3em}
+.fork i{position:relative;height:50%;align-self:end;border-top:2px solid var(--arrow);width:calc(100% + .9em)}
+.fork i:before{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--arrow)}
+.fork i:first-child{width:calc(50% + .45em);margin-left:50%;border-radius:.45em 0 0 0;border-left:2px solid var(--arrow)}
+.fork i:last-child{width:calc(50% + .45em);margin-left:-.45em;border-radius:0 .45em 0 0;border-right:2px solid var(--arrow)}
+.fork i:nth-child(2){margin-left:-.45em}
+.fork i:nth-child(2):before{left:calc(50% - 1px);top:calc(-100% - 4px)}
+.fork i:first-child:before,.fork i:last-child:before{display:none}
+.fork i:first-child:after{left:-1px}.fork i:last-child:after{left:calc(100% + 1px)}
+.module{background:white;border:1px solid #c3dad8;border-radius:8px;overflow:hidden}
+.module b{display:block;padding:.65em .35em;background:#dff1eb;color:#095647;font-size:1.04em}
+.module>div{display:grid;padding:.78em 0;gap:.55em}
+.tree{padding:1.18em 1.55em;border-radius:8px;background:#f5f8fa;border:1px solid var(--border);font-size:.96em;line-height:1.46;overflow:auto}
+.dirrow{display:grid;grid-template-columns:minmax(17.4em,58%) auto;min-width:28em;align-items:center}
+.dirrow>div{white-space:pre;display:flex;align-items:center}
+.dirrow i{font-style:normal;color:#7d9ba8}
+.dirrow b{font-weight:600;color:#144e63}.dirrow.file b{font-weight:normal;color:#173e52}
+.dirrow span{font-size:.91em;color:#416476}
+.dirrow:first-child b{color:#006e5e}
+
+.dbtree{padding:1.06em .6em;line-height:1.22;background:#fafcfc;color:#173c50}
+.dbtree ul{display:flex;justify-content:center;position:relative;list-style:none;margin:0;padding:0;width:100%}
+.dbtree li{position:relative;margin:0;padding:0 .22em;list-style:none;white-space:nowrap;line-height:1.2}
+.dbtree span{display:inline-block;border:1px solid #adc9d2;padding:.32em .85em;min-width:5.8em;background:#fff;border-radius:.38em}
+.dbtree ul ul{padding-top:.62em}
+.dbtree ul ul li{padding-top:.62em}
+.dbtree ul ul:before{content:"";position:absolute;height:.62em;border-left:1.5px solid var(--arrow);left:50%;top:0}
+.dbtree ul ul li:before,.dbtree ul ul li:after{content:"";position:absolute;top:0;border-top:1.5px solid var(--arrow);height:.62em;width:50%}
+.dbtree ul ul li:before{right:50%}.dbtree ul ul li:after{left:50%;border-left:1.5px solid var(--arrow)}
+.dbtree ul ul li:first-child:before,.dbtree ul ul li:last-child:after{border:0}
+.dbtree ul ul li:last-child:before{border-right:1.5px solid var(--arrow);right:calc(50% - 1px);border-top-right-radius:.29em}
+.dbtree ul ul li:first-child:after{border-top-left-radius:.29em}
+.dbtree ul ul li:only-child:after{display:none}
+.dbtree ul ul li:only-child:before{border-top:none;border-radius:0}
+.dbtree>ul>li>span,.dbtree>ul>li>ul>li>span{background:#dff2eb;color:#005e51;font-weight:700;border-color:#b7dcd0}
+.dbtree>ul>li>ul>li>ul>li>span{background:var(--navy);border-color:var(--navy);color:white;font-weight:700}
+.dbtree ul ul ul ul li{padding-inline:.33em}
+.flow{display:grid;grid-template-columns:minmax(0,.9fr) 42px minmax(0,1.28fr);padding:1.7em 1.42em 1.9em;align-items:stretch;position:relative}
+.flow .flabel{color:#0e5c51;font-size:1.07em;font-weight:700;margin-bottom:1em;line-height:1.5}
+.flow .abnormal .flabel{color:#884c18}
+.flow ol{padding:0;margin:0;list-style:none}
+.normal li{margin:0;position:relative}
+.normal li span,.fault-state,.recover,.fault-body b,.outcomes span{display:block;text-align:center;border:1px solid #b8cfd5;border-radius:.4em;background:white;padding:.34em .38em}
+.normal li:not(:last-child){padding-bottom:1.32em}
+.normal li:not(:last-child):before{content:"";position:absolute;bottom:0;height:1.32em;left:calc(50% - .75px);width:1.5px;background:var(--arrow)}
+.normal li:nth-child(4) span,.normal li:nth-child(11) span{color:#075947;background:#e3f4ed;border-color:#9acdbd;font-weight:600}
+.normal li:nth-child(5) span{color:white;background:var(--navy);border-color:var(--navy)}
+.flowrail{margin:calc(2.7em + 1em) 1.33em 1.12em 0;position:relative;border:1.5px dashed #b8834d;border-left:none;border-radius:0 .45em .45em 0}
+.flowrail:after{content:"";width:1.32em;border-top:1.5px dashed #b8834d;position:absolute;left:100%;top:27%}
+.abnormal{display:flex;flex-direction:column;position:relative}
+.fault-body{margin-top:auto;margin-bottom:auto;position:relative}
+.fault-body .arr{height:2.6em}.fault-body b{color:#79451c;background:#fff2db;border:1px solid #dfbf85;padding:.73em .3em;position:relative}
+.fault-body b:before{position:absolute;content:"";top:50%;left:-1.32em;width:1.32em;border-top:1.5px dashed #b57c46}
+.fault-body b:after{content:"";position:absolute;top:calc(50% - .3em);left:-.4em;border:.33em solid transparent;border-left:.47em solid #b57c46}
+.flowrail:after{display:none}
+.fault-state,.recover{padding:.72em .38em}
+.recover{background:white;border-color:#79b0af;font-weight:700;color:#155865}
+.outcomes,.abnormal .fork{gap:.48em;grid-template-columns:repeat(3,minmax(0,1fr))}
+.abnormal .fork{height:3.3em}
+.abnormal .fork i{width:calc(100% + .48em)}
+.abnormal .fork i:first-child,.abnormal .fork i:last-child{width:calc(50% + .24em)}
+.abnormal .fork i:last-child,.abnormal .fork i:nth-child(2){margin-left:-.24em}
+.outcomes span{font-size:.93em;padding:.7em .13em;font-weight:600}
+.outcomes span:first-child{color:#07644f;background:#e0f2eb;border-color:#a6cdbf}
+.outcomes span:nth-child(2){color:#834812;background:#fff3df;border-color:#dbbc84}
+.outcomes span:last-child{color:#913e33;background:#fcece6;border-color:#e2bcb3}
+.principles{background:#f3f8f7;padding:1.16em 1.3em 1.28em;margin:1.32em 0;border-radius:8px}
+.principles p{margin:0;color:#0b584b;font-size:1.06em}.u40{margin-bottom:0}
+.wire{border:1px solid #b7cad1;border-radius:.76em;overflow:hidden;box-shadow:0 8px 16px #183a4d07;font-size:.98em}
+.wiretop,.wirefoot{display:flex;align-items:center;justify-content:space-between;padding:.85em 1.24em;gap:1.32em;background:var(--navy);color:white}
+.wiretop b{font-size:1.18em;color:white;margin-right:auto}
+.wiretop span{font-size:.88em;display:flex;align-items:center;gap:.5em;white-space:nowrap}
+.wiretop span i{width:.6em;height:.6em;display:inline-block;background:#61d9b8;border-radius:50%}
+.wiremid{display:grid;grid-template-columns:26% auto}
+.wireleft{padding:.67em;border-right:1px solid #cedfe4}
+.wireleft>div{display:flex;align-items:center;justify-content:center;gap:.7em;padding:.59em .2em;color:#3a5367;font-size:.95em}
+.wireleft svg{width:1.17em;height:1.17em}
+.wireleft>div:first-child{color:#00634f;background:#dff3ec;font-weight:700;border-radius:5px}
+.workarea{background:#f1f6f7;display:flex;padding:1.22em}
+.workarea span{background:white;flex:1;display:flex;align-items:center;justify-content:center;color:#516f7d;font-weight:500;font-size:1.16em;letter-spacing:.05em;border:1.5px dashed #bad0d7;border-radius:.35em}
+.wirefoot{color:#4f6c7a;font-size:.85em;background:white;border-top:1px solid #cedfe4}
+.u62,.u47{display:grid;grid-template-columns:1fr 1fr;column-gap:1.7em;margin-bottom:.65em}
+@media screen and (max-width:1060px){
+ html{scroll-padding-top:72px}body{font-size:16px}
+ aside,.mobile,#backdrop{display:none}
+ body.open aside{display:block;z-index:21;background:white}
+ body.open #backdrop{display:block;background:#16334355;position:fixed;inset:0;z-index:20;border:0;width:100%;height:100%}
+ .mobile{display:flex;align-items:center;justify-content:space-between;background:white;border-bottom:1px solid var(--border);height:54px;padding:0 4vw;position:sticky;top:0;z-index:15;font-size:.92em}
+ .mobile button{font:inherit;background:#e6f4ef;color:#006954;border:0;padding:.4em .7em;border-radius:5px}
+ main{max-width:920px;margin:17px auto;padding:34px 6vw 60px}
+}
+@media screen and (max-width:730px){
+ body{font-size:15.6px;line-height:1.74}
+ main{padding:25px 4.3vw 45px;border:none;margin:0;border-radius:0;box-shadow:none}
+ h1{font-size:1.66em}h2{font-size:1.3em}h3{font-size:1.14em}
+ .tables{font-size:.91em}td,th{padding:.55em .48em;overflow-wrap:anywhere}
+ .t8 th:first-child{width:15%}.t8 th:last-child{width:20%}
+ .t17 th:first-child,.t37 th:first-child{width:42%}
+ .t17 td:first-child{font-size:.93em}
+ .t24 th:first-child{width:33%}.t24 th:nth-child(2){width:22%}.t24 code{font-size:.88em}
+ .t4 th:first-child{width:23%}.t4 th:nth-child(2){width:25%}
+ .t67 th:first-child{width:19%}
+ .layer{padding:1em .18em}.arch{padding:1em .56em;font-size:clamp(12.2px,3.4vw,15px)}
+ .layer>div span{padding:0 .55em}.module-row{gap:.45em}
+ .module b{font-size:1em}
+ .tree{padding:.87em .64em;font-size:clamp(11.3px,3.2vw,15.4px)}
+ .dirrow{min-width:0;grid-template-columns:64% auto}.dirrow span{font-size:.92em}
+ .dbtree{overflow:auto;padding:.76em 0;font-size:clamp(11.5px,3.1vw,14px)}
+ .dbtree>ul{min-width:100%;width:max-content;margin:auto}
+ .dbtree li,.dbtree ul ul ul ul li{padding-inline:.15em}
+ .dbtree span{min-width:0;padding:.42em .3em}
+ .flow{grid-template-columns:minmax(0,.85fr) 1.3em minmax(0,1.42fr);padding:1em .5em;font-size:clamp(12.5px,3.4vw,15px)}
+ .flowrail{margin-right:.65em}.fault-body b:before{width:.65em;left:-.65em}
+ .outcomes span{padding:.57em .26em;display:flex;align-items:center;justify-content:center}
+ .wire{font-size:clamp(11.8px,3.3vw,15px)}.wiremid{grid-template-columns:30% auto}.wireleft{padding:.42em}.wiretop,.wirefoot{padding:.77em .68em;gap:.55em}
+ .wireleft>div{gap:.44em}.wirefoot{font-size:.92em}.workarea{padding:.8em}
+ .u47,.u62{grid-template-columns:1fr}
+}
+
+@page{size:A4;margin:0}
+@media print{
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ html,body{background:white;margin:0;padding:0;width:210mm}
+ body{font:15.3px/1.68 "Segoe UI","Microsoft YaHei",sans-serif;color:#1d3444}
+ aside,.mobile,#backdrop{display:none!important}
+ main{margin:0;padding:0;background:white;width:210mm;max-width:none;border-radius:0;box-shadow:none;border:0}
+ .sheet{display:flex;flex-direction:column;width:210mm;height:296.75mm;padding:11mm 15.3mm 10.5mm;break-after:page}
+ .sheet:last-child{break-after:auto}
+ .running,.end{flex:none;display:flex;align-items:center;justify-content:space-between;color:#486276;font-size:11.9px;line-height:1.33;padding:0 0 12px;border-bottom:1px solid #cbdcdf}
+ .running b{font-size:14.5px}.running small{font-size:11px;color:#006755;margin-left:.14em;letter-spacing:.05em}
+ .end{padding:10px 0 0;margin-top:auto;border-bottom:0;border-top:1px solid #cbdcdf;font-size:11.2px}
+ .end b{font-size:13px;letter-spacing:.09em;color:#006855}
+ article{flex:none;padding:22px 0 0}
+ h2,h2#versions{font-size:1.68em;line-height:1.28;margin:1.05em 0 .6em;padding:0;border:0}
+ article>h2:first-child,.p5 h2,article>h3:first-child,.p1 .n0{margin-top:0}
+ h3{font-size:1.23em;margin-top:1.17em;margin-bottom:.52em}
+ p{margin-top:.45em}figure{margin:1.07em 0}
+ .intro{margin:0 0 1.1em}.intro .kicker{font-size:1.24em}h1{font-size:2.18em;margin:.13em 0 0}
+ .tables{margin:.78em 0 .9em;border-radius:6px}
+ table{line-height:1.48;font-size:.96em}
+ th,td{padding:.54em .78em}
+ .p1{font-size:14.7px}.p1 h2,.p1 h2#versions{font-size:1.47em}
+ .p1 .tables{margin:.6em 0}
+ .p1 .tables td,.p1 th{padding:.47em .78em}
+ .p2{font-size:16.7px}.p2 .arch{margin-top:1.9em;font-size:1.02em;padding:2.15em 1.7em}
+ .p2 .layer{padding:1.33em .5em}.p2 .layer>div{margin-top:1em}.p2 .app strong{font-size:1.56em;margin:.41em 0 .72em}
+ .p2 .arr{height:2.91em}.p2 .fork{height:3.44em}
+ .p2 .module>div{padding:1.02em 0;gap:.7em}
+ .p3{font-size:14.7px}.p3 .tree{font-size:14px;line-height:1.296;padding:.86em 1.2em;margin:.78em 0 .96em}
+ .tree .sep{height:.62em;overflow:hidden}
+ .p3 h3{margin-bottom:.53em}.p3 th,.p3 td{padding:.374em .8em}.p3 .note{padding:.74em 1em}
+ .p4{font-size:14.8px}.p4 td,.p4 th{padding:.383em .82em}
+ .p4 h3{margin-top:.93em;margin-bottom:.25em}
+ .p4 .dbtree{margin:.66em 0 .88em;padding:.84em .35em;font-size:.91em}
+ .p4 .dbtree span{padding:.29em .72em}
+ .p4 .n28{margin-top:.75em}
+ .p5{font-size:16.5px}.p5 .flow{margin-top:1.5em;padding:1.75em 1.34em 1.84em;font-size:.983em}
+ .p5 .normal li span{padding:.43em .2em}
+ .p6{font-size:16px}.p6 h3{font-size:1.41em}.p6 th,.p6 td{padding:.73em .98em}
+ .p6 .principles{padding:1.3em 1.45em}.p6 li{margin:.43em 0}
+ .p7{font-size:16.4px}.p7 .wire{margin:1.5em 0 1.85em}
+ .p7 .wireleft>div{padding:.78em .18em}.p7 .u47{row-gap:.23em}
+ .p8{font-size:15.1px}.p8 table{font-size:.967em}.p8 th,.p8 td{padding:.46em .75em}
+ .p8 h3{margin-bottom:.52em}.p8 .u62{row-gap:.04em}.p8 .n63{padding:.75em 1em}
+ .p9 {font-size:15.4px}.p9 h2{font-size:1.55em}.p9 .t67 td{padding:.59em .75em}
+ .p9 .n75{padding:.83em .99em}.p9 .n76{margin-top:.95em}
+}
+
+@media screen{
+ .dbtree{font-size:clamp(13px,1.6vw,15.5px)}
+ .dbtree span{min-width:0;padding:.42em .72em}
+ .dbtree li,.dbtree ul ul ul ul li{padding-inline:.24em}
+ .dbtree>ul>li>ul>li>ul>li>span{padding-inline:1.1em}
+}
+@media screen and (max-width:730px){
+ .dbtree{font-size:14px;text-align:left;padding:1em 1.15em;overflow:visible}
+ .dbtree ul,.dbtree ul ul,.dbtree>ul{display:block;width:auto;min-width:0;margin:0;padding:0}
+ .dbtree ul ul{margin-left:.84em}
+ .dbtree li,.dbtree ul ul li,.dbtree ul ul ul ul li{padding:0;line-height:1.32}
+ .dbtree ul ul li{padding:.47em 0 0 1.48em}
+ .dbtree span,.dbtree>ul>li>ul>li>ul>li>span{padding:.21em .64em;min-width:0}
+ .dbtree ul ul:before{display:none}
+ .dbtree ul ul li:before,.dbtree ul ul li:first-child:before,.dbtree ul ul li:only-child:before,.dbtree ul ul li:last-child:before{border:none;border-left:1.4px solid #6d9e99;left:0;top:0;width:auto;height:100%;border-radius:0}
+ .dbtree ul ul li:last-child:before,.dbtree ul ul li:only-child:before{height:1.42em}
+ .dbtree ul ul li:after,.dbtree ul ul li:first-child:after,.dbtree ul ul li:last-child:after,.dbtree ul ul li:only-child:after{display:block;left:0;top:1.39em;width:1.48em;height:0;border:0;border-top:1.4px solid #6d9e99;border-radius:0}
+ .t4 tbody td:first-child{word-break:keep-all;overflow-wrap:anywhere}
+ .tree{font-size:clamp(10.4px,3.12vw,15px)}.dirrow{grid-template-columns:65% auto}
+}
+@media print{
+ .p1{font-size:15.25px}.p1 .tables td,.p1 th{padding:.562em .74em}
+ .p1 .intro{margin-bottom:1.33em}
+ .p3 td,.p3 th{padding:.345em .8em}
+ .p3 .tree{line-height:1.268}
+ .p4 article{padding-top:18px}
+ .p4 .tables{margin:.59em 0 .67em}
+ .p4 td,.p4 th{padding:.327em .82em}
+ .p4 .n28{padding:0;border:0;background:none;margin-top:.7em}
+ .p4 .n29,.p4 .n30{margin-top:.21em}
+ .p4 .dbtree{margin:.53em 0 .6em;padding:.6em .3em}
+ .p4 .dbtree span{padding:.226em .63em}
+ .p4 .dbtree ul ul,.p4 .dbtree ul ul li{padding-top:.5em}
+ .p4 .dbtree ul ul:before,.p4 .dbtree ul ul li:before,.p4 .dbtree ul ul li:after{height:.52em}
+ .p4 h3{margin-top:.75em}
+ .p8 .tables{margin:.64em 0 .72em}
+ .p8 h3:not(:first-child){margin-top:1.02em}.p8 .n63{margin-top:.79em}.p8 li{margin:.2em 0}
+}
+
+@media screen and (max-width:730px){
+ article figure.dbtree ul ul li{padding:.48em 0 0 1.30em}
+ article figure.dbtree ul ul{margin-left:.60em}
+ article figure.dbtree ul ul li:after{width:1.3em}
+ article figure.dbtree li span{position:relative;z-index:1}
+ .dbtree .label{white-space:nowrap}
+ .n0,.n1,.n2{text-wrap:pretty}
+}
+@media print{
+ .p1 .t4 th:first-child{width:20%}.p1 .t4 th:nth-child(2){width:24%}
+ .p1 .n2{font-size:14.55px}.p1 .n1{text-wrap:balance}
+ .p1 .tables td,.p1 th{padding:.63em .72em}
+ .p6 .n38{font-size:15.1px}.p6 li{margin:.57em 0}
+ .p2 .n11,.p9 .n74{text-wrap:balance}
+}
+</style></head>
+<body><div class="mobile"><button id="menu" type="button" aria-expanded="false" aria-controls="toc">章节目录</button><b>VisionStation　V2.0</b><a href="../output/pdf/15-VisionStation-V2.0-上位机设计与验收方案.pdf">PDF</a></div>
+<aside id="toc"><a class="brand" href="#top"><i class="mark"></i>VisionStation</a>
+<div class="subtitle">V2.0　上位机设计与验收</div>
+<nav aria-label="章节目录"><a href="#versions"><span>01</span><div>重新确定版本规划</div></a><a href="#modules"><span>02</span><div>V2.0 需要完成的六大模块</div></a><a href="#architecture"><span>03</span><div>上位机架构优化</div></a><a href="#database"><span>04</span><div>数据库管理系统</div></a><a href="#recovery"><span>05</span><div>设备异常恢复机制</div></a><a href="#interface"><span>06</span><div>上位机界面功能扩展</div></a><a href="#roadmap"><span>07</span><div>推荐的实际开发顺序</div></a><a href="#summary"><span>08</span><div>我对下一版的整体定位</div></a></nav>
+<div class="downloads"><a href="../output/pdf/15-VisionStation-V2.0-上位机设计与验收方案.pdf">PDF 打印版</a><a href="15-VisionStation-V2.0-上位机设计与验收方案.md">Markdown 源稿</a></div>
+<a class="index" href="00-选题与验收总览.md">返回项目索引</a>
+</aside><button id="backdrop" aria-label="关闭目录"></button>
+<main><section class="sheet p1"><div class="running"><b><i class="mark"></i>VisionStation <small>V2.0</small></b><span>版本规划与六大模块</span></div><article><div id="top" class="intro"><div class="kicker">VisionStation <em>V2.0</em></div><h1>上位机设计与验收方案</h1></div><p class="n0">我建议根据你的想法，重新调整整个项目的开发路线。</p>
+<p class="n1">下一版集中解决<strong>上位机的工程化、数据管理以及设备异常恢复</strong>。现有视觉算法暂时保持不变，作为稳定的功能基线。</p>
+<p class="n2">这个顺序还有一个好处，后续优化视觉算法时，可以直接利用数据库进行不同版本算法的检测结果对比。</p>
+<h2 id="versions"><span class="han">一、</span>重新确定版本规划</h2>
+<div class="tables t4"><table>
+<thead>
+<tr>
+<th scope="col">版本</th>
+<th scope="col">核心目标</th>
+<th scope="col">开发内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="版本">V1.0 当前版本</td>
+<td data-label="核心目标">完整检测与分拣闭环</td>
+<td data-label="开发内容">已完成现有主要功能</td>
+</tr>
+<tr>
+<td data-label="版本"><strong>V2.0 下一版本</strong></td>
+<td data-label="核心目标"><strong>工业上位机工程化</strong></td>
+<td data-label="开发内容"><strong>架构优化、数据库、异常恢复、历史追溯、配方管理</strong></td>
+</tr>
+<tr>
+<td data-label="版本">V2.1 后续迭代</td>
+<td data-label="核心目标">视觉算法可靠性</td>
+<td data-label="开发内容">工件定位、光照适应、独立样本、算法评测</td>
+</tr>
+<tr>
+<td data-label="版本">V3.0 下下版本</td>
+<td data-label="核心目标">实际工业环境适配</td>
+<td data-label="开发内容">真实相机、标定、设备接口、量测精度</td>
+</tr>
+</tbody>
+</table></div>
+<p class="n5">版本号是本次建议的划分，方便后续管理。</p>
+<h2 id="modules"><span class="han">二、</span>V2.0 需要完成的六大模块</h2>
+<div class="tables t8"><table>
+<thead>
+<tr>
+<th scope="col">编号</th>
+<th scope="col">模块</th>
+<th scope="col">优先级</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="编号">01</td>
+<td data-label="模块">上位机软件架构重构</td>
+<td data-label="优先级"><span class="pri">P0</span></td>
+</tr>
+<tr>
+<td data-label="编号">02</td>
+<td data-label="模块">SQLite 数据库管理</td>
+<td data-label="优先级"><span class="pri">P0</span></td>
+</tr>
+<tr>
+<td data-label="编号">03</td>
+<td data-label="模块">设备异常恢复与断线重连</td>
+<td data-label="优先级"><span class="pri">P0</span></td>
+</tr>
+<tr>
+<td data-label="编号">04</td>
+<td data-label="模块">历史批次查询与检测结果复盘</td>
+<td data-label="优先级"><span class="pri">P1</span></td>
+</tr>
+<tr>
+<td data-label="编号">05</td>
+<td data-label="模块">报警管理与操作日志</td>
+<td data-label="优先级"><span class="pri">P1</span></td>
+</tr>
+<tr>
+<td data-label="编号">06</td>
+<td data-label="模块">配方管理与版本控制</td>
+<td data-label="优先级"><span class="pri">P1</span></td>
+</tr>
+</tbody>
+</table></div>
+<p class="n9">这六个模块之间存在比较强的依赖关系，需要统一设计。</p></article><div class="end"><span>上位机设计与验收方案</span><span><b>01</b>　 /　 09</span></div></section><section class="sheet p2"><div class="running"><b><i class="mark"></i>VisionStation <small>V2.0</small></b><span>上位机架构优化</span></div><article><h2 id="architecture"><span class="han">三、</span>上位机架构优化</h2>
+<p class="n11">目前的主要问题是 <code>StationWindow</code> 承担了过多职责，随着数据库、异常恢复和历史管理功能加入，这个类还会继续膨胀。</p>
+<p class="n12">建议调整为以下架构。</p><figure class="arch" aria-label="上位机架构图">
+<div class="layer ui"><b>UI 表现层</b>
+<div><span>生产监控</span><span>历史查询</span><span>报警日志</span><span>配方管理</span></div>
+<div><span>设备调试</span><span>检测复盘</span><span>系统设置</span></div></div><span class="arr" aria-hidden="true"></span>
+<div class="layer app"><b>应用协调层</b><strong>StationController</strong><div><span>任务协调</span><span>状态管理</span><span>异常恢复</span><span>流程控制</span></div></div><div class="fork" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="module-row"><div class="module"><b>检测模块</b><div><span>Batch</span><span>Vision</span><span>OpenCV</span></div></div><div class="module"><b>通信模块</b><div><span>Modbus</span><span>PLC</span><span>设备状态</span></div></div><div class="module"><b>数据模块</b><div><span>SQLite</span><span>日志管理</span><span>配方存储</span></div></div></div></figure></article><div class="end"><span>上位机设计与验收方案</span><span><b>02</b>　 /　 09</span></div></section><section class="sheet p3"><div class="running"><b><i class="mark"></i>VisionStation <small>V2.0</small></b><span>代码目录与核心职责</span></div><article><h3>建议的代码目录</h3><figure class="tree" aria-label="建议的代码目录树"><div class="dirrow folder"><div><i></i><b>VisionStation/</b></div><span></span></div><div class="dirrow folder"><div><i>├── </i><b>algorithms/</b></div><span>视觉算法（保留）</span></div><div class="dirrow folder"><div><i>├── </i><b>src/</b></div><span></span></div><div class="dirrow folder"><div><i>│   ├── </i><b>ui/</b></div><span>界面层</span></div><div class="dirrow folder"><div><i>│   │   ├── </i><b>production/</b></div><span>生产监控</span></div><div class="dirrow folder"><div><i>│   │   ├── </i><b>history/</b></div><span>历史查询</span></div><div class="dirrow folder"><div><i>│   │   ├── </i><b>review/</b></div><span>检测复盘</span></div><div class="dirrow folder"><div><i>│   │   ├── </i><b>alarm/</b></div><span>报警日志</span></div><div class="dirrow folder"><div><i>│   │   ├── </i><b>recipe/</b></div><span>配方管理</span></div><div class="dirrow folder"><div><i>│   │   └── </i><b>manual/</b></div><span>手动调试</span></div><div class="dirrow sep"><div><i>│   │</i><b></b></div><span></span></div><div class="dirrow folder"><div><i>│   ├── </i><b>application/</b></div><span>应用协调层</span></div><div class="dirrow file"><div><i>│   │   ├── </i><b>StationController</b></div><span></span></div><div class="dirrow file"><div><i>│   │   ├── </i><b>RecoveryManager</b></div><span></span></div><div class="dirrow file"><div><i>│   │   └── </i><b>RecipeManager</b></div><span></span></div><div class="dirrow sep"><div><i>│   │</i><b></b></div><span></span></div><div class="dirrow folder"><div><i>│   ├── </i><b>communication/</b></div><span>通信模块</span></div><div class="dirrow file"><div><i>│   │   ├── </i><b>PlcClient</b></div><span></span></div><div class="dirrow file"><div><i>│   │   └── </i><b>PlcProtocol</b></div><span></span></div><div class="dirrow sep"><div><i>│   │</i><b></b></div><span></span></div><div class="dirrow folder"><div><i>│   ├── </i><b>batch/</b></div><span>批次检测</span></div><div class="dirrow folder"><div><i>│   ├── </i><b>database/</b></div><span>数据库管理</span></div><div class="dirrow folder"><div><i>│   ├── </i><b>logging/</b></div><span>日志管理</span></div><div class="dirrow folder"><div><i>│   └── </i><b>execution/</b></div><span>图像读取与存储</span></div><div class="dirrow sep"><div><i>│</i><b></b></div><span></span></div><div class="dirrow folder"><div><i>├── </i><b>recipes/</b></div><span></span></div><div class="dirrow folder"><div><i>├── </i><b>tests/</b></div><span></span></div><div class="dirrow folder"><div><i>└── </i><b>docs/</b></div><span></span></div></figure><h3>核心职责调整</h3>
+<div class="tables t17"><table>
+<thead>
+<tr>
+<th scope="col">模块</th>
+<th scope="col">调整后的职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="模块">StationWindow</td>
+<td data-label="调整后的职责">界面展示、接收用户操作</td>
+</tr>
+<tr>
+<td data-label="模块">StationController</td>
+<td data-label="调整后的职责">协调生产任务、检测、通信和分拣</td>
+</tr>
+<tr>
+<td data-label="模块">BatchWorker</td>
+<td data-label="调整后的职责">后台执行检测任务</td>
+</tr>
+<tr>
+<td data-label="模块">PlcClient</td>
+<td data-label="调整后的职责">PLC 连接、通信、请求与响应</td>
+</tr>
+<tr>
+<td data-label="模块">PlcProtocol</td>
+<td data-label="调整后的职责">寄存器定义、协议编解码</td>
+</tr>
+<tr>
+<td data-label="模块">RecoveryManager</td>
+<td data-label="调整后的职责">异常恢复、任务状态核对</td>
+</tr>
+<tr>
+<td data-label="模块">RecipeManager</td>
+<td data-label="调整后的职责">配方加载、修改、版本管理</td>
+</tr>
+<tr>
+<td data-label="模块">Database</td>
+<td data-label="调整后的职责">数据持久化、查询、事务管理</td>
+</tr>
+</tbody>
+</table></div>
+<div class="note n18"><p>主窗口只需要关心用户进行了什么操作，以及当前应该显示什么内容。</p></div></article><div class="end"><span>上位机设计与验收方案</span><span><b>03</b>　 /　 09</span></div></section><section class="sheet p4"><div class="running"><b><i class="mark"></i>VisionStation <small>V2.0</small></b><span>数据库管理系统</span></div><article><h2 id="database"><span class="han">四、</span>数据库管理系统</h2>
+<p class="n21">我建议现阶段采用 <strong>SQLite</strong>，比较适合当前单机工业上位机的部署方式。</p>
+<h3>1. 数据库表设计</h3>
+<p class="n23">初步考虑以下数据表。</p>
+<div class="tables t24"><table>
+<thead>
+<tr>
+<th scope="col">数据表</th>
+<th scope="col">中文名称</th>
+<th scope="col">主要内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="数据表"><code>batches</code></td>
+<td data-label="中文名称">批次表</td>
+<td data-label="主要内容">批次编号、产品、状态、起止时间</td>
+</tr>
+<tr>
+<td data-label="数据表"><code>trays</code></td>
+<td data-label="中文名称">载盘表</td>
+<td data-label="主要内容">盘号、检测结果、实物编号</td>
+</tr>
+<tr>
+<td data-label="数据表"><code>slots</code></td>
+<td data-label="中文名称">槽位表</td>
+<td data-label="主要内容">槽号、原图路径、标注路径</td>
+</tr>
+<tr>
+<td data-label="数据表"><code>defects</code></td>
+<td data-label="中文名称">缺陷表</td>
+<td data-label="主要内容">缺陷类型、位置、引脚编号</td>
+</tr>
+<tr>
+<td data-label="数据表"><code>measurements</code></td>
+<td data-label="中文名称">量测表</td>
+<td data-label="主要内容">标准值、实测值、公差</td>
+</tr>
+<tr>
+<td data-label="数据表"><code>placements</code></td>
+<td data-label="中文名称">分拣记录表</td>
+<td data-label="主要内容">分拣去向、暂存位置、确认时间</td>
+</tr>
+<tr>
+<td data-label="数据表"><code>recipes</code></td>
+<td data-label="中文名称">配方表</td>
+<td data-label="主要内容">产品、配方名称、当前版本</td>
+</tr>
+<tr>
+<td data-label="数据表"><code>recipe_versions</code></td>
+<td data-label="中文名称">配方版本表</td>
+<td data-label="主要内容">版本号、参数快照、修改原因</td>
+</tr>
+<tr>
+<td data-label="数据表"><code>alarms</code></td>
+<td data-label="中文名称">报警表</td>
+<td data-label="主要内容">报警代码、发生时间、解除状态</td>
+</tr>
+<tr>
+<td data-label="数据表"><code>operation_logs</code></td>
+<td data-label="中文名称">操作日志表</td>
+<td data-label="主要内容">操作内容、时间、执行结果</td>
+</tr>
+<tr>
+<td data-label="数据表"><code>station_events</code></td>
+<td data-label="中文名称">工位事件表</td>
+<td data-label="主要内容">任务状态变化、判定发送与设备确认</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2. 数据关联关系</h3><figure class="dbtree" aria-label="配方与检测数据的关联关系"><ul><li><span>产品配方</span><ul><li><span>配方版本</span><ul><li><span>检测批次</span><ul><li><span>载盘</span><ul><li><span>槽位</span><ul><li><span>缺陷记录</span></li><li><span>量测记录</span></li><li><span>原图与标注图</span></li></ul></li><li><span>分拣记录</span></li></ul></li><li><span>报警记录</span></li><li><span>工位事件</span></li></ul></li></ul></li></ul></li></ul></figure><p class="n27">图片继续存储在本地文件夹，数据库保存关联路径及检测数据。现有 CSV 保留，作为报告导出格式。</p>
+<div class="note n28"><p><strong>最重要的改变是逐盘持久化。</strong></p></div>
+<p class="n29">每完成一盘检测，就将检测结果写入数据库。每收到一次分拣确认，就更新对应记录。</p>
+<p class="n30">这样即使第六盘运行时程序崩溃，前五盘已经确认的记录仍然能够保留。</p></article><div class="end"><span>上位机设计与验收方案</span><span><b>04</b>　 /　 09</span></div></section><section class="sheet p5"><div class="running"><b><i class="mark"></i>VisionStation <small>V2.0</small></b><span>设备异常恢复机制</span></div><article><div id="06-断线与重启后的恢复决策" class="legacy"></div><h2 id="recovery"><span class="han">五、</span>设备异常恢复机制</h2>
+<p class="n33">这是我认为 V2.0 最值得深入设计的技术模块。</p>
+<p class="n34">建议增加独立的上位机工位状态管理。</p><figure class="flow" aria-label="上位机工位状态流程图">
+<div class="normal"><div class="flabel">正常流程</div><ol><li><span>未连接</span></li><li><span>连接中</span></li><li><span>状态核对</span></li><li><span>就绪</span></li><li><span>批次运行</span></li><li><span>等待工位采图</span></li><li><span>视觉检测</span></li><li><span>回传判定</span></li><li><span>等待分拣</span></li><li><span>分拣确认</span></li><li><span>下一盘 / 完成</span></li></ol></div>
+<div class="flowrail" aria-hidden="true"></div>
+<div class="abnormal"><div class="flabel">异常处理</div>
+<div class="fault-body"><b>任意运行阶段发生异常</b><span class="arr" aria-hidden="true"></span><div class="fault-state">异常状态</div><span class="arr" aria-hidden="true"></span>
+<div class="recover">重连与状态核对</div><div class="fork" aria-hidden="true"><i></i><i></i><i></i></div><div class="outcomes"><span>继续执行</span><span>人工处理</span><span>终止</span></div></div></div>
+</figure></article><div class="end"><span>上位机设计与验收方案</span><span><b>05</b>　 /　 09</span></div></section><section class="sheet p6"><div class="running"><b><i class="mark"></i>VisionStation <small>V2.0</small></b><span>异常场景与恢复原则</span></div><article><h3>需要考虑的异常场景</h3>
+<div class="tables t37"><table>
+<thead>
+<tr>
+<th scope="col">异常情况</th>
+<th scope="col">系统预期行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="异常情况">PLC 连接中断</td>
+<td data-label="系统预期行为">尝试重连，保留当前任务</td>
+</tr>
+<tr>
+<td data-label="异常情况">下位机正在搬盘时断线</td>
+<td data-label="系统预期行为">重连后核对设备执行状态</td>
+</tr>
+<tr>
+<td data-label="异常情况">图片已经拍完但尚未检测</td>
+<td data-label="系统预期行为">恢复待检测任务</td>
+</tr>
+<tr>
+<td data-label="异常情况">检测完成但尚未回传</td>
+<td data-label="系统预期行为">核对 PLC 后补发判定</td>
+</tr>
+<tr>
+<td data-label="异常情况">已经回传但未收到确认</td>
+<td data-label="系统预期行为">查询设备状态，避免重复执行</td>
+</tr>
+<tr>
+<td data-label="异常情况">分拣完成后程序崩溃</td>
+<td data-label="系统预期行为">恢复并补记分拣结果</td>
+</tr>
+<tr>
+<td data-label="异常情况">上位机重新启动</td>
+<td data-label="系统预期行为">检查数据库中的未完成任务</td>
+</tr>
+<tr>
+<td data-label="异常情况">PLC 或 Webots 被重置</td>
+<td data-label="系统预期行为">识别现场状态变化，转入人工确认</td>
+</tr>
+<tr>
+<td data-label="异常情况">气缸、夹爪等设备故障</td>
+<td data-label="系统预期行为">保留报警，等待故障处理</td>
+</tr>
+<tr>
+<td data-label="异常情况">数据库写入失败</td>
+<td data-label="系统预期行为">报警并阻止后续任务继续推进</td>
+</tr>
+</tbody>
+</table></div>
+<p class="n38">这里还需要同步检查下位机协议，考虑增加最近完成的盘序号、分拣结果、设备启动标识等寄存器。</p><div class="principles"><p class="n39">恢复机制必须遵循几个原则。</p>
+<ul class="u40">
+<li>不重复启动批次。</li>
+<li>不重复执行机械动作。</li>
+<li>不混淆不同批次的图片。</li>
+<li>不重复记录检测结果。</li>
+<li>无法确认设备状态时，禁止自动恢复动作。</li>
+</ul></div></article><div class="end"><span>上位机设计与验收方案</span><span><b>06</b>　 /　 09</span></div></section><section class="sheet p7"><div class="running"><b><i class="mark"></i>VisionStation <small>V2.0</small></b><span>上位机界面功能扩展</span></div><article><h2 id="interface"><span class="han">六、</span>上位机界面功能扩展</h2>
+<p class="n43">现有界面可以作为生产监控页面继续使用，外层增加功能导航。</p><figure class="wire" aria-label="上位机界面布局示意图">
+<div class="wiretop"><b><i class="mark"></i>VisionStation</b><span>PLC <i></i> 已连接</span><span>工位 <i></i> 就绪</span></div>
+<div class="wiremid"><div class="wireleft"><div><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 4h18v13H3zM7 21h10M12 17v4M6 10h3l2-3 3 6 2-3h2"/></svg>生产监控</div><div><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg>历史查询</div><div><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M4 4h16v16H4zM4 15l5-5 4 4 3-3 4 4M15 7h1"/></svg>检测复盘</div><div><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M4 6h5m4 0h7M4 12h11m4 0h1M4 18h3m4 0h9M9 4v4h4V4zM15 10v4h4v-4zM7 16v4h4v-4z"/></svg>配方管理</div><div><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M5 16h14l-1.5-3V9a5.5 5.5 0 0 0-11 0v4L5 16zM10 20a3 3 0 0 0 4 0M12 2v1"/></svg>报警中心</div><div><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h6"/></svg>操作日志</div><div><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M14 7a5 5 0 0 0-5.4 6L3 18.6 5.4 21l5.6-5.6A5 5 0 0 0 17 10l-3 3-3-3z"/></svg>设备调试</div><div><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>系统设置</div></div>
+<div class="workarea"><span>当前功能页面</span></div></div>
+<div class="wirefoot"><span>当前批次</span><span>数据库状态</span><span>最新报警</span><span>系统时间</span></div></figure><h3>1. 历史批次查询</h3>
+<p class="n46">支持按以下条件筛选。</p>
+<ul class="u47">
+<li>日期与时间范围</li>
+<li>批次编号</li>
+<li>产品类型</li>
+<li>配方版本</li>
+<li>OK、NG、ERROR</li>
+<li>批次完成、停止、异常状态</li>
+<li>缺陷类型</li>
+</ul>
+<p class="n48">支持查询统计和 CSV 导出。</p></article><div class="end"><span>上位机设计与验收方案</span><span><b>07</b>　 /　 09</span></div></section><section class="sheet p8"><div class="running"><b><i class="mark"></i>VisionStation <small>V2.0</small></b><span>复盘、日志与配方</span></div><article><h3>2. 检测结果复盘</h3>
+<p class="n50">双击历史批次进入复盘页面，复用已有的图像查看与缺陷定位功能。</p>
+<p class="n51">更进一步，可以支持同一张原图使用不同配方重新检测。</p>
+<div class="tables t52"><table>
+<thead>
+<tr>
+<th scope="col">对比项目</th>
+<th scope="col">原始检测</th>
+<th scope="col">重新检测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="对比项目">配方版本</td>
+<td data-label="原始检测">V1.0</td>
+<td data-label="重新检测">V1.1</td>
+</tr>
+<tr>
+<td data-label="对比项目">引脚实测偏移</td>
+<td data-label="原始检测">0.169 mm</td>
+<td data-label="重新检测">0.169 mm</td>
+</tr>
+<tr>
+<td data-label="对比项目">允许偏移</td>
+<td data-label="原始检测">0.085 mm</td>
+<td data-label="重新检测">0.180 mm</td>
+</tr>
+<tr>
+<td data-label="对比项目">判定</td>
+<td data-label="原始检测">NG</td>
+<td data-label="重新检测">OK</td>
+</tr>
+</tbody>
+</table></div>
+<p class="n53">上表只演示引脚偏移这一项的判定。复检结果独立保存，原始生产记录保持不变。</p>
+<p class="n54">这项功能也能够为后续的视觉算法优化提供实验基础。</p>
+<h3>3. 报警与操作日志</h3>
+<p class="n56">建议将三类记录分开管理。</p>
+<div class="tables t57"><table>
+<thead>
+<tr>
+<th scope="col">类型</th>
+<th scope="col">记录内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="类型">设备报警</td>
+<td data-label="记录内容">气缸超时、通信断开、设备互锁</td>
+</tr>
+<tr>
+<td data-label="类型">操作日志</td>
+<td data-label="记录内容">启动、停止、修改配方、进入手动模式</td>
+</tr>
+<tr>
+<td data-label="类型">系统日志</td>
+<td data-label="记录内容">数据库异常、文件存储失败、程序运行错误</td>
+</tr>
+</tbody>
+</table></div>
+<p class="n58">报警还应记录发生、确认、解除整个过程。</p>
+<h3>4. 配方管理与版本对比</h3>
+<p class="n60">当前部分产品规格和检测参数直接定义在 C++ 代码中，公差修改也主要在当前会话内生效。</p>
+<p class="n61">后续可以逐渐实现以下功能。</p>
+<ul class="u62">
+<li>新建、复制、编辑配方</li>
+<li>配方保存与持久化</li>
+<li>配方版本自动递增</li>
+<li>历史版本查询</li>
+<li>参数差异对比</li>
+<li>历史版本恢复</li>
+<li>配方有效性校验</li>
+<li>批次与配方版本绑定</li>
+</ul>
+<p class="n63">每次生产任务开始时保存当前配方快照，运行中修改参数不影响已经启动的任务。</p></article><div class="end"><span>上位机设计与验收方案</span><span><b>08</b>　 /　 09</span></div></section><section class="sheet p9"><div class="running"><b><i class="mark"></i>VisionStation <small>V2.0</small></b><span>开发顺序与整体定位</span></div><article><h2 id="roadmap"><span class="han">七、</span>推荐的实际开发顺序</h2>
+<p class="n66">我建议将 V2.0 拆成六个可以独立验收的阶段。</p>
+<div class="tables t67"><table>
+<thead>
+<tr>
+<th scope="col">阶段</th>
+<th scope="col">开发内容</th>
+<th scope="col">验收标准</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="阶段">第一阶段</td>
+<td data-label="开发内容">架构重构</td>
+<td data-label="验收标准">原有 23 项测试通过，现有功能和联机流程保持正常</td>
+</tr>
+<tr>
+<td data-label="阶段">第二阶段</td>
+<td data-label="开发内容">SQLite 基础设施</td>
+<td data-label="验收标准">检测数据逐盘入库，关闭程序后仍可查询</td>
+</tr>
+<tr>
+<td data-label="阶段">第三阶段</td>
+<td data-label="开发内容">异常恢复</td>
+<td data-label="验收标准">断线、重启后可以核对并恢复未完成任务</td>
+</tr>
+<tr>
+<td data-label="阶段">第四阶段</td>
+<td data-label="开发内容">历史查询与复盘</td>
+<td data-label="验收标准">能从历史批次追溯到具体缺陷和原图</td>
+</tr>
+<tr>
+<td data-label="阶段">第五阶段</td>
+<td data-label="开发内容">报警与操作日志</td>
+<td data-label="验收标准">能够查明异常发生时间、原因及处理过程</td>
+</tr>
+<tr>
+<td data-label="阶段">第六阶段</td>
+<td data-label="开发内容">配方版本管理</td>
+<td data-label="验收标准">支持版本对比、恢复、重新检测</td>
+</tr>
+</tbody>
+</table></div>
+<p class="n68">数据库设计、事件记录和配方快照需要在前两个阶段一起考虑，后续再逐步完成对应的管理界面。</p>
+<h2 id="summary"><span class="han">八、</span>我对下一版的整体定位</h2>
+<p class="n71">V1.0 已经回答了一个问题。<strong>这套系统能不能完成一次自动化检测与分拣任务？</strong></p>
+<p class="n72">V2.0 需要进一步回答五个问题。</p>
+<ul class="u73">
+<li>系统连续运行后，能不能管理大量生产数据？</li>
+<li>程序突然退出后，能不能恢复之前的任务？</li>
+<li>一个月前检测的产品，能不能追溯当时的图片、参数和判定依据？</li>
+<li>设备出现故障后，能不能查明发生了什么？</li>
+<li>修改检测参数后，能不能比较不同版本的效果？</li>
+</ul>
+<p class="n74">这些能力完善之后，整个项目会更接近一套完整的工业上位机软件，也更能体现 C++、Qt、数据库、设备通信和软件架构设计能力。</p>
+<p class="n75"><strong>下一步我建议先完成 V2.0 的详细软件架构设计，重点确定工位任务协调模块、数据库结构和异常恢复状态机三者之间的关系，然后再开始修改代码。</strong></p>
+<p class="n76">本轮继续停留在分析和方案设计阶段，未修改项目代码。</p></article><div class="end"><span>上位机设计与验收方案</span><span><b>09</b>　 /　 09</span></div></section></main>
+<script>const menu=document.querySelector("#menu"), links=[...document.querySelectorAll('nav a')], headings=[...document.querySelectorAll('article h2')];
+function toc(open){document.body.classList.toggle('open',open);menu.setAttribute("aria-expanded",String(open))}
+menu.onclick=()=>toc(!document.body.classList.contains('open'));
+document.querySelector('#backdrop').onclick=()=>toc(false);
+document.querySelectorAll('aside a').forEach(a=>a.addEventListener('click',()=>toc(false)));
+addEventListener('keydown',e=>{if(e.key==="Escape")toc(false)});
+function pin(){
+ let i=0;headings.forEach((h,n)=>{if(h.getBoundingClientRect().top<=Math.min(220,innerHeight*.33))i=n});
+ if(document.documentElement.scrollHeight-innerHeight-scrollY<4)i=links.length-1;
+ links.forEach((a,j)=>{if(i===j)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}
+addEventListener('scroll',pin,{passive:true});addEventListener('resize',pin);addEventListener('load',pin);pin()
+</script></body></html>

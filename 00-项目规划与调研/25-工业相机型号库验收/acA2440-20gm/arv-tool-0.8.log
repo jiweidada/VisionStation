@@ -1,0 +1,9 @@
+DeviceVendorName = VisionStation
+DeviceModelName = VS-acA2440-20gm
+DeviceSerialNumber = VS-B2440GM-01
+Width = 2448 min:1 max:2456
+Height = 2048 min:1 max:2052
+ExposureTime = 10000 us min:28 max:1e+07
+Gain = 0 dB min:0 max:36
+PixelFormat = Mono8
+AcquisitionFrameRate = 5 Hz min:1 max:22.7

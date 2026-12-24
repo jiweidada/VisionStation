@@ -1,0 +1,26 @@
+{
+  "model": "MER2-503-23GC",
+  "serial": "VS-D503GC-01",
+  "scene": "run-20261223-172138-853337",
+  "output": [
+    2448,
+    2048
+  ],
+  "origin": [
+    0,
+    0
+  ],
+  "default": "BayerRG8",
+  "formats_checked": {
+    "BayerRG8": 5013504,
+    "BayerRG12": 10027008
+  },
+  "stream_frames": 24,
+  "matched_triggers": 100,
+  "gain_20_db": "accepted",
+  "missing_packets": 0,
+  "byte_orders": [
+    "big",
+    "little"
+  ]
+}

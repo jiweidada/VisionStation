@@ -1,0 +1,13 @@
+﻿product,mode,tray,slot,verdict,summary,source,marked,error
+pico,both,"tray_001",1,OK,"尺寸合格","D:\AutomationLab\VisionStation\build\line-pico-both-8afaf0d5\captures\batch_1354641883\tray_001\slot_01.png","tray_001/slot_01_marked.png",""
+pico,both,"tray_001",2,OK,"尺寸合格","D:\AutomationLab\VisionStation\build\line-pico-both-8afaf0d5\captures\batch_1354641883\tray_001\slot_02.png","tray_001/slot_02_marked.png",""
+pico,both,"tray_002",1,OK,"尺寸合格","D:\AutomationLab\VisionStation\build\line-pico-both-8afaf0d5\captures\batch_1354641883\tray_002\slot_01.png","tray_002/slot_01_marked.png",""
+pico,both,"tray_002",2,NG,"整件缺失","D:\AutomationLab\VisionStation\build\line-pico-both-8afaf0d5\captures\batch_1354641883\tray_002\slot_02.png","tray_002/slot_02_marked.png",""
+pico,both,"tray_003",1,NG,"USB 接口漏装","D:\AutomationLab\VisionStation\build\line-pico-both-8afaf0d5\captures\batch_1354641883\tray_003\slot_01.png","tray_003/slot_01_marked.png",""
+pico,both,"tray_003",2,OK,"尺寸合格","D:\AutomationLab\VisionStation\build\line-pico-both-8afaf0d5\captures\batch_1354641883\tray_003\slot_02.png","tray_003/slot_02_marked.png",""
+pico,both,"tray_004",1,OK,"尺寸合格","D:\AutomationLab\VisionStation\build\line-pico-both-8afaf0d5\captures\batch_1354641883\tray_004\slot_01.png","tray_004/slot_01_marked.png",""
+pico,both,"tray_004",2,NG,"BOOTSEL 按键漏装","D:\AutomationLab\VisionStation\build\line-pico-both-8afaf0d5\captures\batch_1354641883\tray_004\slot_02.png","tray_004/slot_02_marked.png",""
+pico,both,"tray_005",1,OK,"尺寸合格","D:\AutomationLab\VisionStation\build\line-pico-both-8afaf0d5\captures\batch_1354641883\tray_005\slot_01.png","tray_005/slot_01_marked.png",""
+pico,both,"tray_005",2,NG,"上排孔距超差、下排孔距超差","D:\AutomationLab\VisionStation\build\line-pico-both-8afaf0d5\captures\batch_1354641883\tray_005\slot_02.png","tray_005/slot_02_marked.png",""
+pico,both,"tray_006",1,NG,"USB 垂直偏位 -0.455 mm","D:\AutomationLab\VisionStation\build\line-pico-both-8afaf0d5\captures\batch_1354641883\tray_006\slot_01.png","tray_006/slot_01_marked.png",""
+pico,both,"tray_006",2,OK,"尺寸合格","D:\AutomationLab\VisionStation\build\line-pico-both-8afaf0d5\captures\batch_1354641883\tray_006\slot_02.png","tray_006/slot_02_marked.png",""

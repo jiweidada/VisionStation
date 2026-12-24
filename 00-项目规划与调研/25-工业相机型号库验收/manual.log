@@ -1,0 +1,23 @@
+请选择虚拟工业相机的参考型号。回车保留第一阶段的通用相机。
+0   VisionStation  VS-GIGE-1280      1280 x 800    RGB8
+1   Hikrobot       MV-CA013-A0GM     1280 x 1024    Mono8
+2   Hikrobot       MV-CA013-A0GC     1280 x 1024    BayerRG8
+3   Daheng         MER2-503-23GM     2448 x 2048    Mono8
+4   Daheng         MER2-503-23GC     2448 x 2048    BayerRG8
+5   Basler         acA2440-20gm      2448 x 2048    Mono8
+6   Basler         acA2440-20gc      2448 x 2048    BayerRG8
+输入编号，或按 Q 退出 > Output: D:\AutomationLab\VirtualCameraLab\build\run-20261223-172227-9a4ce3
+GVCP ready: ('VisionStation', 'VS-acA2440-20gc', 'VS-B2440GC-01') 127.0.0.1
+opened VS-acA2440-20gc serial=VS-B2440GC-01
+received=1 complete=1 failures=0 underruns=0 missing_packets=0
+2448x2048 BayerRG12 frame=1 simulation_ns=1568000000 exposure_us=500 gain_db=23.5
+
+Received image: D:\AutomationLab\VirtualCameraLab\build\shots\20261223-172243-4dae85\capture.png
+�밴���������. . . 
+
+opened VS-acA2440-20gc serial=VS-B2440GC-01
+received=1 complete=1 failures=0 underruns=0 missing_packets=0
+2448x2048 Mono8 frame=2 simulation_ns=3232000000 exposure_us=500 gain_db=6
+
+Received image: D:\AutomationLab\VirtualCameraLab\build\shots\20261223-172246-19bfe5\capture.png
+�밴���������. . . 

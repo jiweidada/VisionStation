@@ -1,0 +1,22 @@
+READY VisionStation VS-acA2440-20gc VS-B2440GC-01 127.0.0.2
+OPEN port=59722
+RELEASE closed
+OPEN port=59723
+RELEASE closed
+OPEN port=59726
+RELEASE closed
+OPEN port=61588
+RELEASE closed
+OPEN port=61589
+RELEASE closed
+OPEN port=58328
+RELEASE closed
+OPEN port=58334
+RELEASE closed
+OPEN port=58338
+RELEASE closed
+OPEN port=58339
+RELEASE closed
+OPEN port=58347
+RELEASE closed
+STOP requests=130 lastFrame=129

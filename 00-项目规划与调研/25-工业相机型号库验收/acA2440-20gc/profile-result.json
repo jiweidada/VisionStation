@@ -1,0 +1,27 @@
+{
+  "model": "acA2440-20gc",
+  "serial": "VS-B2440GC-01",
+  "scene": "run-20261223-172305-589d43",
+  "output": [
+    2448,
+    2048
+  ],
+  "origin": [
+    8,
+    4
+  ],
+  "default": "BayerRG8",
+  "formats_checked": {
+    "BayerRG8": 5013504,
+    "BayerRG12": 10027008,
+    "Mono8": 5013504
+  },
+  "stream_frames": 25,
+  "matched_triggers": 100,
+  "gain_20_db": "accepted",
+  "missing_packets": 0,
+  "byte_orders": [
+    "big",
+    "little"
+  ]
+}

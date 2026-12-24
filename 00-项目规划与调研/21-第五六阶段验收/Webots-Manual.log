@@ -1,0 +1,7 @@
+Isolated world: D:\AutomationLab\VisionStation\build\station-check-8bcbd31a96494eebbcc535bab7f1930b
+PASS interlocks, 16 cylinder masks, mode exclusion, sequence
+ManualDialogTest PASS
+VisionStation PASS
+PASS manual pickup, single cylinder, capture, return, feed, rejection and replay
+PASS mode exclusion, stop at end of tray, no restart
+PASS storage failure, readable latched alarm, no new motion

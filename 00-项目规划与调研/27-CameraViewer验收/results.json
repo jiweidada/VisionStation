@@ -1,0 +1,124 @@
+{
+  "models": {
+    "acA2440-20gc": {
+      "model": "acA2440-20gc",
+      "serial": "VS-B2440GC-01",
+      "scene": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-193002-d21e4b",
+      "frames": 14,
+      "saved": 2,
+      "formats": [
+        "BayerRG8",
+        "BayerRG12"
+      ],
+      "raw_matches_source": true,
+      "png_matches_raw": true
+    },
+    "MV-CA013-A0GM": {
+      "model": "MV-CA013-A0GM",
+      "serial": "VS-H013GM-01",
+      "scene": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-193026-add7cf",
+      "frames": 13,
+      "saved": 2,
+      "formats": [
+        "Mono8",
+        "Mono12"
+      ],
+      "raw_matches_source": true,
+      "png_matches_raw": true
+    },
+    "MER2-503-23GC": {
+      "model": "MER2-503-23GC",
+      "serial": "VS-D503GC-01",
+      "scene": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-193047-2da109",
+      "frames": 13,
+      "saved": 2,
+      "formats": [
+        "BayerRG8",
+        "BayerRG12"
+      ],
+      "raw_matches_source": true,
+      "png_matches_raw": true
+    },
+    "VS-GIGE-1280": {
+      "model": "VS-GIGE-1280",
+      "serial": "VS-SOIC16-01",
+      "scene": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-193113-bdad40",
+      "frames": 14,
+      "saved": 2,
+      "formats": [
+        "RGB8",
+        "Mono8"
+      ],
+      "raw_matches_source": true,
+      "png_matches_raw": true
+    },
+    "acA2440-20gm": {
+      "model": "acA2440-20gm",
+      "serial": "VS-B2440GM-01",
+      "scene": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-193136-f9c14f",
+      "frames": 14,
+      "saved": 2,
+      "formats": [
+        "Mono8",
+        "Mono12"
+      ],
+      "raw_matches_source": true,
+      "png_matches_raw": true
+    },
+    "MV-CA013-A0GC": {
+      "model": "MV-CA013-A0GC",
+      "serial": "VS-H013GC-01",
+      "scene": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-193205-704901",
+      "frames": 13,
+      "saved": 2,
+      "formats": [
+        "BayerRG8",
+        "BayerRG12"
+      ],
+      "raw_matches_source": true,
+      "png_matches_raw": true
+    },
+    "MER2-503-23GM": {
+      "model": "MER2-503-23GM",
+      "serial": "VS-D503GM-01",
+      "scene": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-193226-ea45b8",
+      "frames": 14,
+      "saved": 2,
+      "formats": [
+        "Mono8",
+        "Mono12"
+      ],
+      "raw_matches_source": true,
+      "png_matches_raw": true
+    }
+  },
+  "fault_tests": {
+    "timeout": {
+      "scene": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-193115-60874b",
+      "timeout": 1,
+      "successful_requests": [
+        1,
+        3
+      ]
+    },
+    "recover": {
+      "original": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-193138-ec6484",
+      "restored": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-193203-1fd7ab",
+      "rejected_swap": false,
+      "automatic": true
+    },
+    "swap": {
+      "original": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-193218-ec3543",
+      "restored": "D:\\AutomationLab\\VirtualCameraLab\\build\\run-20261223-193257-93e8fa",
+      "rejected_swap": true,
+      "automatic": false
+    }
+  },
+  "standalone": {
+    "package": "CameraViewer-1.0.0-win64.zip",
+    "bytes": 13489992,
+    "sha256": "deb78613e6b11ded708c60e44bce028f53ab51fc3cb129026d418e4028a6ab9b",
+    "started": true,
+    "exit_code": 0
+  }
+}

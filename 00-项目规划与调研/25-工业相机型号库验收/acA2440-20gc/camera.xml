@@ -1,0 +1,436 @@
+<?xml version='1.0' encoding='utf-8'?>
+<RegisterDescription ModelName="VS-acA2440-20gc" VendorName="VisionStation" StandardNameSpace="None" SchemaMajorVersion="1" SchemaMinorVersion="0" SchemaSubMinorVersion="1" MajorVersion="2" MinorVersion="0" SubMinorVersion="0" ProductGuid="95D96BA2-4B8B-5D36-A846-96166895287D" VersionGuid="E9383915-DF1F-546E-A3C5-1329711936D9" xmlns="http://www.genicam.org/GenApi/Version_1_0">
+  <Category Name="Root" NameSpace="Standard">
+    <pFeature>DeviceControl</pFeature>
+    <pFeature>ImageFormatControl</pFeature>
+    <pFeature>AcquisitionControl</pFeature>
+    <pFeature>AnalogControl</pFeature>
+    <pFeature>Simulation</pFeature>
+    <pFeature>TransportLayerControl</pFeature>
+  </Category>
+  <Category Name="DeviceControl" NameSpace="Standard">
+    <pFeature>DeviceVendorName</pFeature>
+    <pFeature>DeviceModelName</pFeature>
+    <pFeature>DeviceSerialNumber</pFeature>
+    <pFeature>DeviceID</pFeature>
+    <pFeature>DeviceVersion</pFeature>
+    <pFeature>DeviceManufacturerInfo</pFeature>
+  </Category>
+  <Category Name="ImageFormatControl" NameSpace="Standard">
+    <pFeature>SensorWidth</pFeature>
+    <pFeature>SensorHeight</pFeature>
+    <pFeature>Width</pFeature>
+    <pFeature>Height</pFeature>
+    <pFeature>OffsetX</pFeature>
+    <pFeature>OffsetY</pFeature>
+    <pFeature>PixelFormat</pFeature>
+  </Category>
+  <Category Name="AcquisitionControl" NameSpace="Standard">
+    <pFeature>AcquisitionMode</pFeature>
+    <pFeature>AcquisitionStart</pFeature>
+    <pFeature>AcquisitionStop</pFeature>
+    <pFeature>AcquisitionFrameRate</pFeature>
+    <pFeature>TriggerSelector</pFeature>
+    <pFeature>TriggerMode</pFeature>
+    <pFeature>TriggerSource</pFeature>
+    <pFeature>TriggerActivation</pFeature>
+    <pFeature>TriggerSoftware</pFeature>
+    <pFeature>ExposureTime</pFeature>
+  </Category>
+  <Category Name="AnalogControl" NameSpace="Standard">
+    <pFeature>Gain</pFeature>
+    <pFeature>GainRaw</pFeature>
+  </Category>
+  <Category Name="Simulation" NameSpace="Custom">
+    <pFeature>ReferenceBrand</pFeature>
+    <pFeature>ReferenceModel</pFeature>
+    <pFeature>RatedFrameRate</pFeature>
+    <pFeature>GainUnitsPerDb</pFeature>
+    <pFeature>DefaultWidth</pFeature>
+    <pFeature>DefaultHeight</pFeature>
+    <pFeature>DefaultOffsetX</pFeature>
+    <pFeature>DefaultOffsetY</pFeature>
+    <pFeature>DefaultPixelFormat</pFeature>
+    <pFeature>PixelPitchUm</pFeature>
+  </Category>
+  <Category Name="TransportLayerControl" NameSpace="Standard">
+    <pFeature>PayloadSize</pFeature>
+    <pFeature>GevSCPSBigEndian</pFeature>
+  </Category>
+  <StringReg Name="DeviceVendorName" NameSpace="Standard">
+    <Address>0x48</Address>
+    <Length>32</Length>
+    <AccessMode>RO</AccessMode>
+    <pPort>Device</pPort>
+  </StringReg>
+  <StringReg Name="DeviceModelName" NameSpace="Standard">
+    <Address>0x68</Address>
+    <Length>32</Length>
+    <AccessMode>RO</AccessMode>
+    <pPort>Device</pPort>
+  </StringReg>
+  <StringReg Name="DeviceSerialNumber" NameSpace="Standard">
+    <Address>0xd8</Address>
+    <Length>16</Length>
+    <AccessMode>RO</AccessMode>
+    <pPort>Device</pPort>
+  </StringReg>
+  <StringReg Name="DeviceID" NameSpace="Standard">
+    <Address>0xd8</Address>
+    <Length>16</Length>
+    <AccessMode>RO</AccessMode>
+    <pPort>Device</pPort>
+  </StringReg>
+  <StringReg Name="DeviceVersion" NameSpace="Standard">
+    <Address>0x88</Address>
+    <Length>32</Length>
+    <AccessMode>RO</AccessMode>
+    <pPort>Device</pPort>
+  </StringReg>
+  <StringReg Name="DeviceManufacturerInfo" NameSpace="Standard">
+    <Address>0xa8</Address>
+    <Length>48</Length>
+    <AccessMode>RO</AccessMode>
+    <pPort>Device</pPort>
+  </StringReg>
+  <StringReg Name="ReferenceBrand" NameSpace="Custom">
+    <Address>0x2100</Address>
+    <Length>16</Length>
+    <AccessMode>RO</AccessMode>
+    <pPort>Device</pPort>
+  </StringReg>
+  <StringReg Name="ReferenceModel" NameSpace="Custom">
+    <Address>0x2110</Address>
+    <Length>32</Length>
+    <AccessMode>RO</AccessMode>
+    <pPort>Device</pPort>
+  </StringReg>
+  <Integer Name="DefaultWidth" NameSpace="Custom">
+    <Value>2448</Value>
+  </Integer>
+  <Integer Name="DefaultHeight" NameSpace="Custom">
+    <Value>2048</Value>
+  </Integer>
+  <Integer Name="DefaultOffsetX" NameSpace="Custom">
+    <Value>8</Value>
+  </Integer>
+  <Integer Name="DefaultOffsetY" NameSpace="Custom">
+    <Value>4</Value>
+  </Integer>
+  <Float Name="RatedFrameRate" NameSpace="Custom">
+    <Value>22.7</Value>
+    <Unit>Hz</Unit>
+  </Float>
+  <Integer Name="GainUnitsPerDb" NameSpace="Custom">
+    <Value>10</Value>
+  </Integer>
+  <Integer Name="DefaultPixelFormat" NameSpace="Custom">
+    <Value>17301513</Value>
+  </Integer>
+  <Float Name="PixelPitchUm" NameSpace="Custom">
+    <Value>3.45</Value>
+    <Unit>um</Unit>
+  </Float>
+  <Integer Name="SensorWidth" NameSpace="Standard">
+    <Value>2464</Value>
+  </Integer>
+  <IntSwissKnife Name="WidthLimit" NameSpace="Custom">
+    <pVariable Name="V">OffsetXReg</pVariable>
+    <Formula>2464 - V</Formula>
+  </IntSwissKnife>
+  <Integer Name="Width" NameSpace="Standard">
+    <pIsLocked>TLParamsLocked</pIsLocked>
+    <pValue>WidthReg</pValue>
+    <Min>2</Min>
+    <pMax>WidthLimit</pMax>
+    <Inc>2</Inc>
+  </Integer>
+  <IntReg Name="WidthReg" NameSpace="Custom">
+    <Address>0x2000</Address>
+    <Length>4</Length>
+    <AccessMode>RW</AccessMode>
+    <pPort>Device</pPort>
+    <Sign>Unsigned</Sign>
+    <Endianess>BigEndian</Endianess>
+  </IntReg>
+  <IntSwissKnife Name="OffsetXLimit" NameSpace="Custom">
+    <pVariable Name="V">WidthReg</pVariable>
+    <Formula>2464 - V</Formula>
+  </IntSwissKnife>
+  <Integer Name="OffsetX" NameSpace="Standard">
+    <pIsLocked>TLParamsLocked</pIsLocked>
+    <pValue>OffsetXReg</pValue>
+    <Min>0</Min>
+    <pMax>OffsetXLimit</pMax>
+    <Inc>2</Inc>
+  </Integer>
+  <IntReg Name="OffsetXReg" NameSpace="Custom">
+    <Address>0x2008</Address>
+    <Length>4</Length>
+    <AccessMode>RW</AccessMode>
+    <pPort>Device</pPort>
+    <Sign>Unsigned</Sign>
+    <Endianess>BigEndian</Endianess>
+  </IntReg>
+  <Integer Name="SensorHeight" NameSpace="Standard">
+    <Value>2056</Value>
+  </Integer>
+  <IntSwissKnife Name="HeightLimit" NameSpace="Custom">
+    <pVariable Name="V">OffsetYReg</pVariable>
+    <Formula>2056 - V</Formula>
+  </IntSwissKnife>
+  <Integer Name="Height" NameSpace="Standard">
+    <pIsLocked>TLParamsLocked</pIsLocked>
+    <pValue>HeightReg</pValue>
+    <Min>2</Min>
+    <pMax>HeightLimit</pMax>
+    <Inc>2</Inc>
+  </Integer>
+  <IntReg Name="HeightReg" NameSpace="Custom">
+    <Address>0x2004</Address>
+    <Length>4</Length>
+    <AccessMode>RW</AccessMode>
+    <pPort>Device</pPort>
+    <Sign>Unsigned</Sign>
+    <Endianess>BigEndian</Endianess>
+  </IntReg>
+  <IntSwissKnife Name="OffsetYLimit" NameSpace="Custom">
+    <pVariable Name="V">HeightReg</pVariable>
+    <Formula>2056 - V</Formula>
+  </IntSwissKnife>
+  <Integer Name="OffsetY" NameSpace="Standard">
+    <pIsLocked>TLParamsLocked</pIsLocked>
+    <pValue>OffsetYReg</pValue>
+    <Min>0</Min>
+    <pMax>OffsetYLimit</pMax>
+    <Inc>2</Inc>
+  </Integer>
+  <IntReg Name="OffsetYReg" NameSpace="Custom">
+    <Address>0x200c</Address>
+    <Length>4</Length>
+    <AccessMode>RW</AccessMode>
+    <pPort>Device</pPort>
+    <Sign>Unsigned</Sign>
+    <Endianess>BigEndian</Endianess>
+  </IntReg>
+  <Enumeration Name="PixelFormat" NameSpace="Standard">
+    <pIsLocked>TLParamsLocked</pIsLocked>
+    <EnumEntry Name="BayerRG8" NameSpace="Standard">
+      <Value>17301513</Value>
+    </EnumEntry>
+    <EnumEntry Name="BayerRG12" NameSpace="Standard">
+      <Value>17825809</Value>
+    </EnumEntry>
+    <EnumEntry Name="Mono8" NameSpace="Standard">
+      <Value>17301505</Value>
+    </EnumEntry>
+    <pValue>PixelFormatReg</pValue>
+  </Enumeration>
+  <IntReg Name="PixelFormatReg" NameSpace="Custom">
+    <Address>0x2010</Address>
+    <Length>4</Length>
+    <AccessMode>RW</AccessMode>
+    <pPort>Device</pPort>
+    <Sign>Unsigned</Sign>
+    <Endianess>BigEndian</Endianess>
+  </IntReg>
+  <IntSwissKnife Name="PayloadSize" NameSpace="Standard">
+    <pVariable Name="W">Width</pVariable>
+    <pVariable Name="H">Height</pVariable>
+    <pVariable Name="P">PixelFormatReg</pVariable>
+    <Formula>W * H * ((P &gt;&gt; 16) &amp; 255) / 8</Formula>
+  </IntSwissKnife>
+  <Integer Name="TLParamsLocked" NameSpace="Custom">
+    <Visibility>Invisible</Visibility>
+    <Value>0</Value>
+    <Min>0</Min>
+    <Max>1</Max>
+  </Integer>
+  <Boolean Name="GevSCPSBigEndian" NameSpace="Standard">
+    <pIsLocked>TLParamsLocked</pIsLocked>
+    <pValue>PixelByteOrderReg</pValue>
+  </Boolean>
+  <MaskedIntReg Name="PixelByteOrderReg" NameSpace="Custom">
+    <Address>0xd04</Address>
+    <Length>4</Length>
+    <AccessMode>RW</AccessMode>
+    <pPort>Device</pPort>
+    <Cachable>NoCache</Cachable>
+    <Bit>2</Bit>
+    <Endianess>BigEndian</Endianess>
+  </MaskedIntReg>
+  <Enumeration Name="AcquisitionMode" NameSpace="Standard">
+    <pIsLocked>TLParamsLocked</pIsLocked>
+    <EnumEntry Name="Continuous" NameSpace="Standard">
+      <Value>1</Value>
+    </EnumEntry>
+    <EnumEntry Name="SingleFrame" NameSpace="Standard">
+      <Value>2</Value>
+    </EnumEntry>
+    <pValue>AcquisitionModeReg</pValue>
+  </Enumeration>
+  <IntReg Name="AcquisitionModeReg" NameSpace="Custom">
+    <Address>0x2024</Address>
+    <Length>4</Length>
+    <AccessMode>RW</AccessMode>
+    <pPort>Device</pPort>
+    <Sign>Unsigned</Sign>
+    <Endianess>BigEndian</Endianess>
+  </IntReg>
+  <Enumeration Name="TriggerSelector" NameSpace="Standard">
+    <EnumEntry Name="FrameStart" NameSpace="Standard">
+      <Value>0</Value>
+    </EnumEntry>
+    <pValue>TriggerSelectorValue</pValue>
+  </Enumeration>
+  <Integer Name="TriggerSelectorValue" NameSpace="Custom">
+    <Value>0</Value>
+  </Integer>
+  <Enumeration Name="TriggerSource" NameSpace="Standard">
+    <EnumEntry Name="Software" NameSpace="Standard">
+      <Value>1</Value>
+    </EnumEntry>
+    <pValue>TriggerSourceValue</pValue>
+  </Enumeration>
+  <Integer Name="TriggerSourceValue" NameSpace="Custom">
+    <Value>1</Value>
+  </Integer>
+  <Enumeration Name="TriggerActivation" NameSpace="Standard">
+    <EnumEntry Name="RisingEdge" NameSpace="Standard">
+      <Value>0</Value>
+    </EnumEntry>
+    <pValue>TriggerActivationValue</pValue>
+  </Enumeration>
+  <Integer Name="TriggerActivationValue" NameSpace="Custom">
+    <Value>0</Value>
+  </Integer>
+  <Enumeration Name="TriggerMode" NameSpace="Standard">
+    <pIsLocked>TLParamsLocked</pIsLocked>
+    <EnumEntry Name="Off" NameSpace="Standard">
+      <Value>0</Value>
+    </EnumEntry>
+    <EnumEntry Name="On" NameSpace="Standard">
+      <Value>1</Value>
+    </EnumEntry>
+    <pValue>TriggerModeReg</pValue>
+  </Enumeration>
+  <IntReg Name="TriggerModeReg" NameSpace="Custom">
+    <Address>0x2028</Address>
+    <Length>4</Length>
+    <AccessMode>RW</AccessMode>
+    <pPort>Device</pPort>
+    <Sign>Unsigned</Sign>
+    <Endianess>BigEndian</Endianess>
+  </IntReg>
+  <IntReg Name="AcquireReg" NameSpace="Custom">
+    <Address>0x2020</Address>
+    <Length>4</Length>
+    <AccessMode>WO</AccessMode>
+    <pPort>Device</pPort>
+    <Sign>Unsigned</Sign>
+    <Endianess>BigEndian</Endianess>
+  </IntReg>
+  <IntReg Name="SoftwareReg" NameSpace="Custom">
+    <Address>0x202c</Address>
+    <Length>4</Length>
+    <AccessMode>WO</AccessMode>
+    <pPort>Device</pPort>
+    <Sign>Unsigned</Sign>
+    <Endianess>BigEndian</Endianess>
+  </IntReg>
+  <Command Name="AcquisitionStart" NameSpace="Standard">
+    <pValue>AcquireReg</pValue>
+    <CommandValue>1</CommandValue>
+  </Command>
+  <Command Name="AcquisitionStop" NameSpace="Standard">
+    <pValue>AcquireReg</pValue>
+    <CommandValue>0</CommandValue>
+  </Command>
+  <Command Name="TriggerSoftware" NameSpace="Standard">
+    <pValue>SoftwareReg</pValue>
+    <CommandValue>1</CommandValue>
+  </Command>
+  <IntReg Name="GainLimitReg" NameSpace="Custom">
+    <Address>0x2030</Address>
+    <Length>4</Length>
+    <AccessMode>RO</AccessMode>
+    <pPort>Device</pPort>
+    <Sign>Unsigned</Sign>
+    <Endianess>BigEndian</Endianess>
+  </IntReg>
+  <Integer Name="GainRaw" NameSpace="Standard">
+    <pValue>GainReg</pValue>
+    <Min>0</Min>
+    <pMax>GainLimitReg</pMax>
+    <Inc>1</Inc>
+  </Integer>
+  <IntReg Name="GainReg" NameSpace="Custom">
+    <Address>0x2018</Address>
+    <Length>4</Length>
+    <AccessMode>RW</AccessMode>
+    <pPort>Device</pPort>
+    <Sign>Unsigned</Sign>
+    <Endianess>BigEndian</Endianess>
+  </IntReg>
+  <Converter Name="GainConverter" NameSpace="Custom">
+    <FormulaTo>FROM * 10.0</FormulaTo>
+    <FormulaFrom>TO / 10.0</FormulaFrom>
+    <pValue>GainRaw</pValue>
+  </Converter>
+  <Converter Name="GainLimitDb" NameSpace="Custom">
+    <FormulaTo>FROM * 10.0</FormulaTo>
+    <FormulaFrom>TO / 10.0</FormulaFrom>
+    <pValue>GainLimitReg</pValue>
+  </Converter>
+  <Float Name="Gain" NameSpace="Standard">
+    <pValue>GainConverter</pValue>
+    <Min>0</Min>
+    <pMax>GainLimitDb</pMax>
+    <Unit>dB</Unit>
+  </Float>
+  <Converter Name="ExposureTimeConverter" NameSpace="Custom">
+    <FormulaTo>FROM</FormulaTo>
+    <FormulaFrom>TO</FormulaFrom>
+    <pValue>ExposureReg</pValue>
+  </Converter>
+  <IntReg Name="ExposureReg" NameSpace="Custom">
+    <Address>0x2014</Address>
+    <Length>4</Length>
+    <AccessMode>RW</AccessMode>
+    <pPort>Device</pPort>
+    <Sign>Unsigned</Sign>
+    <Endianess>BigEndian</Endianess>
+  </IntReg>
+  <Float Name="ExposureTime" NameSpace="Standard">
+    <pValue>ExposureTimeConverter</pValue>
+    <Min>28</Min>
+    <Max>10000000</Max>
+    <Unit>us</Unit>
+  </Float>
+  <Float Name="ExposureTimeAbs" NameSpace="Standard">
+    <pValue>ExposureTimeConverter</pValue>
+    <Min>28</Min>
+    <Max>10000000</Max>
+    <Unit>us</Unit>
+  </Float>
+  <Converter Name="RateConverter" NameSpace="Custom">
+    <FormulaTo>1000000.0 / FROM</FormulaTo>
+    <FormulaFrom>1000000.0 / TO</FormulaFrom>
+    <pValue>PeriodReg</pValue>
+  </Converter>
+  <IntReg Name="PeriodReg" NameSpace="Custom">
+    <Address>0x201c</Address>
+    <Length>4</Length>
+    <AccessMode>RW</AccessMode>
+    <pPort>Device</pPort>
+    <Sign>Unsigned</Sign>
+    <Endianess>BigEndian</Endianess>
+  </IntReg>
+  <Float Name="AcquisitionFrameRate" NameSpace="Standard">
+    <pValue>RateConverter</pValue>
+    <Min>1</Min>
+    <Max>22.7</Max>
+    <Unit>Hz</Unit>
+  </Float>
+  <Port Name="Device" NameSpace="Standard" />
+</RegisterDescription>

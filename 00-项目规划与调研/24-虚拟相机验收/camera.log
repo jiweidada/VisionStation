@@ -1,0 +1,13 @@
+READY VisionStation VS-GIGE-1280 VS-SOIC16-01 127.0.0.2
+OPEN port=56073
+RELEASE heartbeat timeout
+OPEN port=56074
+RELEASE closed
+OPEN port=56079
+SENSOR_TIMEOUT request=104
+RELEASE closed
+OPEN port=58432
+RELEASE closed
+OPEN port=58438
+RELEASE closed
+STOP requests=113 lastFrame=111

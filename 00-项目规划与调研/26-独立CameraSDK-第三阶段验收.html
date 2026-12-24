@@ -1,0 +1,254 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>独立 Camera SDK · 第三阶段验收</title><style>
+:root{color-scheme:light;--text:#202020;--muted:#626262;--stroke:#e5e5e5;--surface:#f7f7f7;--green:#087554}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f5;color:var(--text);font:16px/1.95 'Segoe UI','Microsoft YaHei UI','PingFang SC',sans-serif}
+header{border-bottom:1px solid var(--stroke);background:white}
+.row{max-width:1330px;margin:auto;padding:18px 3vw;display:flex;align-items:center;gap:14px}
+.brand{line-height:1.25;color:#0d0d0d;font-size:21px;font-weight:720;letter-spacing:-.4px}
+.badge{color:var(--muted);font-size:13px;border-left:1px solid #ddd;padding-left:14px}
+.toplink{margin-left:auto;padding:5px 17px;border-radius:22px;background:#0d0d0d;color:white;text-decoration:none;font-weight:600;font-size:14px}
+main{display:grid;grid-template-columns:205px minmax(0,1fr);max-width:1330px;margin:auto;padding:28px 3vw 80px;gap:28px;align-items:start}
+nav{position:sticky;top:24px;padding-top:8px;max-height:calc(100vh - 36px);overflow:auto}
+nav strong{display:block;color:#737373;font-size:13px;font-weight:500;padding:8px 13px}
+nav a{display:block;padding:8px 13px;text-decoration:none;border-radius:10px;font-size:14px;color:#343434}
+nav a:hover,nav a[aria-current="true"]{background:#e9e9e9;color:#0d0d0d}
+nav a[aria-current="true"]{font-weight:650}
+section{scroll-margin-top:16px;padding:clamp(24px,3vw,46px);background:white;border:1px solid var(--stroke);border-radius:19px;overflow:hidden;margin-bottom:18px}
+h1,h2,h3{margin:0;line-height:1.48;letter-spacing:-.02em;color:#0d0d0d}
+h1{font-size:clamp(24px,3vw,33px);font-weight:730}
+h2{font-size:clamp(20px,2.1vw,24px)}
+h3{margin-top:25px;font-size:18px}
+p,ol,ul{margin:16px 0}
+li+li{margin-top:7px}
+li::marker{color:var(--muted)}
+p:last-child,section>:last-child{margin-bottom:0}
+p:first-of-type{margin-top:18px}
+#summary h1+p{color:#6a6a6a;font-size:14px;margin-top:8px}
+#summary p:nth-of-type(2){border-left:3px solid #379773;padding:11px 17px;background:#f1f8f4;border-radius:0 10px 10px 0}
+a{color:#1b1b1b;text-underline-offset:4px;text-decoration-color:#aaa}
+a:hover{color:var(--green);text-decoration-color:currentColor}
+.toplink:hover{color:white;background:#333}
+article a{overflow-wrap:anywhere}
+article p:has(> a:only-child){color:var(--muted)}
+article p:has(> a:first-child):not(:has(img)){font-size:14px;line-height:2.15}
+.table{border:1px solid var(--stroke);border-radius:13px;overflow:auto;margin:20px 0}
+table{border:0;border-spacing:0;width:100%;font-size:14px;line-height:1.7;text-align:left;font-variant-numeric:tabular-nums}
+td,th{padding:12px 15px;vertical-align:top}
+th{background:#f6f6f6;font-weight:650;color:#383838}
+td{border-top:1px solid #ececec}
+td:first-child{font-weight:560}
+tr:hover td{background:#fafafa}
+
+code{font:14px/1.8 Consolas,'Microsoft YaHei UI',monospace;border-radius:5px;background:#f3f3f3;padding:2px 5px}
+pre{margin:20px 0;border:1px solid var(--stroke);border-radius:12px;padding:16px 20px;overflow:auto;background:#fafafa}
+pre code{background:none;padding:0}
+figure{margin:24px 0 22px}
+figure img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--stroke);cursor:zoom-in}
+figcaption{font-size:13px;text-align:center;color:#606060;margin-top:10px}
+footer{text-align:center;font-size:13px;margin-top:24px}
+@media(max-width:960px){main{display:block;max-width:880px;padding-top:15px}nav{display:flex;position:static;padding:0 0 10px;white-space:nowrap;overflow:auto}nav strong{display:none}nav a{padding:6px 10px}section{margin-bottom:14px;padding:22px 20px}.badge{font-size:12px}.toplink{font-size:13px;padding:5px 12px}}
+@media(max-width:530px){body{font-size:15px}.badge{display:none}.row{padding:14px 5vw}td,th{min-width:96px;padding:9px 10px}section{padding:20px 16px}ul,ol{padding-left:20px}}
+@media print{body{background:white;font-size:11pt}header,nav,footer{display:none}main{display:block;padding:0}section{padding:0 0 20px;border:0}h2,h3{break-after:avoid}figure,pre,tr{break-inside:avoid}th,td{padding:6px}pre{white-space:pre-wrap}article p{orphans:3;widows:3}}
+
+pre code{white-space:pre; font-family:Consolas,"Microsoft YaHei UI",monospace;line-height:1.85}
+td code{overflow-wrap:anywhere}
+#sec1 td:first-child {font-weight:650;width:22%}
+#sec1 td small{display:block;color:#555}
+#sec1 td img {aspect-ratio:1.2;object-fit:contain;background:#f0f1f1}
+#sec4 table th{white-space:nowrap}
+#sec4 td:first-child{white-space:nowrap}
+#sec2 td:first-child {width:24%}
+#sec1 td {vertical-align:middle}
+@media(max-width:720px){#sec1 table{min-width:565px}}
+
+pre code{white-space:pre}code{overflow-wrap:anywhere}td code{white-space:nowrap}.photo img{width:100%;height:auto;display:block;max-width:670px;border-radius:12px}article{min-width:0}#sec4 table{min-width:640px}#sec5 table{min-width:440px}#sec6 table{min-width:510px}nav a.active{background:#eaeaea;color:#101010;font-weight:600}</style></head><body><header id="top"><div class="row"><span class="brand">VisionStation</span><span class="badge">Camera SDK　／　第三阶段验收</span><a class="toplink" href="../CameraSDK/CameraSDK-1.0.0-win64.zip" download>下载 SDK</a></div></header><main><nav aria-label="章节"><strong>目录</strong><a href="#summary">验收结论</a><a href="#sec1">01　拍一张照片</a><a href="#sec2">02　项目结构</a><a href="#sec3">03　调用示例</a><a href="#sec4">04　七款配置</a><a href="#sec5">05　故障恢复</a><a href="#sec6">06　验收记录</a></nav><article><section id="summary"><h1>独立 Camera SDK · 第三阶段验收</h1>
+<p>2026 年 12 月 23 日　·　Windows x64　·　<a href="../CameraSDK/CameraSDK-1.0.0-win64.zip">SDK 开发包</a>　·　<a href="../CameraSDK/README.md">接口使用说明</a>　·　<a href="23-自研CameraSDK-首版设计与验收方案.html">原设计</a></p>
+<p><strong>现在可以关掉 VisionStation，单独用我们自己的 SDK 连接 Webots 相机，调参数、取流和拍照。</strong> 通用相机和 6 款参考型号各连续触发 100 次，700 张图都找到了对应的设备采样记录。</p></section>
+<section id="sec1"><h2>一、先试着拍一张</h2>
+<ol>
+<li>双击 <a href="../VirtualCameraLab/SelectCamera.cmd">选择虚拟相机</a>，选一个型号，等窗口出现 <code>GVCP ready</code>。</li>
+<li>双击 <a href="../CameraSDK/TakePhoto.cmd">SDK 拍照示例</a>。示例会连接 <code>127.0.0.1</code>，发出一次软件触发。</li>
+<li>打开 <code>D:\AutomationLab\CameraSDK\captures</code>。每次拍照保存一张新的 BMP。</li>
+</ol>
+<p><a class="photo" href="26-CameraSDK验收/from-cpp.bmp"><img alt="独立示例从 Webots 收到的 SOIC-16 图片" src="26-CameraSDK验收/from-cpp.bmp" /></a></p>
+<p>这是从开发包重新编译的 C++ 示例拍到的 A 盘第 6 槽。分辨率 1280 × 800，曝光 10000 µs，增益 0 dB。测试按相机时间戳找回同一次 Webots 原图，逐像素核对了保存的 BMP，结果一致。</p></section>
+<section id="sec2"><h2>二、SDK 在项目的什么位置？</h2>
+<pre><code class="language-text">应用端     拍照示例    以后做的 CameraViewer    以后接入的上位机
+               └───────────┬────────────┘
+                   CameraSDK.dll
+              搜索、调参、触发、接收、重连
+                           │
+                   Aravis + GigE Vision
+                   GVCP 控制  /  GVSP 图像
+                           │
+设备端            VirtualCamera 虚拟相机
+                           │
+                       Webots 画面
+</code></pre>
+<p>海康、大恒和 Basler 的模拟参数放在设备端。SDK 连接后向设备查询能力。应用可以用同样的代码控制不同相机。动态库内部调用 Aravis 0.8.36，应用的公共头文件只用 C 和 C++ 标准类型。</p>
+<p>拿到压缩包以后，<code>include</code> 里是头文件，<code>lib</code> 里是导入库和 CMake 配置，<code>bin</code> 里是运行所需的 DLL 与示例程序。我们把包解压到一个新目录，只用其中的文件编译了 <a href="../CameraSDK/examples/CameraSample.cpp">CameraSample.cpp</a>。运行时把编译器、Webots 和第三方工具目录从测试进程的 PATH 中移除，示例仍然能拍照。</p></section>
+<section id="sec3"><h2>三、上位机以后怎么调用？</h2>
+<p>下面是一次拍照的关键几行。保存图片时相机已经关闭，拿到的照片还可以正常读取。</p>
+<pre><code class="language-cpp">using namespace camerasdk;
+using namespace std::chrono_literals;
+
+auto camera = CameraManager::open(&quot;127.0.0.1&quot;, &quot;VS-D503GC-01&quot;);
+auto limits = camera-&gt;capabilities();
+auto p = camera-&gt;parameters();
+p.exposureUs = 10000;
+if (limits.gainInDb) p.gainDb = 0;
+auto actual = camera-&gt;setParameters(p);
+auto frame = camera-&gt;captureOne(2500ms);
+camera-&gt;close();
+auto rgb = toRgb8(*frame);
+</code></pre>
+<p>这里选的是大恒彩色虚拟相机。换设备时可以先调用 <code>CameraManager::discover()</code>，让用户选择，再用选中设备的地址和序列号连接。</p>
+<p>预览时调用 <code>startStream()</code>，循环执行 <code>readFrame()</code>。准备拍照时先 <code>stopStream()</code>，再 <code>captureOne()</code>。预览期间直接要求拍照会收到模式错误，避免把预览画面当成检测照片。</p></section>
+<section id="sec4"><h2>四、换相机后，程序能不能识别差异？</h2>
+<p>同一个程序给所有相机设置 20 dB 增益，再按各自的默认格式连续拍 100 张。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>参考型号</th>
+<th>默认输出</th>
+<th>增益 20 dB</th>
+<th>连续触发</th>
+<th>已核对格式数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>通用 VS-GIGE-1280</td>
+<td>RGB8</td>
+<td>拒绝，保留原值</td>
+<td>100 / 100</td>
+<td>2</td>
+</tr>
+<tr>
+<td>海康 MV-CA013-A0GM</td>
+<td>Mono8</td>
+<td>拒绝，保留原值</td>
+<td>100 / 100</td>
+<td>3</td>
+</tr>
+<tr>
+<td>海康 MV-CA013-A0GC</td>
+<td>BayerRG8</td>
+<td>拒绝，保留原值</td>
+<td>100 / 100</td>
+<td>7</td>
+</tr>
+<tr>
+<td>大恒 MER2-503-23GM</td>
+<td>Mono8</td>
+<td>读回 20 dB</td>
+<td>100 / 100</td>
+<td>2</td>
+</tr>
+<tr>
+<td>大恒 MER2-503-23GC</td>
+<td>BayerRG8</td>
+<td>读回 20 dB</td>
+<td>100 / 100</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Basler acA2440-20gm</td>
+<td>Mono8</td>
+<td>读回 20 dB</td>
+<td>100 / 100</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Basler acA2440-20gc</td>
+<td>BayerRG8</td>
+<td>读回 20 dB</td>
+<td>100 / 100</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Basler 还验证了一个容易忽略的问题。</strong> 8 位时能设置 36 dB，切到 12 位后上限变成 24 dB。如果仍要求 36 dB，SDK 会提示超出范围，并恢复原来的 8 位格式和 36 dB 增益。</p>
+<p>700 次连续拍照逐帧核对了帧号和采样时间。另按 <strong>21 个型号与格式组合</strong> 各取一张，对照 Webots 同次采样核对原始字节，再与独立计算的 RGB 像素对比，结果全部一致。覆盖 RGB8、Mono8/10/12、BayerRG8/10/12。</p></section>
+<section id="sec5"><h2>五、相机出问题时会怎样？</h2>
+<h3>拍照超时</h3>
+<p>我们故意让第 3 次拍照时的传感器停止供图，等 SDK 报超时再恢复供图。设备日志里的请求编号和成功交付的帧号如下。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>请求编号</th>
+<th>SDK 的结果</th>
+<th>收到的帧号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>正常</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>正常</td>
+<td>2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>等待 140 ms 后超时，停流并清理旧队列</td>
+<td>无</td>
+</tr>
+<tr>
+<td>4</td>
+<td>调用方明确要求再拍一次</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+<p>第 3 帧来自第 4 次请求。这也是为什么单看帧号递增还不够。测试用第 4 次请求对应的采样时间确认了图像归属。正式接入工位后，是否允许重拍要由工位决定。</p>
+<h3>设备断线和替换</h3>
+<pre><code class="language-text">关闭虚拟相机进程
+        ↓
+SDK 检测到断线，停止交图
+        ↓
+同一 IP 换成其他序列号 → 拒绝接管
+        ↓
+原设备重新启动 → 校验身份 → 恢复参数 → 开始新的预览会话
+</code></pre>
+<p>恢复后，会话编号从 1 变为 2。曝光 3200 µs、增益 3 dB、640 × 480 取图区域和偏移 (40, 24) 全部恢复。恢复预览期间软件触发次数保持为 0。</p>
+<p>另外验证了同序列号设备冲突、两个客户端争用同一设备、读图期间再次拍照，以及关闭相机打断等待。已交付的帧在释放相机后仍可读取。</p></section>
+<section id="sec6"><h2>六、编译和连续取流结果</h2>
+<p>使用 VS 2022、MSVC x64、C++17 和 Release 配置编译。DLL、独立示例、纯 C 接口检查及 C++ 测试均通过。离线用例覆盖非法参数、短缓冲区、行填充、Bayer 转色、大小端及位深校验。</p>
+<p>通用相机以 5 FPS 为目标，连续取流 <strong>600.04 秒</strong>，收到 <strong>2985 张完整图像</strong>，平均 <strong>4.975 FPS</strong>。相机发送记录与客户端收帧数一致。丢包、接收失败、缓冲区不足、坏帧、旧帧和等待超时均为 0。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>想复核的内容</th>
+<th>从 CameraSDK 源码目录执行</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>编译、安装、离线测试</td>
+<td><code>python tools/build.py</code></td>
+</tr>
+<tr>
+<td>七台虚拟相机的触发与图像核对</td>
+<td><code>python tests/profiles.py</code></td>
+</tr>
+<tr>
+<td>超时、占用、断线与恢复</td>
+<td><code>python tests/faults.py</code></td>
+</tr>
+<tr>
+<td>10 分钟连续取流</td>
+<td><code>python tests/soak.py</code></td>
+</tr>
+<tr>
+<td>解压到新目录并编译示例</td>
+<td><code>python tools/package.py</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="26-CameraSDK验收/results.json">本轮测试数据</a>　·　<a href="26-CameraSDK验收/triggers.csv">700 次触发明细</a>　·　<a href="26-CameraSDK验收/preview.log">连续取流记录</a>　·　<a href="26-CameraSDK验收/from-cpp.bmp">独立示例输出</a></p>
+<p>本轮验收范围是 Windows x64 和本机 Webots 虚拟相机。真实厂商设备、硬件触发、CameraViewer 图形界面和 PLC 逐槽联动留给后续阶段。VisionStation V2.0 现有流程保持不变。</p></section>
+<footer><a href="26-独立CameraSDK-第三阶段验收.md">Markdown 原稿</a>　·　<a href="#top">回到顶部</a></footer></article></main><script>const links=[...document.querySelectorAll("nav a")];function sync(){let i=links.findLastIndex(a=>document.querySelector(a.hash).getBoundingClientRect().top<110);links.forEach((a,j)=>a.classList.toggle("active",j===Math.max(0,i)))}addEventListener("scroll",sync,{passive:true});sync()</script></body></html>

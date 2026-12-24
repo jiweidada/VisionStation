@@ -1,0 +1,24 @@
+MySQL 127.0.0.1 / 15367 / visionstation_test_e32273bf_1 已就绪 D:\AutomationLab\VisionStation\build\audit-v20-mysql-1412\run-e32273bf\normal.mysql.ini
+PASS normal status=COMPLETED verdict=OK PLC_writes=1 placements=1 CSV=5
+MySQL 127.0.0.1 / 15367 / visionstation_test_e32273bf_2 已就绪 D:\AutomationLab\VisionStation\build\audit-v20-mysql-1412\run-e32273bf\echo.mysql.ini
+PASS echo status=INTERRUPTED verdict=OK PLC_writes=1 placements=0 CSV=0
+MySQL 127.0.0.1 / 15367 / visionstation_test_e32273bf_3 已就绪 D:\AutomationLab\VisionStation\build\audit-v20-mysql-1412\run-e32273bf\carrier.mysql.ini
+PASS carrier status=INTERRUPTED verdict=OK PLC_writes=1 placements=0 CSV=0
+MySQL 127.0.0.1 / 15367 / visionstation_test_e32273bf_4 已就绪 D:\AutomationLab\VisionStation\build\audit-v20-mysql-1412\run-e32273bf\measurements.mysql.ini
+2026-12-23T07:15:40.167Z  1db3bcea-1ca1-4e8c-b196-3682e2c4b6f7  D:\AutomationLab\VisionStation\build\audit-v20-mysql-1412\run-e32273bf\measurements.mysql.ini  数据库写入失败，已停止推进，请核对工位和数据库。injected write failure QMYSQL: Unable to execute statement
+
+PASS measurements status=RUNNING verdict=PENDING PLC_writes=0 placements=0 CSV=0
+MySQL 127.0.0.1 / 15367 / visionstation_test_e32273bf_5 已就绪 D:\AutomationLab\VisionStation\build\audit-v20-mysql-1412\run-e32273bf\placements.mysql.ini
+2026-12-23T07:15:42.694Z  6977d302-68ed-4d52-bc92-062a8be9980d  D:\AutomationLab\VisionStation\build\audit-v20-mysql-1412\run-e32273bf\placements.mysql.ini  数据库写入失败，已停止推进，请核对工位和数据库。injected write failure QMYSQL: Unable to execute statement
+
+PASS placements status=RUNNING verdict=OK PLC_writes=1 placements=0 CSV=0
+MySQL 127.0.0.1 / 15367 / visionstation_test_e32273bf_6 已就绪 D:\AutomationLab\VisionStation\build\audit-v20-mysql-1412\run-e32273bf\offline.mysql.ini
+PASS offline crash after 3/6, startup INTERRUPTED, idempotent scan and active writer lock
+MySQL 127.0.0.1 / 15367 / visionstation_test_e32273bf_7 已就绪 D:\AutomationLab\VisionStation\build\audit-v20-mysql-1412\run-e32273bf\management.mysql.ini
+PASS Chinese search: START = 2, translated START = 2, alarm = 1, emergency = 1
+PASS V1 across two recipes: 2 batches, selected recipe: 1, CSV: 1
+PASS active and abandoned recheck ownership
+PASS 24 image fingerprints, same-size change, replacement and missing input blocked, no new batch
+PASS image changed after preflight: second tray ERROR and batch FAILED
+PASS MySQL alarm lifecycle, logging, recipe versions, recheck and source navigation
+PASS 7/7 MySQL tests. Logs: D:\AutomationLab\VisionStation\build\audit-v20-mysql-1412\run-e32273bf

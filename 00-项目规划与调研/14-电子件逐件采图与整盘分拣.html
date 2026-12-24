@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电子件逐槽采图与整盘分拣 · VisionStation</title>
+<link rel="stylesheet" href="14-联机实测/review.css">
+<script defer src="14-联机实测/records.js"></script>
+<script defer src="14-联机实测/review.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 12V4h8m8 0h8v8M4 20v8h8m8 0h8v-8" fill="none" stroke="currentColor" stroke-width="4"/><circle fill="currentColor" cx="16" cy="16" r="5"/></svg>VisionStation</div>
+  <span>Webots 联机验收</span><span class="date">2026.12.20　/　缺陷 + 量测</span>
+</div></header>
+<main class="wrap">
+  <div class="lead"><h1>逐槽拍照，整盘分拣</h1><div id="total"></div></div>
+  <div class="line intro">
+    <p>固定相机，XY 载台逐槽移动。每盘拍齐并回零后，上位机检测全部槽位，只回传一次整盘判定。</p>
+    <a href="14-联机实测/4056-逐槽拍照与分拣.mp4" target="_blank" rel="noopener" title="两次 Webots 联机录制节选，含转运加速与交接停帧">▶ 观看 4056 工位实录 · 36 秒</a>
+  </div>
+  <nav id="products" aria-label="产品"></nav>
+  <section class="lot box">
+    <div class="line"><h2 id="runTitle">实物载盘</h2><span id="batch"></span></div>
+    <div id="trays" role="group" aria-label="选择实物载盘"></div>
+  </section>
+  <div class="grid">
+    <section class="viewer box">
+      <div class="line"><h2 id="current"></h2><div class="views" role="group" aria-label="图片类型">
+        <button data-view="marked">标注</button><button data-view="raw">原图</button>
+        <button data-view="ui">上位机</button><button data-view="sorted">分拣现场</button>
+      </div></div>
+      <a id="photo" target="_blank" rel="noopener" aria-label="新窗口查看原尺寸图像"><img id="full" alt=""></a>
+      <div class="line legend"><span id="caption"></span><a id="original" target="_blank" rel="noopener">查看大图 ↗</a></div>
+    </section>
+    <section class="details box">
+      <div class="line"><h2 id="mapTitle"></h2><span class="tip">选择槽位看单件</span></div>
+      <div id="slots" role="group" aria-label="载盘槽位"></div>
+      <div id="diagnosis" aria-live="polite"></div>
+      <table aria-label="量测记录" id="metrics">
+        <thead><tr><th>量测项</th><th>实测 / mm</th><th>允许范围 / mm</th><th>判定</th></tr></thead><tbody></tbody>
+      </table>
+    </section>
+  </div>
+  <section class="box records">
+     <div class="line"><h2>整盘交接与去向</h2><a id="machine" target="_blank" rel="noopener">查看载台扫描演示截图 ↗</a></div>
+     <div class="flow" id="flow"></div>
+     <div class="export"><b>本次记录</b><div id="links"></div></div>
+     <details>
+       <summary>异常复验　SOIC-16 只交付 15 张，载盘是否会被误放行？</summary>
+       <p>在独立工位中，相机拍满 16 张。给上位机的输入目录只保留前 15 张。上位机发现缺少 slot_16.png，跳过整盘检测和存图，返回 ERROR。四缸保持夹紧，A 盘仍在载台原点 (156, 0, 40) mm。未发生分拣，后续两盘均跳过。</p>
+       <div class="bar"><a href="14-联机实测/partial/hold.png" target="_blank" rel="noopener">上位机异常画面</a>
+       <a href="14-联机实测/partial/sorted.png" target="_blank" rel="noopener">工位保持画面</a>
+       <a href="14-联机实测/partial/results.csv">异常记录</a>
+       <a href="14-联机实测/partial/positions.txt" target="_blank" rel="noopener">载盘位置</a></div>
+     </details>
+  </section>
+  <footer>来自四个独立仿真场景，每款六盘。坐标由 Webots 读取，显示仿真结束时的位置。量测使用当前相机和模型的标定及示例公差，仅供功能验证。</footer>
+</main>
+<noscript>请在浏览器中启用 JavaScript 并保留同级的 14-联机实测 目录。</noscript>
+</body></html>

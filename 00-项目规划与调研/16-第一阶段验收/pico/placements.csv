@@ -1,0 +1,7 @@
+﻿plc_batch,tray,carrier,destination,ng_slot
+1354641883,tray_001,A,BELT,
+1354641883,tray_002,B,NG,1
+1354641883,tray_003,C,NG,2
+1354641883,tray_004,D,NG,3
+1354641883,tray_005,E,NG,4
+1354641883,tray_006,F,NG,5

@@ -1,0 +1,9 @@
+DeviceVendorName = VisionStation
+DeviceModelName = VS-GIGE-1280
+DeviceSerialNumber = VS-SOIC16-01
+Width = 1280 min:1 max:1280
+Height = 800 min:1 max:800
+ExposureTime = 10000 us min:100 max:100000
+Gain = 0 dB min:0 max:10
+PixelFormat = RGB8
+AcquisitionFrameRate = 5 Hz min:1 max:10

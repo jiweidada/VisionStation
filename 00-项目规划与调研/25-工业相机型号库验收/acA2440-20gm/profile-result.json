@@ -1,0 +1,26 @@
+{
+  "model": "acA2440-20gm",
+  "serial": "VS-B2440GM-01",
+  "scene": "run-20261223-172225-4a8030",
+  "output": [
+    2448,
+    2048
+  ],
+  "origin": [
+    8,
+    4
+  ],
+  "default": "Mono8",
+  "formats_checked": {
+    "Mono8": 5013504,
+    "Mono12": 10027008
+  },
+  "stream_frames": 19,
+  "matched_triggers": 100,
+  "gain_20_db": "accepted",
+  "missing_packets": 0,
+  "byte_orders": [
+    "big",
+    "little"
+  ]
+}

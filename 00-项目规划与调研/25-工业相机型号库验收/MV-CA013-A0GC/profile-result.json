@@ -1,0 +1,31 @@
+{
+  "model": "MV-CA013-A0GC",
+  "serial": "VS-H013GC-01",
+  "scene": "run-20261223-171958-1d62df",
+  "output": [
+    1280,
+    1024
+  ],
+  "origin": [
+    0,
+    0
+  ],
+  "default": "BayerRG8",
+  "formats_checked": {
+    "BayerRG8": 1310720,
+    "BayerRG10": 2621440,
+    "BayerRG12": 2621440,
+    "RGB8": 3932160,
+    "Mono8": 1310720,
+    "Mono10": 2621440,
+    "Mono12": 2621440
+  },
+  "stream_frames": 25,
+  "matched_triggers": 100,
+  "gain_20_db": "rejected",
+  "missing_packets": 0,
+  "byte_orders": [
+    "big",
+    "little"
+  ]
+}

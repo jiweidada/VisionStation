@@ -1,0 +1,14 @@
+﻿产品,模式,批次号,状态,计划盘数,槽位数,缺陷数,量测数,NA,放盘回执数,与基线逐文件一致的原图和标注图对数,相对 VisionStation 的验收库路径
+round,defect,20261223_113251,COMPLETED,16,64,32,0,0,0,0,build\msvc-debug\batch-tests\ui\visionstation.db
+charger,both,20261223_113232,COMPLETED,6,24,4,92,0,0,0,build\msvc-debug\batch-tests\ui\charger-both-offline\visionstation.db
+charger,defect,20261223_113230,COMPLETED,6,24,4,0,0,0,0,build\msvc-debug\batch-tests\ui\charger-defect-offline\visionstation.db
+charger,measure,20261223_113217,COMPLETED,6,24,1,92,0,0,0,build\msvc-debug\batch-tests\ui\charger-measure-offline\visionstation.db
+lqfp48,both,20261223_113137,COMPLETED,6,72,4,283,1,0,0,build\msvc-debug\batch-tests\ui\lqfp48-both-offline\visionstation.db
+lqfp48,defect,20261223_113211,COMPLETED,6,72,4,0,0,0,0,build\msvc-debug\batch-tests\ui\lqfp48-defect-offline\visionstation.db
+lqfp48,measure,20261223_113209,COMPLETED,6,72,2,283,1,0,0,build\msvc-debug\batch-tests\ui\lqfp48-measure-offline\visionstation.db
+pico,both,20261223_113233,COMPLETED,6,12,4,44,0,0,0,build\msvc-debug\batch-tests\ui\pico-both-offline\visionstation.db
+pico,defect,20261223_113241,COMPLETED,6,12,4,0,0,0,0,build\msvc-debug\batch-tests\ui\pico-defect-offline\visionstation.db
+pico,measure,20261223_113241,COMPLETED,6,12,1,44,0,0,0,build\msvc-debug\batch-tests\ui\pico-measure-offline\visionstation.db
+soic16,both,20261223_113106,COMPLETED,6,96,4,284,1,0,0,build\msvc-debug\batch-tests\ui\soic16-both-offline\visionstation.db
+soic16,defect,20261223_113137,COMPLETED,6,96,4,0,0,0,0,build\msvc-debug\batch-tests\ui\soic16-defect-offline\visionstation.db
+soic16,measure,20261223_113106,COMPLETED,6,96,2,284,1,0,0,build\msvc-debug\batch-tests\ui\soic16-measure-offline\visionstation.db

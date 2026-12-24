@@ -1,0 +1,5 @@
+﻿product,mode,tray,slot,code,description,pin,x_px,y_px
+charger,both,"tray_002",2,EMPTY,"整件缺失",,639.50000,479.50000
+charger,both,"tray_003",1,CAP_MISSING,"中央贴片电容漏装",,639.50000,577.42424
+charger,both,"tray_004",2,IC_REVERSED,"充电芯片装反",1,924.75994,555.85746
+charger,both,"tray_006",4,IC_MISSING,"充电芯片漏装",,847.44201,607.24267

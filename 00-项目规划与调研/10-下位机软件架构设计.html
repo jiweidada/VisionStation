@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10 · 下位机软件架构设计 | Automation Lab</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6fa;color:#1b3247;margin:0;font:16px/1.8 "Microsoft YaHei UI","Segoe UI",sans-serif}header{background:#112c40;color:#fff;border-top:5px solid #22b7a3}header div,article,nav{max-width:1100px;margin:auto;padding:24px clamp(16px,4vw,48px)}header div{padding-block:28px}header p{color:#7ae4d4;letter-spacing:1.6px;font-size:13px;font-weight:bold}header span{color:#cee3ef}h1{font-size:clamp(25px,4vw,35px);margin:6px 0 5px;line-height:1.4}h2{font-size:22px;line-height:1.5;color:#122f45;margin:40px 0 17px;border-top:1px solid #dce6ec;padding-top:26px}h2:first-child{border:0;padding-top:0;margin-top:0}h3{font-size:18px;margin:25px 0 12px;color:#056c6e}article{background:#fff;padding-bottom:64px}nav{display:flex;gap:9px 22px;padding-block:13px;flex-wrap:wrap;border-bottom:1px solid #dae4eb;background:white}nav a{font-size:14px;font-weight:600}a{color:#06687a;text-underline-offset:4px}p{margin:8px 0 14px}strong{color:#113e58}blockquote{border-left:3px solid #139282;margin:15px 0;padding:8px 18px;background:#edf8f7;font-size:15px}blockquote p{margin:0}li{margin:5px 0}pre{background:#132f42;color:#e2f5ff;overflow:auto;border-radius:10px;font:14px/1.7 Consolas,"Microsoft YaHei UI",monospace;padding:18px}.scroll{overflow:auto;border:1px solid #dbe5ec;border-radius:9px;margin:15px 0 22px}table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.7}th,td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid #e3ebf1;overflow-wrap:anywhere}th{background:#e8f0f5;color:#21465d}td:first-child{font-weight:600;color:#154658;width:23%}tr:last-child td{border:none}tbody tr:nth-child(even){background:#f8fafc}.map{border:1px solid #cfdce4;border-radius:12px;background:#fbfdff;overflow:hidden}.switch{display:flex;flex-wrap:wrap;gap:7px;padding:12px 14px;border-bottom:1px solid #e1e9ef;background:#f1f6fa}button{color:#385567;font:inherit;font-size:14px;padding:6px 14px;border:1px solid #bfced8;border-radius:7px;background:#fff;cursor:pointer}button[aria-pressed=true]{background:#12465f;color:#fff;border-color:#12465f}svg{width:100%;display:block}svg text{text-anchor:middle;font-size:15px;fill:#193a50}svg .main{font-weight:600;font-size:17px}svg .label{font-size:14px;fill:#325671}svg .line{fill:none;stroke-width:1.9;stroke:#176493;marker-end:url(#cmd)}svg .ret{stroke:#008575;stroke-dasharray:6 4;marker-end:url(#fb)}svg .fault{stroke:#ad5028;marker-end:url(#err)}svg g[data-case]{transition:opacity .18s}.dim{opacity:.18}.caption{padding:13px 18px;background:#e9f6f4;color:#124f4b;font-size:15px;min-height:76px}.narrow{display:none}article img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #d2dfe9;border-radius:9px}footer{font-size:14px;color:#536c7d;margin-top:32px}
+@media(max-width:750px){.wide{display:none}.narrow{display:block;padding:14px}.narrow b{display:block;text-align:center;background:#e4f0fa;border:1px solid #b4cee2;padding:9px;border-radius:7px;font-size:14px}.narrow span{display:block;text-align:center;font-size:13px;color:#165d64;padding:4px}.narrow .branches{display:grid;grid-template-columns:1fr 1fr;gap:8px}.branches b{overflow-wrap:anywhere}td,th{padding:9px}table{min-width:510px}article{padding-top:18px}.caption{font-size:14px}button{padding:6px 10px}nav{gap:7px 14px}}
+@media print{.switch,nav{display:none}.wide{display:block}.narrow{display:none}.dim{opacity:1}table{font-size:11px}tr,.map{break-inside:avoid}article{padding:10px}.map svg{max-height:660px}pre{color:#182e44;background:none}h2,h3{break-after:avoid}}
+</style></head>
+<body><div role="note" style="padding:10px 5%;background:#e3f6f1;color:#163c46;font:14px/1.65 Microsoft YaHei,sans-serif">本页保留早期四孔工位设计。现版逐盘分拣，电子件拍齐整盘并回零后再检测。　<a style="color:#005e5b;font-weight:600;text-decoration:underline" href="14-电子件逐件采图与整盘分拣.html">查看四款电子件的联机实测 ↗</a></div><header><div><p>AUTOMATION LAB　 /　 10　　WEBOTS · TRAYTRANSFER</p><h1>下位机软件架构设计</h1><span>四孔载盘工位　 ·　 自动与手动共用一套流程引擎　 ·　 Modbus TCP</span></div></header>
+<nav><a href="#s1">整体架构</a><a href="#s2">模块取舍</a><a href="#s3">单盘 21 步</a><a href="#s4">互锁</a><a href="#s5">通信与调试</a><a href="#s6">代码地图</a><a href="#s7">验证依据</a><a href="#s8">实测与复测</a><a href="10-下位机软件架构设计.md">Markdown</a></nav>
+<article>
+<p><a href="开发路线图.html">开发路线</a> · <a href="11-项目核心设计与优化路线.html#part4">联机实测</a></p><p><strong>设计对象</strong>　Webots 四孔载盘工位 · TrayTransfer 控制器　｜　<a href="#s1">架构图</a> · <a href="09-Webots模拟PLC与工位控制详解.html#work">工位动作 21 步</a> · <a href="08-工业视觉上位机软件架构设计.html">上位机设计</a></p>
+<p>操作员启动一批采集，机械臂从停止的输送带取盘，放到固定载台。机械臂让开后四缸夹紧，相机拍照。四缸松开，机械臂把盘放回原位并退出，输送带再走一格。最后一盘送出后，Qt 才取走整批图片做缺件检测。调试时，操作员也能单独下发一个动作，自动和手动走同一套互锁与设备代码。</p>
+<blockquote>
+<p>本轮已经实现自动采集和手动调试，验收记录见第 08 节。09 配套演示现行 21 步动作及设备反馈。手动动作号、空闲切换条件、超时和错误码属于本版工程约定，可结合后续工艺调整。仿真互锁只用于验证这座模型的动作逻辑。</p>
+</blockquote>
+<h2 id="s1">01　先看整体架构</h2>
+<section class="map"><div class="switch" aria-label="查看控制路径">
+<button value="all" aria-pressed="true">全貌</button><button value="auto" aria-pressed="false">自动采集</button><button value="manual" aria-pressed="false">手动伸缸</button><button value="deny" aria-pressed="false">互锁拒绝</button></div>
+<svg class="wide" viewBox="0 0 980 808" role="img" aria-label="Qt 经过 Modbus 和主控制器切换自动、手动。流程引擎结合设备快照和互锁结果控制各设备，报警和状态回到上位机。"><defs><marker id="cmd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#176493"/></marker><marker id="fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#008575"/></marker><marker id="err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#ad5028"/></marker></defs><rect x="18" y="101" width="866" height="681" fill="#f3f8fc" stroke="#b2cbd9" stroke-dasharray="6 4" rx="16"/><text x="117" y="128" class="label">Webots 模拟 PLC</text><g ><rect x="218" y="14" width="460" height="60" rx="9" fill="#e4f0ff" stroke="#6596c4" stroke-width="1.4"/><text class="main" x="448" y="38">Qt 上位机 · VisionStation</text><text class="label" x="448" y="60">PlcClient 批次采集　 /　 手动调试　 /　 OpenCV 检测</text></g><g ><rect x="238" y="122" width="420" height="60" rx="9" fill="#fff" stroke="#9ab8cb" stroke-width="1.4"/><text class="main" x="448" y="146">ModbusServer   ⇄   RegisterMap</text><text class="label" x="448" y="168">FC16 写命令　 ·　 FC03 读状态</text></g><g ><path class="line " d="M345 74V122"/><text class="label" x="272" y="94">启动 / 停止 / 调试</text></g><g ><path class="line ret" d="M560 122V74"/><text class="label" x="642" y="94">进度 / 状态 / 错误码</text></g><g ><rect x="254" y="214" width="388" height="60" rx="9" fill="#e4f0ff" stroke="#6596c4" stroke-width="1.4"/><text class="main" x="448" y="238">MainController   ·   ModeManager</text><text class="label" x="448" y="260">逐步扫描　 /　 空闲切换　 /　 互斥分派</text></g><g ><path class="line " d="M400 182V214"/></g><g ><path class="line ret" d="M510 214V182"/></g><g data-case="auto"><rect x="98" y="317" width="288" height="60" rx="9" fill="#fff" stroke="#9ab8cb" stroke-width="1.4"/><text class="main" x="242" y="341">BatchManager</text><text class="label" x="242" y="363">自动　·　每盘提交 21 步</text></g><g data-case="manual deny"><rect x="510" y="317" width="300" height="60" rx="9" fill="#fff" stroke="#9ab8cb" stroke-width="1.4"/><text class="main" x="660" y="341">ManualController</text><text class="label" x="660" y="363">手动　·　一次只提交 1 步</text></g><g data-case="auto"><path class="line " d="M342 274V295H242V317"/><text class="label" x="206" y="303">自动</text></g><g data-case="manual deny"><path class="line " d="M547 274V295H660V317"/><text class="label" x="694" y="303">手动</text></g><g ><rect x="291" y="420" width="314" height="60" rx="9" fill="#e4f0ff" stroke="#6596c4" stroke-width="1.4"/><text class="main" x="448" y="444">ProcessEngine</text><text class="label" x="448" y="466">表驱动　·　下发一次，逐步等反馈</text></g><g data-case="auto"><path class="line " d="M242 377V401H355V420"/></g><g data-case="manual deny"><path class="line " d="M660 377V401H536V420"/></g><g ><rect x="33" y="416" width="208" height="60" rx="9" fill="#def6f1" stroke="#58a999" stroke-width="1.4"/><text class="main" x="137" y="440">InterlockManager</text><text class="label" x="137" y="462">只读规则 · 启动与持续检查</text></g><g ><path class="line " d="M291 436H241"/><text class="label" x="169" y="408">动作＋快照</text></g><g ><path class="line ret" d="M241 462H291"/><text class="label" x="181" y="496">许可 / 原因</text></g><g data-case="auto manual"><rect x="674" y="420" width="187" height="60" rx="9" fill="#fff2e6" stroke="#db9a69" stroke-width="1.4"/><text class="main" x="767.5" y="444">AlarmManager</text><text class="label" x="767.5" y="466">锁存首个运行故障</text></g><g data-case="auto manual"><path class="line fault" d="M605 450H674"/><text class="label" x="639" y="438">故障</text></g><g data-case="auto manual"><path class="line fault" d="M838 420V397H868V150H658"/><text class="label" x="773" y="141">错误码</text></g><g ><rect x="274" y="538" width="348" height="60" rx="9" fill="#def6f1" stroke="#58a999" stroke-width="1.4"/><text class="main" x="448" y="562">DeviceManager</text><text class="label" x="448" y="584">统一设备访问 · 快照 · 周期更新</text></g><g data-case="auto manual"><path class="line " d="M394 480V538"/><text class="label" x="337" y="514">获准后下发</text></g><g ><path class="line ret" d="M504 538V480"/><text class="label" x="581" y="514">快照 / 动作状态</text></g><g data-case="auto manual"><path d="M100 647V623H786V647M269 647V623M438 647V623M609 647V623M448 598V623" stroke="#176493" fill="none" stroke-width="1.8"/><text x="556" y="616" class="label">IDevice · 动作反馈</text></g><g data-case="auto"><rect x="31" y="647" width="148" height="60" rx="9" fill="#fff" stroke="#9ab8cb" stroke-width="1.4"/><text class="main" x="105" y="671">RobotArm</text><text class="label" x="105" y="693">关节与位姿</text></g><g data-case="auto"><rect x="195" y="647" width="148" height="60" rx="9" fill="#fff" stroke="#9ab8cb" stroke-width="1.4"/><text class="main" x="269" y="671">Gripper</text><text class="label" x="269" y="693">夹爪开合</text></g><g data-case="auto"><rect x="365" y="647" width="148" height="60" rx="9" fill="#fff" stroke="#9ab8cb" stroke-width="1.4"/><text class="main" x="439" y="671">Conveyor</text><text class="label" x="439" y="693">输送一格</text></g><g data-case="auto manual"><rect x="535" y="647" width="148" height="60" rx="9" fill="#fff" stroke="#9ab8cb" stroke-width="1.4"/><text class="main" x="609" y="671">Fixture</text><text class="label" x="609" y="693">Cylinder × 4</text></g><g data-case="auto"><rect x="713" y="647" width="148" height="60" rx="9" fill="#fff" stroke="#9ab8cb" stroke-width="1.4"/><text class="main" x="787" y="671">Camera</text><text class="label" x="787" y="693">原图写盘</text></g><g data-case="auto manual"><rect x="78" y="719" width="584" height="60" rx="9" fill="#fff" stroke="#9ab8cb" stroke-width="1.4"/><text class="main" x="370" y="743">WebotsContext   ·   TrayModel</text><text class="label" x="370" y="765">三盘轮换　 /　 姿态字段　 /　 电机与传感器</text></g><g data-case="auto"><path class="line " d="M269 707V719"/></g><g data-case="auto manual"><path class="line ret" d="M609 719V707"/></g><g data-case="auto"><path class="line ret" d="M861 677H934V44H678"/><text class="label" x="793" y="36">整批完成后读取 PNG</text></g><text x="926" y="532" transform="rotate(-90 926 532)" class="label">共享批次目录　 /　 captures</text></svg>
+<div class="narrow"><b>Qt 上位机</b><span>↓ FC16 命令　↑ FC03 状态</span><b>ModbusServer · RegisterMap</b><span>↕ MainController · 模式互斥</span><div class="branches"><b data-case="auto">自动<br>BatchManager</b><b data-case="manual deny">手动<br>ManualController</b></div><span>↓ 21 步　　　 ↓ 单动作</span><b>ProcessEngine · 表驱动状态机</b><span>⇄ InterlockManager 检查快照<br>→ AlarmManager 锁存运行故障</span><span>↓ 放行动作　↑ 快照 / 状态</span><b>DeviceManager</b><span>↕ IDevice</span><b data-case="auto manual">机械臂 · 夹爪 · 输送带 · 夹具四缸 · 相机</b><span>WebotsContext · TrayModel<br>相机 → 共享原图目录 → Qt</span></div>
+<div class="caption" aria-live="polite"></div></section>
+<p><strong>读图方法</strong>　先从上到下看命令。再反向看设备反馈。横向看互锁和报警。原图走文件夹，Modbus 只传命令、状态与计数。上位机的 BatchManager 负责逐图检测，下位机的同名模块负责逐盘采集，二者不共享对象。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>谁</th>
+<th>输入</th>
+<th>输出与责任边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MainController</td>
+<td>仿真步、按键、网络命令</td>
+<td>组织扫描、模式分派、状态发布与首故障处理。只组装一份引擎和一套设备</td>
+</tr>
+<tr>
+<td>ModbusServer / RegisterMap</td>
+<td>TCP 报文、保持寄存器</td>
+<td>校验帧和地址，批次区与手动区分别解码。网络代码不写电机</td>
+</tr>
+<tr>
+<td>ModeManager</td>
+<td>目标模式、是否忙、工位快照</td>
+<td>空闲时切换。暂停仍占用工位，回自动前检查初始位置</td>
+</tr>
+<tr>
+<td>BatchManager</td>
+<td>批次号、目标盘数</td>
+<td>建独立目录，逐盘提交动作表，统计已存图片，处理停止和整批交接</td>
+</tr>
+<tr>
+<td>ManualController</td>
+<td>单次请求号、动作号</td>
+<td>构造单步表，记录受理、完成或拒绝。手动拍照单独存放</td>
+</tr>
+<tr>
+<td>ProcessEngine</td>
+<td>ProcessSequence、仿真时间</td>
+<td>进入步骤时下发一次，随后读动作状态、持续检查、处理超时。自动和手动共用一个实例</td>
+</tr>
+<tr>
+<td>InterlockManager</td>
+<td>Action、DeviceSnapshot 只读副本</td>
+<td>canStart 和 canContinue 给出放行或原因。无设备写权限</td>
+</tr>
+<tr>
+<td>DeviceManager</td>
+<td>设备动作、采样周期</td>
+<td>统一持有设备，提供强类型访问、状态快照和周期更新。四个气缸只由 Fixture 更新</td>
+</tr>
+<tr>
+<td>AlarmManager</td>
+<td>首个故障码和说明</td>
+<td>保留首因，锁住新动作，仍允许读状态。人工排除后用 Webots 重置</td>
+</tr>
+<tr>
+<td>WebotsContext / TrayModel</td>
+<td>场景节点和坐标</td>
+<td>集中查找字段，维护三盘轮换。载盘跟随闭合的夹爪或输送带</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s2">02　为什么这样拆</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>设计问题</th>
+<th>选择与理由</th>
+<th>取舍</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>动作顺序写在哪里</td>
+<td>用表驱动状态机，表里写动作、目标、时长和超时。换动作顺序时直接对照工艺</td>
+<td>新动作类型要补分派和互锁测试。当前没有分支流程图编辑器</td>
+</tr>
+<tr>
+<td>有没有统一设备接口</td>
+<td>IDevice 只统一名称、周期更新、动作状态和故障。专用指令仍用 robot().moveTo、fixture().clamp 等</td>
+<td>避免给相机和气缸硬塞相同的启动、停止语义</td>
+</tr>
+<tr>
+<td>需不需要每个设备再包一层仿真驱动</td>
+<td>当前只有 Webots。设备类直接使用 Webots API，公共字段查找集中在 WebotsContext</td>
+<td>换真实驱动时要替换设备实现。互锁规则和动作表无需依赖场景节点</td>
+</tr>
+<tr>
+<td>手动是否另写一份执行逻辑</td>
+<td>手动也提交动作表，长度为 1。一次只允许一个来源占有引擎</td>
+<td>不能在自动过程中插入调试动作，暂停也不能抢占</td>
+</tr>
+<tr>
+<td>设备管理与互锁怎样配合</td>
+<td>引擎取快照交给互锁，获准后通过设备管理器执行。设备负责自身参数和反馈</td>
+<td>快照随扫描刷新。开始条件与持续条件要分别维护</td>
+</tr>
+<tr>
+<td>为什么保留单线程</td>
+<td>每个仿真步串行处理，动作只推进一个周期，减少共享状态和并发写场景</td>
+<td>本地存图仍为同步调用，慢磁盘会拖长单次扫描</td>
+</tr>
+</tbody>
+</table></div>
+<h3>一次扫描</h3>
+<ol>
+<li>等待 Webots 下一步，采样四缸位置，读取机械臂、夹爪、输送和载盘状态，生成设备快照。</li>
+<li>处理本地 Modbus 请求。模式管理器检查是否允许切换，自动入口接收批次，手动入口接收一个动作。处理按键和暂停。故障时继续服务读请求。</li>
+<li>引擎进入新步骤时执行 canStart。获准才调用对应设备类的方法一次。以后的扫描调用 canContinue，等待期间不重复启动动作。</li>
+<li>更新设备，读取 actionStatus。成功就推进到下一步，失败或超时就保留现场。暂停冻结动作计时，气缸保持位置。</li>
+<li>存图成功只增加照片计数。单盘动作表结束才判断继续下一盘、正常结束或停止。上位机在之后的轮询读到状态。</li>
+</ol>
+<h3>三种状态分开记录</h3>
+<ul>
+<li>设备动作有 Idle、Running、Completed、Failed。夹具同时操作四个气缸时，任一失败就失败，全部到位才完成。单缸调试只等待选中那一缸。</li>
+<li>引擎保留当前步序号、经过时间和 Pending、Running、Completed、Failed、Timeout。纯等待用仿真时钟，执行设备动作看反馈。启动新动作时清掉上一动作的完成状态。</li>
+<li>批次独立记录待命、运行、完成、故障、已停止、停止中。手动拒绝不增加产量，也不消耗一盘。</li>
+</ul>
+<h2 id="s3">03　从抓盘到交接的 21 步</h2>
+<p>取盘点为 X=0、Z=0，载台中心为 X=390、Z=100，抬升高度 Z=170，避开相机时 X=−110，单位均为毫米。输送带每次走 640 mm。以下时间沿用原场景，气缸时间是上限。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>步号</th>
+<th>工位动作</th>
+<th>推进条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>输送带停稳，等待 0.50 s</td>
+<td>载盘在原位，机械臂位于取盘点上方</td>
+</tr>
+<tr>
+<td>1–3</td>
+<td>下探、夹紧、抬起</td>
+<td>0.65 / 0.30 / 0.65 s，夹爪闭合后载盘跟随</td>
+</tr>
+<tr>
+<td>4–6</td>
+<td>横移、降至载台、松爪</td>
+<td>1.25 / 0.55 / 0.30 s，盘落在支撑位置才能松开</td>
+</tr>
+<tr>
+<td>7–8</td>
+<td>上抬、避开镜头</td>
+<td>0.55 / 1.22 s，夹爪已经张开</td>
+</tr>
+<tr>
+<td>9</td>
+<td>四缸夹紧</td>
+<td>4 个传感器均到 20 mm，超时 1.50 s</td>
+</tr>
+<tr>
+<td>10</td>
+<td>拍照并保存原图</td>
+<td>稳定至少 0.16 s 后取帧，只存一次，停留约 2.40 s</td>
+</tr>
+<tr>
+<td>11</td>
+<td>四缸松开</td>
+<td>4 个传感器均回到 0 mm，超时 1.50 s</td>
+</tr>
+<tr>
+<td>12–15</td>
+<td>回到载台上方、下探、夹紧、抬起</td>
+<td>1.22 / 0.55 / 0.30 / 0.55 s</td>
+</tr>
+<tr>
+<td>16–19</td>
+<td>横移回原位、放盘、开爪、上抬</td>
+<td>1.25 / 0.65 / 0.30 / 0.65 s</td>
+</tr>
+<tr>
+<td>20</td>
+<td>输送一格并轮换下一盘</td>
+<td>3.20 s，完成后再结算本盘</td>
+</tr>
+</tbody>
+</table></div>
+<p>三盘模型按 A、B、C 循环，依次缺 3 号、满盘、缺 1 和 3 号。目标盘数由上位机传入，三盘模型可循环多次。按停止键后完成当前盘的放回和输送，进入已停止，保留图片但不触发自动检测。</p>
+<p><strong>交接示例</strong>　计划 3 盘。第 3 张 PNG 写完时，寄存器 5 为 3，寄存器 4 仍为 1。第 20 步结束后，寄存器 4 才变为 2。上位机还要核对批次号、目标数、文件数量和连续编号，再开始逐图检测。</p>
+<h2 id="s4">04　互锁分两次检查</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>动作</th>
+<th>启动前 canStart</th>
+<th>执行中 canContinue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>移动机械臂</td>
+<td>皮带停止，四缸缩回。低位只能垂直升降，横移必须在抬升高度</td>
+<td>保持停带、四缸缩回。持盘时保持夹爪闭合</td>
+</tr>
+<tr>
+<td>闭爪 / 开爪</td>
+<td>仅在有盘的支撑点抓取。持盘只能在取盘点或载台落稳后松开</td>
+<td>保持停带和支撑位置，不能在空中放盘</td>
+</tr>
+<tr>
+<td>整组或单缸动作</td>
+<td>载盘在台面，夹爪张开，机械臂到避让点</td>
+<td>维持载盘、手臂和皮带状态。只等待本次目标气缸</td>
+</tr>
+<tr>
+<td>拍照</td>
+<td>载盘在台面，机械臂已退出，四缸夹紧</td>
+<td>持续检查夹紧和避让状态，收到有效帧并成功落盘</td>
+</tr>
+<tr>
+<td>输送</td>
+<td>载盘回原位，开爪、臂已抬高、四缸缩回。自动流程还要确认本盘已存图</td>
+<td>持续检查机械臂和夹具。移动后取消“载盘仍在原位”的要求</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>拒绝与故障分别处理。</strong> 手动请求在启动前被拒绝时返回原因，不排队，条件恢复后须重新点击。比如机械臂尚在低位时请求输送。自动中发生意外互锁、动作中失去条件或设备失败时锁存故障，停止继续派发。故障仍可查询，不自动重试。关节可达性、位移读数范围等设备自身约束留在各设备类。</p>
+<h2 id="s5">05　Modbus TCP 与手动调试</h2>
+<p>默认连接本机 127.0.0.1:1502，单元 1。采用零基地址。下表的业务含义由本项目定义。保留原协议，在地址 12 起增加独立的调试区，旧版上位机仍可以读前 12 个字。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>地址</th>
+<th>方向</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0–3</td>
+<td>FC16 一次写四字</td>
+<td>1 启动或 2 本盘后停止、批次号高字、低字、计划盘数 1–999。相同批次重发不重复启动</td>
+</tr>
+<tr>
+<td>4–7</td>
+<td>FC03 读</td>
+<td>批次状态 0 待命 / 1 运行 / 2 完成 / 3 故障 / 4 已停止 / 5 停止中，已存张数，步骤号，故障码</td>
+</tr>
+<tr>
+<td>8–11</td>
+<td>读</td>
+<td>伸出数、缩回数、控制器暂停标志、基础协议版本 1</td>
+</tr>
+<tr>
+<td>12–15</td>
+<td>FC16 一次写四字</td>
+<td>操作码 10 回自动 / 11 进手动 / 20 单动作，请求号高字、低字、动作号。切换模式时动作号填 0</td>
+</tr>
+<tr>
+<td>12–15</td>
+<td>FC03 读</td>
+<td>扩展版本 1，模式 0 自动 / 1 手动，上次调试状态 0 空闲 / 1 运行 / 2 成功 / 3 拒绝 / 4 失败，拒绝原因码</td>
+</tr>
+<tr>
+<td>16–18</td>
+<td>读</td>
+<td>最近接受的请求号高、低字与动作号。相同请求重传只应答，下一条使用上次号加一，溢出跳过 0</td>
+</tr>
+<tr>
+<td>19–21</td>
+<td>读</td>
+<td>臂位 0 途中、1 取盘上方、2 取盘点、3 载台上方、4 载台点、5 避让点。夹爪 0 运动、1 开、2 闭。载盘 0 途中、1 取盘点、2 被抓、3 在台</td>
+</tr>
+<tr>
+<td>22–26</td>
+<td>读</td>
+<td>伸出 / 缩回位掩码，步骤状态 0 空闲 / 1 待执行 / 2 执行 / 3 完成 / 4 失败 / 5 超时，当前盘 1–3，输送中标志</td>
+</tr>
+</tbody>
+</table></div>
+<h3>调试动作号</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>动作号</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–5</td>
+<td>依次移动到取盘上方、取盘点、载台上方、载台点、避让点</td>
+</tr>
+<tr>
+<td>6、7</td>
+<td>张开、闭合夹爪</td>
+</tr>
+<tr>
+<td>8、9</td>
+<td>四缸夹紧、四缸松开</td>
+</tr>
+<tr>
+<td>10、11</td>
+<td>单张拍照、输送一个节距</td>
+</tr>
+<tr>
+<td>12–15 / 16–19</td>
+<td>分别伸出 / 缩回第 1–4 缸，位顺序为前左、前右、后左、后右，第一缸对应最低位</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>手动走一盘</strong>　切入手动，逐条等待成功再点下一条。取盘和上料用 2 → 7 → 1 → 3 → 4 → 6 → 3 → 5。夹紧、拍照、松开用 8 → 10 → 9。取回和放盘用 3 → 4 → 7 → 3 → 1 → 2 → 6 → 1。此时可以回自动，或用 11 送到下一盘。手动存图单独进 captures/manual，自动存入 captures/batch_批次号/tray_001.png 等文件。调试结束前要求机械臂回取盘上方、爪已开、盘归位、四缸缩回且皮带停稳。</p>
+<p><strong>动作拒绝原因码</strong>　1 需要手动模式，2 工位未归位，3 输送带正在运行，4 气缸未完全缩回，5 机械臂未让开，6 载盘未在取盘点，7 载盘未在载台，8 夹爪未张开，9 气缸未全部夹紧，10 移动路线不允许，11 抓放位置错误，12 持盘状态异常，13 未完成本盘存图。忙或故障锁定时新请求返回 Modbus 异常 06，格式或请求号错误返回 03。</p>
+<p><strong>故障码</strong>　1 存图失败，2 运行互锁或反馈异常，3 气缸超时，4 相机超时，5 其他动作超时。P 仅控制自动批次的暂停与恢复，暂停时依然服务 Modbus。Webots 工具栏暂停会冻结扫描。A/B/C 保存预览帧的快捷键不产生批次或调试成功信号。</p>
+<h2 id="s6">06　落到工程目录</h2>
+<pre><code class="language-text">FirstCamera/controllers/TrayTransfer/
+├─ TrayTransfer.cpp                控制器入口
+├─ Makefile                        Webots 编译配置
+├─ core/                           MainController、ModeManager
+├─ communication/                  ModbusServer、RegisterMap
+├─ process/                        BatchManager、ManualController、ProcessEngine
+│  └─ sequences/                   TrayInspection 单盘步骤表
+├─ devices/                        IDevice、DeviceManager、DeviceSnapshot
+│  ├─ robot/  gripper/  conveyor/   机械臂、夹爪、输送带
+│  └─ fixture/ cylinder/ camera/    夹具、单缸、相机
+├─ interlock/                      InterlockManager
+├─ alarm/                          AlarmManager
+├─ simulation/                     WebotsContext、TrayModel
+├─ config/                         坐标、时长、行程和速度
+└─ tests/                          规则测试与独立仿真联调
+</code></pre>
+<p>修改动作顺序看 <a href="../FirstCamera/controllers/TrayTransfer/process/sequences/TrayInspection.cpp">TrayInspection</a>，修改动作推进看 <a href="../FirstCamera/controllers/TrayTransfer/process/ProcessEngine.cpp">ProcessEngine</a>，修改跨设备约束看 <a href="../FirstCamera/controllers/TrayTransfer/interlock/InterlockManager.cpp">InterlockManager</a>，排查网络命令看 <a href="../FirstCamera/controllers/TrayTransfer/core/MainController.cpp">MainController</a>。</p>
+<h2 id="s7">07　验证依据与局限</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>验收场景</th>
+<th>预期证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自动 3 盘</td>
+<td>Qt 实际识别缺 3、满盘、缺 1 和 3。保存与完成两个时刻可区分</td>
+</tr>
+<tr>
+<td>重复、越权和停止</td>
+<td>同号不重复拍照，自动占用时拒绝手动，本盘结束后停止</td>
+</tr>
+<tr>
+<td>手动</td>
+<td>低位禁止输送、空中禁止开爪、未夹紧禁止拍照，拒绝后仍能继续调试。手动图不进入批次</td>
+</tr>
+<tr>
+<td>持续互锁与反馈</td>
+<td>已经启动的输送可离开原位。气缸中途失去条件时禁止后续动作</td>
+</tr>
+<tr>
+<td>存图异常</td>
+<td>失败不加计数，锁存首因，仍可轮询，后续新任务被拒绝</td>
+</tr>
+</tbody>
+</table></div>
+<p>Webots 负责相机渲染和直线关节的位置反馈。机械臂、夹爪和输送带沿用运动学插值，模型中载盘按抓取状态跟随末端。三盘循环用于反复检验工艺顺序。现有结果无法证明夹持力、打滑、真实碰撞和实机安全能力。</p>
+<h3>调研依据</h3>
+<ul>
+<li><a href="https://github.com/cyberbotics/webots/blob/master/docs/reference/robot.md">Webots 的 Robot.step</a> 说明仿真步与传感器、执行器数据同步的关系，本工位据此在每步采样并推进动作。</li>
+<li><a href="https://github.com/cyberbotics/webots/blob/master/docs/reference/positionsensor.md">PositionSensor</a> 说明直线关节以米反馈位置且首次读数要等采样周期。<a href="https://github.com/cyberbotics/webots/blob/master/docs/reference/camera.md">Camera</a> 给出图像读取和存图返回约定。</li>
+<li><a href="https://www.modbus.org/modbus-specifications">Modbus 组织的协议说明</a> 定义功能码和报文结构。<a href="https://doc.qt.io/qt-6/qmodbusclient.html">Qt 的 QModbusClient</a> 提供异步读写请求。项目自行约定批次号、动作号和寄存器布局。</li>
+<li>本地基线来自 <a href="../FirstCamera/worlds/tray_pockets.wbt">工位场景</a>、<a href="../VisionStation/src/communication/PlcClient.cpp">上位机采集客户端</a> 与 <a href="../VisionStation/docs/webots-modbus.md">寄存器协议</a>。</li>
+</ul>
+<h2 id="s8">08　仿真实测与复测</h2>
+<p>在独立的 Webots 场景副本里启动新控制器，使用独立端口与采集目录。正常测试从 A 盘开始，原世界模型和实际采集目录保持不变。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>验证项</th>
+<th>本轮结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qt 自动采集</td>
+<td>三盘均保存成功，依次为 NG 缺 3 号、OK 满盘、NG 缺 1 和 3 号。已存数达到目标后，实际观察到状态仍为运行，送盘结束后才完成</td>
+</tr>
+<tr>
+<td>Qt 调试窗口</td>
+<td>进入手动 → 到取盘点 → 输送被拒并显示原因 → 回取盘上方 → 成功切回自动</td>
+</tr>
+<tr>
+<td>手动完整循环</td>
+<td>取盘、放台、单缸伸缩、整组夹紧、拍照、松开、回盘、输送通过。拍照和输送重传未重复执行</td>
+</tr>
+<tr>
+<td>互锁测试</td>
+<td>检查全部 16 种气缸到位组合、输送中离开原位、低位横移、空中开爪、未夹紧拍照和运行中失去避让条件。运行中失去避让条件使用快照测试</td>
+</tr>
+<tr>
+<td>生产异常</td>
+<td>自动占用时不能切换手动。停止完成当前盘。人为阻塞临时文件后锁存存图故障，已存数为 0，能继续读寄存器</td>
+</tr>
+<tr>
+<td>气缸超时</td>
+<td>仅在测试副本把第一缸的最大行程限制为 10 mm。第 9 步只有 3/4 到位，故障码 3，步骤状态 5，未拍照，拒绝新批次</td>
+</tr>
+<tr>
+<td>既有功能</td>
+<td>上位机 a1dfff4 经过干净构建，9 项 CTest 全部通过，含协议编解码测试。Webots 工位另行联调</td>
+</tr>
+</tbody>
+</table></div>
+<h3>在工位上查看</h3>
+<p>重新加载 <a href="../FirstCamera/worlds/tray_pockets.wbt">tray_pockets.wbt</a> 并运行仿真。打开新版 VisionStation，选择“Webots 联机采集 → 设备调试 → 进入手动”。关闭调试窗口会保留工位模式。回到生产前按第 05 节恢复盘和机械臂位置，再点“切回自动”。</p>
+<p><img alt="手动状态下低位输送被拒绝" src="10-联调截图/manual.png" /></p>
+<p><img alt="整批完成后 Qt 检测三盘并标出缺件" src="10-联调截图/auto.png" /></p>
+<h3>重复执行验收</h3>
+<p>在 Webots 编译一次 TrayTransfer。使用已配置 MSVC 的 PowerShell 构建 Qt 测试目标。脚本按当前 AutomationLab 的目录结构定位 Webots、FirstCamera 和 VisionStation，使用 Python 3 标准库。两个测试分别使用新的工作目录和仿真副本。</p>
+<pre><code class="language-powershell">Set-Location D:\AutomationLab\VisionStation
+cmake --preset msvc-debug
+cmake --build --preset msvc-debug --parallel 4
+cmake --build --preset msvc-debug --target ManualDialogTest --parallel 4
+ctest --preset msvc-debug --output-on-failure
+Set-Location D:\AutomationLab\FirstCamera\controllers\TrayTransfer
+./tests/run-station.ps1 -Port 15190
+./tests/run-station.ps1 -Port 15191 -CylinderTimeout
+</code></pre>
+<p>可查阅 <a href="../FirstCamera/controllers/TrayTransfer/tests/run-station.ps1">独立工位脚本</a>、<a href="../FirstCamera/controllers/TrayTransfer/tests/InterlockTest.cpp">互锁测试</a>、<a href="../FirstCamera/controllers/TrayTransfer/tests/station_integration.py">通信与动作验收</a> 和 <a href="../VisionStation/tests/ManualDialogTest.cpp">Qt 调试窗口测试</a>。现场没有真实设备，未验证真实电气保护、急停、夹紧力和硬件响应时间。</p><footer>Automation Lab　 /　 FirstCamera　 /　 TrayTransfer</footer></article>
+<script>
+const notes={
+all:'蓝色实线表示请求和动作，绿色虚线表示反馈与原图交接，橙色表示故障。两条入口共用同一个流程引擎。互锁模块只返回判定，设备管理器才接收动作。',
+auto:'启动 3 盘 → 批次管理器每盘提交 21 步 → 夹紧拍照并保存 → 放回并输送。第 3 张图片落盘后，仍须等最后一次输送完成，Qt 才读取原图。',
+manual:'空闲时切入手动 → 操作员发出“伸出第 3 缸” → 引擎检查载盘就位和机械臂避让 → 夹具只驱动第 3 缸 → 位移反馈到位。手动动作不改变批次计数。',
+deny:'机械臂仍在低位时请求输送 → 引擎读取快照 → 互锁拒绝 → 手动入口回报原因。输送带没有收到动作，机械臂退出后需重新下发。运行中丢失互锁则锁存故障。'};
+document.querySelectorAll('.switch button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.switch button').forEach(c=>c.setAttribute('aria-pressed',String(b===c)));
+  document.querySelectorAll('[data-case]').forEach(g=>g.classList.toggle('dim',b.value!=='all'&&!g.dataset.case.split(' ').includes(b.value)));
+  document.querySelector('.caption').textContent=notes[b.value];
+});
+document.querySelector('.caption').textContent=notes.all;
+</script></body></html>

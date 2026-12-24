@@ -1,0 +1,34 @@
+[picoUi]
+PASS original batch, one startup, six unique trays and six placements
+PASS pico both: 12 frames / 6 handoffs / NG = BCDEF / 6 positions checked
+
+[charger]
+PASS charger frames 4 verdicts 1 late False
+
+[lqfp]
+PASS lqfp48 frames 12 verdicts 1 late False
+
+[mysqlReleaseLine]
+PASS soic16 frames 32 verdicts 2 late False
+
+[faultReview]
+PASS soic16 frames 16 verdicts 1 late True
+
+[commitFailure]
+PASS missing camera, no PLC movement
+PASS slot 5 DB failure, no ACK or verdict
+PASS soic16 frames 16 verdicts 1 late False
+
+[debugsmoke]
+PASS pico frames 2 verdicts 1 late False
+
+[legacyline]
+PASS pico both: 12 frames / 6 handoffs / NG = BCDEF / 6 positions checked
+
+[lab-check]
+PASS exclusive control, ranges, busy trigger, interrupted exposure, heartbeat recovery
+PASS
+PASS received.rgb matched 3072000 bytes at 1600000000 ns
+PASS region.mono matched 76800 bytes at 7264000000 ns
+PASS frame ids, timestamps, no duplicates or unexpected frames, clean shutdown
+

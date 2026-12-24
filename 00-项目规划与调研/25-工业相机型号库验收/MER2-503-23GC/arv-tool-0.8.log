@@ -1,0 +1,9 @@
+DeviceVendorName = VisionStation
+DeviceModelName = VS-MER2-503-23GC
+DeviceSerialNumber = VS-D503GC-01
+Width = 2448 min:2 max:2448 inc:2
+Height = 2048 min:2 max:2048 inc:2
+ExposureTime = 10000 us min:20 max:1e+06
+Gain = 0 dB min:0 max:24
+PixelFormat = BayerRG8
+AcquisitionFrameRate = 5 Hz min:1 max:23.5

@@ -1,0 +1,21 @@
+Test project D:/AutomationLab/VisionStation/build/v20-stability/cli
+    Start 1: complete_tray_handoff
+    Start 2: slot_marking_16_patterns
+1/8 Test #2: slot_marking_16_patterns .........   Passed    0.22 sec
+    Start 3: batch_bad_image_and_stop
+2/8 Test #3: batch_bad_image_and_stop .........   Passed    0.59 sec
+    Start 4: read_sample
+3/8 Test #4: read_sample ......................   Passed    0.11 sec
+    Start 5: opencv_tray_004
+4/8 Test #5: opencv_tray_004 ..................   Passed    0.12 sec
+    Start 6: webots_trays
+5/8 Test #6: webots_trays .....................   Passed    0.32 sec
+    Start 7: serial_batch
+6/8 Test #7: serial_batch .....................   Passed    0.42 sec
+    Start 8: missing_image
+7/8 Test #8: missing_image ....................   Passed    0.06 sec
+8/8 Test #1: complete_tray_handoff ............   Passed    2.11 sec
+
+100% tests passed, 0 tests failed out of 8
+
+Total Test time (real) =   2.12 sec

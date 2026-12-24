@@ -1,0 +1,165 @@
+Start testing: Dec 23 10:53 中国标准时间
+----------------------------------------------------------
+1/8 Testing: complete_tray_handoff
+1/8 Test: complete_tray_handoff
+Command: "D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4/ElectronicBatchTest.exe" "D:/AutomationLab/VisionStation/tests/samples/electronics" "D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4/batch-tests/handoff"
+Directory: D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4
+"complete_tray_handoff" start time: Dec 23 10:53 中国标准时间
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   1.33 sec
+----------------------------------------------------------
+Test Passed.
+"complete_tray_handoff" end time: Dec 23 10:53 中国标准时间
+"complete_tray_handoff" time elapsed: 00:00:01
+----------------------------------------------------------
+
+2/8 Testing: slot_marking_16_patterns
+2/8 Test: slot_marking_16_patterns
+Command: "D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4/SlotMarkingTest.exe"
+Directory: D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4
+"slot_marking_16_patterns" start time: Dec 23 10:53 中国标准时间
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"slot_marking_16_patterns" end time: Dec 23 10:53 中国标准时间
+"slot_marking_16_patterns" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/8 Testing: batch_bad_image_and_stop
+3/8 Test: batch_bad_image_and_stop
+Command: "D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4/BatchTest.exe" "D:/AutomationLab/VisionStation/tests/samples/tray_missing_parts" "D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4/batch-tests"
+Directory: D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4
+"batch_bad_image_and_stop" start time: Dec 23 10:53 中国标准时间
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.32 sec
+----------------------------------------------------------
+Test Passed.
+"batch_bad_image_and_stop" end time: Dec 23 10:53 中国标准时间
+"batch_bad_image_and_stop" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/8 Testing: read_sample
+4/8 Test: read_sample
+Command: "D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4/VisionStationCli.exe" "--read-only"
+Directory: D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4
+"read_sample" start time: Dec 23 10:53 中国标准时间
+Output:
+----------------------------------------------------------
+VisionStation | Image loaded: tray_004.png | 640 x 480
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Pass Reason:
+Required regular expression found. Regex=[640 x 480]
+"read_sample" end time: Dec 23 10:53 中国标准时间
+"read_sample" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/8 Testing: opencv_tray_004
+5/8 Test: opencv_tray_004
+Command: "D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4/VisionStationCli.exe" "D:/AutomationLab/VisionStation/tests/samples/tray_missing_parts/tray_004.png" "D:/AutomationLab/VisionStation/tests/samples/tray_missing_parts/tray_001.png" "D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4/test_tray_004_marked.png"
+Directory: D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4
+"opencv_tray_004" start time: Dec 23 10:53 中国标准时间
+Output:
+----------------------------------------------------------
+VisionStation | Image loaded: tray_004.png | 640 x 480
+NG | count=2 | missing=[1,3]
+Marked: D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4/test_tray_004_marked.png
+<end of output>
+Test time =   0.07 sec
+----------------------------------------------------------
+Test Pass Reason:
+Required regular expression found. Regex=[NG [|] count=2 [|] missing=\[1,3\]]
+"opencv_tray_004" end time: Dec 23 10:53 中国标准时间
+"opencv_tray_004" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/8 Testing: webots_trays
+6/8 Test: webots_trays
+Command: "D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4/SlotMarkingTest.exe" "D:/AutomationLab/VisionStation/tests/samples/tray_missing_parts"
+Directory: D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4
+"webots_trays" start time: Dec 23 10:53 中国标准时间
+Output:
+----------------------------------------------------------
+Checking tray_001
+Checking tray_002
+Checking tray_003
+Checking tray_004
+Checking tray_005
+Checking tray_006
+Checking tray_007
+Checking tray_008
+Checking tray_009
+Checking tray_010
+Checking tray_011
+Checking tray_012
+Checking tray_013
+Checking tray_014
+Checking tray_015
+Checking tray_016
+<end of output>
+Test time =   0.16 sec
+----------------------------------------------------------
+Test Passed.
+"webots_trays" end time: Dec 23 10:53 中国标准时间
+"webots_trays" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/8 Testing: serial_batch
+7/8 Test: serial_batch
+Command: "D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4/VisionStationCli.exe" "--batch" "D:/AutomationLab/VisionStation/tests/samples/tray_missing_parts" "D:/AutomationLab/VisionStation/tests/samples/tray_missing_parts/tray_001.png" "D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4/batch-tests/results"
+Directory: D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4
+"serial_batch" start time: Dec 23 10:53 中国标准时间
+Output:
+----------------------------------------------------------
+[1/16] tray_001.png OK
+[2/16] tray_002.png NG
+[3/16] tray_003.png NG
+[4/16] tray_004.png NG
+[5/16] tray_005.png NG
+[6/16] tray_006.png NG
+[7/16] tray_007.png NG
+[8/16] tray_008.png NG
+[9/16] tray_009.png NG
+[10/16] tray_010.png NG
+[11/16] tray_011.png NG
+[12/16] tray_012.png NG
+[13/16] tray_013.png NG
+[14/16] tray_014.png NG
+[15/16] tray_015.png NG
+[16/16] tray_016.png NG
+OK=1 NG=15 ERROR=0 SAVE_ERRORS=0
+Results: D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4/batch-tests/results\20261223_105323
+<end of output>
+Test time =   0.25 sec
+----------------------------------------------------------
+Test Pass Reason:
+Required regular expression found. Regex=[OK=1 NG=15 ERROR=0 SAVE_ERRORS=0]
+"serial_batch" end time: Dec 23 10:53 中国标准时间
+"serial_batch" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/8 Testing: missing_image
+8/8 Test: missing_image
+Command: "D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4/VisionStationCli.exe" "D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4/nonexistent/image.png"
+Directory: D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4
+"missing_image" start time: Dec 23 10:53 中国标准时间
+Output:
+----------------------------------------------------------
+Inspection failed: Cannot open: D:/AutomationLab/VisionStation/build/v2-cli-check-f8178e4/nonexistent/image.png
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Passed.
+"missing_image" end time: Dec 23 10:53 中国标准时间
+"missing_image" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 23 10:53 中国标准时间

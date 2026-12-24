@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VisionStation V2.0 · 稳定性优化与验收记录</title>
+<style>
+:root{color-scheme:light;--text:#202020;--muted:#626262;--stroke:#e5e5e5;--surface:#f7f7f7;--green:#087554}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f5;color:var(--text);font:16px/1.95 'Segoe UI','Microsoft YaHei UI','PingFang SC',sans-serif}
+header{border-bottom:1px solid var(--stroke);background:white}
+.row{max-width:1330px;margin:auto;padding:18px 3vw;display:flex;align-items:center;gap:14px}
+.brand{line-height:1.25;color:#0d0d0d;font-size:21px;font-weight:720;letter-spacing:-.4px}
+.badge{color:var(--muted);font-size:13px;border-left:1px solid #ddd;padding-left:14px}
+.toplink{margin-left:auto;padding:5px 17px;border-radius:22px;background:#0d0d0d;color:white;text-decoration:none;font-weight:600;font-size:14px}
+main{display:grid;grid-template-columns:205px minmax(0,1fr);max-width:1330px;margin:auto;padding:28px 3vw 80px;gap:28px;align-items:start}
+nav{position:sticky;top:24px;padding-top:8px;max-height:calc(100vh - 36px);overflow:auto}
+nav strong{display:block;color:#737373;font-size:13px;font-weight:500;padding:8px 13px}
+nav a{display:block;padding:8px 13px;text-decoration:none;border-radius:10px;font-size:14px;color:#343434}
+nav a:hover,nav a[aria-current="true"]{background:#e9e9e9;color:#0d0d0d}
+nav a[aria-current="true"]{font-weight:650}
+section{scroll-margin-top:16px;padding:clamp(24px,3vw,46px);background:white;border:1px solid var(--stroke);border-radius:19px;overflow:hidden;margin-bottom:18px}
+h1,h2,h3{margin:0;line-height:1.48;letter-spacing:-.02em;color:#0d0d0d}
+h1{font-size:clamp(24px,3vw,33px);font-weight:730}
+h2{font-size:clamp(20px,2.1vw,24px)}
+h3{margin-top:25px;font-size:18px}
+p,ol,ul{margin:16px 0}
+li+li{margin-top:7px}
+li::marker{color:var(--muted)}
+p:last-child,section>:last-child{margin-bottom:0}
+p:first-of-type{margin-top:18px}
+#summary h1+p{color:#6a6a6a;font-size:14px;margin-top:8px}
+#summary p:nth-of-type(2){border-left:3px solid #379773;padding:11px 17px;background:#f1f8f4;border-radius:0 10px 10px 0}
+a{color:#1b1b1b;text-underline-offset:4px;text-decoration-color:#aaa}
+a:hover{color:var(--green);text-decoration-color:currentColor}
+.toplink:hover{color:white;background:#333}
+article a{overflow-wrap:anywhere}
+article p:has(> a:only-child){color:var(--muted)}
+article p:has(> a:first-child):not(:has(img)){font-size:14px;line-height:2.15}
+.table{border:1px solid var(--stroke);border-radius:13px;overflow:auto;margin:20px 0}
+table{border:0;border-spacing:0;width:100%;font-size:14px;line-height:1.7;text-align:left;font-variant-numeric:tabular-nums}
+td,th{padding:12px 15px;vertical-align:top}
+th{background:#f6f6f6;font-weight:650;color:#383838}
+td{border-top:1px solid #ececec}
+td:first-child{font-weight:560}
+tr:hover td{background:#fafafa}
+#sec3 td:not(:first-child){white-space:nowrap}
+code{font:14px/1.8 Consolas,'Microsoft YaHei UI',monospace;border-radius:5px;background:#f3f3f3;padding:2px 5px}
+pre{margin:20px 0;border:1px solid var(--stroke);border-radius:12px;padding:16px 20px;overflow:auto;background:#fafafa}
+pre code{background:none;padding:0}
+figure{margin:24px 0 22px}
+figure img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--stroke);cursor:zoom-in}
+figcaption{font-size:13px;text-align:center;color:#606060;margin-top:10px}
+footer{text-align:center;font-size:13px;margin-top:24px}
+@media(max-width:960px){main{display:block;max-width:880px;padding-top:15px}nav{display:flex;position:static;padding:0 0 10px;white-space:nowrap;overflow:auto}nav strong{display:none}nav a{padding:6px 10px}section{margin-bottom:14px;padding:22px 20px}.badge{font-size:12px}.toplink{font-size:13px;padding:5px 12px}}
+@media(max-width:530px){body{font-size:15px}.badge{display:none}.row{padding:14px 5vw}td,th{min-width:96px;padding:9px 10px}section{padding:20px 16px}ul,ol{padding-left:20px}}
+@media print{body{background:white;font-size:11pt}header,nav,footer{display:none}main{display:block;padding:0}section{padding:0 0 20px;border:0}h2,h3{break-after:avoid}figure,pre,tr{break-inside:avoid}th,td{padding:6px}pre{white-space:pre-wrap}article p{orphans:3;widows:3}}
+</style>
+</head>
+<body>
+<header id="top"><div class="row"><span class="brand">VisionStation</span><span class="badge">V2.0　／　仿真工位验收</span><a class="toplink" href="#sec9">看新版界面</a></div></header>
+<main><nav aria-label="章节"><strong>目录</strong>
+<a href="#summary">验收概览</a>
+<a href="#sec1">01　分拣反馈核对</a>
+<a href="#sec2">02　数据库与报告</a>
+<a href="#sec3">03　历史查询性能</a>
+<a href="#sec4">04　原图追溯</a>
+<a href="#sec5">05　离线异常退出</a>
+<a href="#sec6">06　配方与日志</a>
+<a href="#sec7">07　故障回归</a>
+<a href="#sec8">08　验收结论</a>
+<a href="#sec9">09　浅色界面</a>
+</nav><article>
+<section id="summary">
+<h1 id="visionstation-v2.0">VisionStation V2.0 稳定性优化与验收记录</h1>
+<p>2026 年 12 月 23 日　·　<a href="../VisionStation/docs/stability.md">代码入口与复测命令</a>　·　<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6">原始验收文件</a></p>
+<p><strong>七项稳定性优化已经完成。</strong> 这次保留原有的视觉算法、判定逻辑和公差，重点检查上位机在设备反馈出错、数据库写不进去、程序突然退出时，能否留下可信的记录。</p>
+<p>先看一个实际跑过的例子。Webots 把 A 盘送回输送带，把 B 到 F 盘放进 NG 台。上位机在 B 盘判定后退出了一次。再次打开时，机械臂已经完成进给。</p>
+<p>上位机核对了原批次和现场反馈，接着完成余下的检测。最后只有一个批次、一次启动、六个判定、六条回执。下面是批号 <strong>1615028403</strong> 的核对结果。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>实物盘</th>
+<th>检测判定</th>
+<th>MySQL 与 CSV 记录</th>
+<th>Webots 实际位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>OK</td>
+<td>回线</td>
+<td>输送带</td>
+</tr>
+<tr>
+<td>B</td>
+<td>NG</td>
+<td>暂存 01</td>
+<td>NG 台 01</td>
+</tr>
+<tr>
+<td>C</td>
+<td>NG</td>
+<td>暂存 02</td>
+<td>NG 台 02</td>
+</tr>
+<tr>
+<td>D</td>
+<td>NG</td>
+<td>暂存 03</td>
+<td>NG 台 03</td>
+</tr>
+<tr>
+<td>E</td>
+<td>NG</td>
+<td>暂存 04</td>
+<td>NG 台 04</td>
+</tr>
+<tr>
+<td>F</td>
+<td>NG</td>
+<td>暂存 05</td>
+<td>NG 台 05</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/Webots%E9%80%90%E6%A7%BD%E6%A0%B8%E9%AA%8C.csv">逐槽核验表</a>　·　<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/results.csv">检测报告</a>　·　<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/placements.csv">分拣回执</a>　·　<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/positions.txt">仿真坐标</a></p>
+
+</section>
+<section id="sec1">
+<h2 id="plc">一、PLC 说放好了，上位机还要核对什么？</h2>
+<p><strong>原来的问题</strong>　A 盘检测为 OK。PLC 第一次也回显 OK，随后回显变成了 NG。另一次测试里，输送带还剩 5 盘，下一盘本应是 B，设备却报成了 E。原程序两次都把 A 盘写成「已回线」，批次显示「已完成」，没有报警。</p>
+<p><strong>这次的改法</strong>　正常运行和断线恢复共用一套核对规则。只要当前盘的放盘还没确认，上位机就继续检查回显。发生进给时，还要一起核对批号、产品、盘序、实物盘号、余料和暂存数量。</p>
+<pre><code class="language-text">收到进给反馈
+    ├─ 信息一致 → 回执写入数据库 → 界面显示去向
+    └─ 信息冲突 → 中断、报警 → 保留本盘判定，去向留待核对
+</code></pre>
+<p><strong>复测结果</strong>　先给出正确回显，再分别改动寄存器 27 和 25。两次都显示「已中断」，各产生一条放盘回执冲突报警，错误回执为 0。正常对照组只确认一次。</p>
+<p><a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/before-probes.log">原问题复现</a>　·　<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/mysql-verified.log">修复后故障测试</a>　·　<a href="../VisionStation/src/communication/PlcClient.cpp">通信核对代码</a></p>
+
+</section>
+<section id="sec2">
+<h2 id="section">二、数据库没写进去，为什么报告里却有结果？</h2>
+<p>原来的检测线程在批次结束时就生成 CSV。数据库和分拣回执可能还在排队。量测整盘回滚时，报告已经写了 OK。回执保存失败时，分拣表里甚至写了 BELT，也就是已经回线。</p>
+<p>现在把报告交给批次收尾流程处理。</p>
+<pre><code class="language-text">逐盘结果提交 → 等待联机回执提交 → 保存批次状态
+                                      ↓
+                     核对数据库中的盘序、数量和判定
+                                      ↓
+                   从数据库读取回执，在临时目录写报告
+                                      ↓
+                 明细先发布，主表最后发布，更新报告状态
+</code></pre>
+<div class="table"><table>
+<thead>
+<tr>
+<th>刻意制造的故障</th>
+<th>数据库留下什么</th>
+<th>PLC 和报告怎样处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>量测写入失败</td>
+<td>本盘待处理，槽位和量测都回滚</td>
+<td>下发 0 次判定，生成 0 份 CSV</td>
+</tr>
+<tr>
+<td>分拣回执写入失败</td>
+<td>已有 OK 判定，确认去向 0 条</td>
+<td>已下发 1 次判定，生成 0 份 CSV</td>
+</tr>
+<tr>
+<td>报告文件名被占用</td>
+<td>保留已提交的检测结果和回执</td>
+<td>报告标为失败，记录原因，不覆盖已有文件</td>
+</tr>
+</tbody>
+</table></div>
+<p>前两种故障会留下可核对的联机批次。上位机停止推进，并尝试写入应急日志。此时数据库可能仍显示 <code>RUNNING</code>，代表上次成功提交时的状态，操作员需要通过「任务恢复」核对现场。</p>
+<p><a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/before-exports.log">旧版残留报告</a>　·　<a href="../VisionStation/src/database/ReportExport.cpp">报告生成代码</a>　·　<a href="../VisionStation/tests/StationControllerTest.cpp">测试用例</a></p>
+
+</section>
+<section id="sec3">
+<h2 id="section-1">三、历史数据多了，为什么连关闭窗口都卡？</h2>
+<p>旧查询先把全部历史批次汇总一遍，再取其中 25 行。打开单批复盘也会走这条路径。用户关闭窗口时，界面还要等后台查询结束。</p>
+<p>现在先选当前页的批次编号，再查这些批次的明细。汇总直接按索引统计。只命中一批时复用已经查到的主键。关闭窗口后，后台任务可以完成，但不会再刷新已关闭的页面。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>测试项目</th>
+<th style="text-align: right;">优化前</th>
+<th style="text-align: right;">优化后，重启隔离库首次测量</th>
+<th style="text-align: right;">后续三次实测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>历史首页</td>
+<td style="text-align: right;">11,101 ms</td>
+<td style="text-align: right;">637 ms</td>
+<td style="text-align: right;">386–547 ms</td>
+</tr>
+<tr>
+<td>单批复盘</td>
+<td style="text-align: right;">2,580 ms</td>
+<td style="text-align: right;">53 ms</td>
+<td style="text-align: right;">32–38 ms</td>
+</tr>
+<tr>
+<td>按批号查一批</td>
+<td style="text-align: right;">2,831 ms</td>
+<td style="text-align: right;">249 ms</td>
+<td style="text-align: right;">196–218 ms</td>
+</tr>
+<tr>
+<td>请求关闭到窗口销毁</td>
+<td style="text-align: right;">4,735 ms</td>
+<td style="text-align: right;">5 ms</td>
+<td style="text-align: right;">3–5 ms</td>
+</tr>
+<tr>
+<td>界面定时器最大间隔</td>
+<td style="text-align: right;">4,755 ms</td>
+<td style="text-align: right;">58 ms</td>
+<td style="text-align: right;">42–81 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>用的是同一个隔离库。优化前有 250,001 批，测试并行写入时又增加了一批，复测时共 250,002 批。窗口测试在打开约 200 毫秒后请求关闭，每 25 毫秒记录一次界面响应。表中记录本机实测值，大部分样本每批一盘。不同设备、缓存状态和并发负载会影响耗时。</p>
+<p><a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/before-scale-idle.log">旧版计时</a>　·　<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/before-close-idle.log">旧版窗口响应</a>　·　<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/benchmark-0.log">重启后</a>　·　<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/benchmark-1.log">第 1 次</a>　·　<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/benchmark-2.log">第 2 次</a>　·　<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/benchmark-3.log">第 3 次</a>　·　<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/plan.log">执行计划</a></p>
+
+</section>
+<section id="sec4">
+<h2 id="section-2">四、同一个文件名，还能保证是当时那张图吗？</h2>
+<p>上次验收把一张原图换掉，路径、文件名和配方都没变。再次检测，结果从 OK 变成了 NG。旧记录里只存了路径，无法证明两次读到的内容相同。</p>
+<p>现在直接对送入解码器的那份文件内容计算 SHA-256，连同文件大小、读取时间和槽号，跟本盘检测结果一起提交。四孔盘共用一张原图，电子件按槽位记录。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>什么时候发现问题</th>
+<th>上位机怎样处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>打开历史时，同名原图被替换</td>
+<td>隐藏被换掉的文件，仍可看原来的标注图和量测</td>
+</tr>
+<tr>
+<td>复检开批前，原图缺失、换图或只改了一个字节</td>
+<td>阻止开批，保留原记录，记录失败原因</td>
+</tr>
+<tr>
+<td>第 1 盘完成后，第 2 盘的原图才被换掉</td>
+<td>读图时再次核验，第 2 盘记为 ERROR，复检批次记为失败</td>
+</tr>
+<tr>
+<td>旧批次没有指纹</td>
+<td>仍可回看历史并提示未经校验，不提供同图复检</td>
+</tr>
+</tbody>
+</table></div>
+<p>主窗口的缩略图也要核对。原先按文件路径缓存，切回旧盘时，同名文件可能已经换过。现在每次切盘都在后台读文件，核对检测时保存的指纹，通过后才复用解码结果。测试先看第 1 盘，再切到第 2 盘，换掉第 1 盘第 12 槽的原图。切回后该槽提示「已换图」，原有 NG 判定保留，旁边的第 11 槽正常显示。<a href="../VisionStation/src/ui/TrayMap.cpp">缩略图处理</a>　·　<a href="../VisionStation/tests/ReviewAcceptance.h">回归用例</a></p>
+<p>历史复检测试使用两盘 LQFP-48 样本，共 24 张原图。下图选中第 2 盘第 12 槽。原图按钮已经禁用，中间显示当时保存的标注图，下方提示文件内容发生了变化。</p>
+<figure><a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/09-replaced-source.png"><img src="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/09-replaced-source.png" alt="原图变化时复盘页保留标注与量测"></a><figcaption>原图变化时复盘页保留标注与量测</figcaption></figure>
+<p><a href="../VisionStation/src/database/TrayResults.cpp">指纹记录</a>　·　<a href="../VisionStation/src/application/Recheck.cpp">复检前与读图时的两次检查</a></p>
+
+</section>
+<section id="sec5">
+<h2 id="section-3">五、离线检测跑到一半，上位机退出了怎么办？</h2>
+<p>以前计划检测 6 盘，第 3 盘提交后进程退出。重新打开上位机，历史里一直显示「运行中」，联机恢复列表里又找不到它。</p>
+<p>现在离线检测和复检各自持有一把任务锁。启动检查先看原任务是否还在执行，再决定要不要收尾。</p>
+<ul>
+<li>其他窗口还在处理，保持原样。</li>
+<li>写入进程已经退出，把原任务标为「已中断」，记录结束时间和原因。</li>
+<li>已提交 3 盘就保留 3 盘，未执行的盘不补写判定。操作员核对原图后另开一批重新运行。</li>
+</ul>
+<p><strong>复测结果</strong>　子进程在第 3 盘后直接退出，重新扫描保留 3 盘，再扫描没有重复处理。另一窗口正在执行的离线任务和复检都没有受到影响。联机任务仍走原有的工位核对流程。</p>
+<p><a href="../VisionStation/tests/StationDatabaseTest.cpp">离线中断测试</a>　·　<a href="../VisionStation/src/database/RecoveryStore.cpp">恢复和任务锁</a></p>
+
+</section>
+<section id="sec6">
+<h2 id="v1">六、两个配方都有 V1，怎么只查其中一个？</h2>
+<p>现在可以先选产品，再选具体配方，最后选版本。列表里同时显示配方名称与版本号。导出沿用查询时的条件。</p>
+<p>复测时，同一产品的两份配方各有一批 V1。选择「芯片复检副本 · V1」后，列表命中 1 批，导出也是 1 批。</p>
+<figure><a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/08-recipe-filter.png"><img src="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/08-recipe-filter.png" alt="按具体配方和版本筛选历史批次"></a><figcaption>按具体配方和版本筛选历史批次</figcaption></figure>
+<p>日志也用上了界面显示的中文名称。以前同一批数据里，搜 <code>START</code> 有 5 条，搜「启动检测」只有 0 条。现在中文名称与内部代码共用同一份对照表，先匹配再分页。新测试库里两种搜法都返回相同的 2 条记录。「设备互锁」和「数据库异常」也能分别查到对应记录。</p>
+<p><a href="../VisionStation/src/database/HistoryRepository.cpp">历史筛选</a>　·　<a href="../VisionStation/src/database/Journal.cpp">中文检索</a></p>
+
+</section>
+<section id="sec7">
+<h2 id="section-4">七、以后改代码，怎样防止这些问题再次出现？</h2>
+<p>新增了 <a href="../VisionStation/tools/Test-MySql.ps1">MySQL 故障回归脚本</a>。它在 15367 端口使用独立实例，每种情况单独建库。实际写入量测或分拣回执时，让测试库主动拒绝写入，再检查判定下发次数、提交记录、应急日志和 CSV。</p>
+<p>在 VisionStation 工程目录中执行以下命令即可复测。去掉最后的 <code>-IncludeScale</code> 可以只跑七组功能和故障测试。</p>
+<pre><code class="language-powershell">pwsh -File .\tools\Test-MySql.ps1 -BuildDir .\build\msvc-debug -IncludeScale
+</code></pre>
+<p>最初一次写入 25 万批样本，超过了工位连接的读取超时。测试改为每 5,000 批提交一次，保留了上位机现有的超时设置。重跑完成全部 25 万批，首页 269 毫秒，单批复盘 48 毫秒，按批号查询 133 毫秒。脚本结束后已关闭测试实例。</p>
+
+</section>
+<section id="sec8">
+<h2 id="section-5">八、整体验收结论</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>验收内容</th>
+<th>验收结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/release-final-tests.log">Release</a> 和 <a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/default-debug-tests.log">Debug</a></td>
+<td>各 29 项通过</td>
+</tr>
+<tr>
+<td><a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/mysql-ui-tests.log">MySQL 界面回归</a></td>
+<td>14 项通过</td>
+</tr>
+<tr>
+<td><a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/mysql-verified.log">独立 MySQL</a></td>
+<td>7 组通过，另完成 25 万批性能测试</td>
+</tr>
+<tr>
+<td><a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/communication-tests.log">通信模块</a> 和 <a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/cli-tests.log">命令行版</a></td>
+<td>分别通过 1 项和 8 项</td>
+</tr>
+<tr>
+<td><a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/Webots-Recover.log">Webots 中断恢复</a></td>
+<td>12 张图、6 盘、6 条回执。逐槽核对原图指纹、判定、44 条量测与 4 条缺陷的条数</td>
+</tr>
+<tr>
+<td><a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/Webots-Partial.log">Webots 缺图</a></td>
+<td>首盘 ERROR，后两盘跳过，保持夹紧，0 条分拣回执。<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/missing-image.log">数据库记录</a></td>
+</tr>
+<tr>
+<td><a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/Webots-Guards.log">Webots 异常指令</a></td>
+<td>提前、重复、错误回传及停止、下一批和异常保持场景通过</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>可以作为 V2.0 仿真工位的稳定性验收依据。</strong> 各组测试有重复覆盖，表中按测试环境分开列出。现场相机、真实 PLC 和机台仍需单独联调。</p>
+<h3 id="section-6">上线前还要知道什么？</h3>
+<ol>
+<li>正式数据库没有改动。新库自带统计索引，旧库可按<a href="../VisionStation/docs/mysql.md">安装说明</a>选择补充。新旧程序并行时，旧版本不持有离线任务锁，升级前应先结束旧版离线任务。</li>
+<li>原图指纹用于发现内容变化，无法恢复被删的文件。图片仍需备份。</li>
+<li>MySQL 和磁盘文件不能一起做原子提交。断电发生在多个文件发布之间时，可能留下部分文件。先看报告状态，未确认保存的报告需要核对后再使用。</li>
+</ol>
+
+</section>
+<section id="sec9">
+<h2 id="section-7">九、看图区域为什么又改了一次？</h2>
+<p>第一版把主窗口的深蓝色去掉了，但槽位图、图片周围和缩放栏仍连成一块黑底。看第 6 盘第 16 槽时，左边是 16 张深色芯片照片，周围还有一大片黑色，选中哪一件反而不醒目。</p>
+<p>这次保留芯片照片的原始颜色，把照片周围的界面换成浅色。下图与<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/compact-before.png">前一版截图</a>是同一盘、同一槽位，窗口都是 1020 × 650。</p>
+<figure><a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/compact.png"><img src="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/compact.png" alt="第 6 盘第 16 槽，左侧浅红底和红框标出 NG，右侧显示相应标注图"></a><figcaption>第 6 盘第 16 槽，左侧浅红底和红框标出 NG，右侧显示相应标注图</figcaption></figure>
+<ul>
+<li><strong>载盘总览</strong>　每个槽位用白底卡片。选中项加粗边框，缺陷用淡红底，读图异常用琥珀色，同时保留 OK、NG 和异常文字。</li>
+<li><strong>看图区域</strong>　用浅灰衬底，去掉黑色点阵。缩小、放大、原始比例、适应窗口和定位缺陷都放在下方白色工具条。主窗口、放大查看和历史复盘共用这套工具。</li>
+<li><strong>操作区</strong>　白色面板配近黑色启动按钮。停止检测仍用红色。配方和检测模式留出固定宽度，小窗口里的长目录省略中间部分，悬停可查看完整路径。</li>
+<li><strong>历史与日志</strong>　时间选择框留足显示秒数的空间。原图被替换时，复盘页在标注图下方用浅琥珀色说明原因。</li>
+</ul>
+<p>主界面参考 <a href="https://chatgpt.com/">ChatGPT 浅色页面</a> 和 <a href="https://developers.openai.com/plugins/concepts/ui-guidelines">OpenAI 界面指南</a>。41 个图标来自 <a href="https://lucide.dev/icons/">Lucide</a>，随程序安装。状态用色和槽位边框按这个工位的检测流程设计。<a href="../VisionStation/docs/appearance.md">配色、图标许可和复测方法</a></p>
+<p><a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/ready.png">待检</a>　·　<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/tray-d.png">常规窗口</a>　·　<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/multiple.png">多处缺陷与缺图</a>　·　<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/pin-detail.png">放大查看</a>　·　<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/01-alarms.png">报警</a>　·　<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/04-versions.png">配方对比</a></p>
+<h3 id="section-8">换成浅色以后，检测和分拣还正常吗？</h3>
+<p>这次用新版程序在 Webots 重新跑了一次中断恢复，批号为 <strong>3684788560</strong>。<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/Webots-dialog.png">恢复窗口</a>显示当时已处理 2 盘，数据库里已有 1 条放盘回执。核对后共收到 12 张图片，原批次 6 盘全部完成，A 盘回线，B 到 F 盘分别进入 NG 台 01 到 05。没有重复开批和重复回执。</p>
+<figure><a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/Webots-online.png"><img src="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/Webots-online.png" alt="浅色联机页面中的 6 盘检测结果和分拣反馈"></a><figcaption>浅色联机页面中的 6 盘检测结果和分拣反馈</figcaption></figure>
+<p><a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/UI-Webots-Recover.log">恢复日志</a>　·　<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/UI-Webots-Partial.log">缺图时保持夹紧</a>　·　<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/UI-Webots-Guards.log">异常指令处理</a></p>
+<p>在 1020 × 650 的同位置截图上，槽位总览的背景由 <code>#202020</code> 改为 <code>#FAFAFA</code>，看图区域由 <code>#282828</code> 改为 <code>#F5F5F5</code>。测试还覆盖了 1370 × 874 的常规尺寸，测试会核对图标资源、配方和模式有无重叠、文字宽度、槽位边界、原图和标注图切换、缩放与缺陷定位。</p>
+<ul>
+<li>新版 <a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/ui-final-ctest.log">Release</a> 共 29 项通过。<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/ui-mysql-tests.log">MySQL 界面</a> 14 项通过，<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/ui-final-qa.log">MySQL 故障与功能测试</a> 7 组通过。测试实例已关闭。</li>
+<li>Debug 版在多组测试并行时，逐槽回看用例<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/ui-debug-tests.log">首次达到 90 秒超时</a>。保留原超时限制，<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/ui-review-single.log">单独复测</a>用时 47.68 秒，<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/ui-debug-other.log">其余 28 项</a>也全部通过。高负载下整组并行耗时仍会波动。</li>
+<li>补上缩略图换图和背景亮度检查后，<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/ui-last-release.log">Release 全部 29 项</a>再次通过，<a href="22-%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%BC%98%E5%8C%96%E9%AA%8C%E6%94%B6/ui-final-review.log">Debug 逐槽回看</a>用时 60.27 秒，通过原有的 90 秒限制。这个补丁只改了界面读图和测试，Webots 与 MySQL 的记录来自补丁前的浅色版。</li>
+</ul>
+</section>
+<footer><a href="#top">返回顶部 ↑</a></footer></article></main>
+<script>
+const links=[...document.querySelectorAll("nav a")];
+const sections=links.map(a=>document.querySelector(a.hash));
+function markSection(){let active=0;sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<=110)active=i});links.forEach((a,i)=>a.setAttribute("aria-current",String(i===active)))}
+window.addEventListener("scroll",markSection,{passive:true});window.addEventListener("load",markSection);markSection();
+</script>
+</body>
+</html>

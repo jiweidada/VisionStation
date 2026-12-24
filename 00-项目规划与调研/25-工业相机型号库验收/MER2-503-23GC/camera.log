@@ -1,0 +1,20 @@
+READY VisionStation VS-MER2-503-23GC VS-D503GC-01 127.0.0.2
+OPEN port=54536
+RELEASE closed
+OPEN port=54537
+RELEASE closed
+OPEN port=54540
+RELEASE closed
+OPEN port=54564
+RELEASE closed
+OPEN port=54565
+RELEASE closed
+OPEN port=54383
+RELEASE closed
+OPEN port=54391
+RELEASE closed
+OPEN port=54392
+RELEASE closed
+OPEN port=58949
+RELEASE closed
+STOP requests=129 lastFrame=128

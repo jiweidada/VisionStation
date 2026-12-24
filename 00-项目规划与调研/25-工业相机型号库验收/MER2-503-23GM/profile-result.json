@@ -1,0 +1,26 @@
+{
+  "model": "MER2-503-23GM",
+  "serial": "VS-D503GM-01",
+  "scene": "run-20261223-172045-86d0cc",
+  "output": [
+    2448,
+    2048
+  ],
+  "origin": [
+    0,
+    0
+  ],
+  "default": "Mono8",
+  "formats_checked": {
+    "Mono8": 5013504,
+    "Mono12": 10027008
+  },
+  "stream_frames": 18,
+  "matched_triggers": 100,
+  "gain_20_db": "accepted",
+  "missing_packets": 0,
+  "byte_orders": [
+    "big",
+    "little"
+  ]
+}

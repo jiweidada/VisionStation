@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>入门练习 · Webots 固定相机拍照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f9;font:16px/1.85 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:#172f41}main,header>div,footer{width:min(970px,92%);margin:auto}header{background:#0b2336;color:white;padding:26px 0 29px}header small{display:flex;align-items:center;justify-content:space-between;color:#79e7d4;gap:12px;flex-wrap:wrap}header a{color:#defcf7}h1{font-size:clamp(26px,4vw,37px);margin:16px 0 6px;line-height:1.35}header p{color:#c6d9e7;margin:0}p{margin:10px 0}a{color:#086e73;text-underline-offset:3px}section{margin:21px 0;padding:clamp(17px,3vw,31px);background:white;border-radius:13px;border:1px solid #d8e5ec;break-inside:avoid}h2{font-size:21px;line-height:1.52;margin:0 0 16px}h2 span{font-family:consolas,monospace;color:#00796f;margin-right:12px}code,pre{font:0.93em/1.65 Consolas,monospace}code{background:#eef4f8;color:#1f5067;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}pre{padding:15px 17px;border-radius:8px;background:#112d40;color:#e7f6ff;white-space:pre-wrap;overflow-wrap:anywhere}small,.note,footer{font-size:14px;color:#536f81}.tip{padding:11px 16px;color:#125750;background:#e3f7f2;border-radius:7px;margin-top:14px}.duo{display:grid;grid-template-columns:1.06fr 1fr;gap:20px;align-items:center}figure{margin:0}figcaption{text-align:center;font-size:13px;color:#586e7a}svg{display:block;width:100%}ul,ol{margin:0;padding-left:24px}li+li{margin-top:7px}button{padding:8px 14px;color:#18536c;border-radius:6px;background:#edf3f7;border:1px solid #c5d7e3;cursor:pointer;font:inherit;font-size:14px}button[aria-pressed=true]{background:#08786e;color:white;border-color:#08786e}nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px auto 10px}table{width:100%;border-collapse:collapse;line-height:1.55;font-size:15px}td,th{padding:10px 9px;text-align:left;border-bottom:1px solid #dfe8ef}th{background:#eef4f8;font-size:14px}td:first-child{font-weight:600}.slot{fill:#e2edf0;stroke:#8aa5b0;stroke-width:2}.empty{fill:#203d4a;stroke:#ffb75b;stroke-width:2;stroke-dasharray:5 5}footer{padding:0 0 30px}footer a{display:inline-block;margin-right:15px}
+@media(max-width:760px){.duo{grid-template-columns:1fr}td,th{padding:7px 4px;font-size:13px}h2{font-size:19px}body{font-size:15px}button{font-size:13px;padding:7px 10px}}@media print{body{background:white;font-size:11pt}nav{display:none}section{padding:12px;margin:10px 0}*{print-color-adjust:exact}}
+</style></head><body>
+<header><div><small>AutomationLab　/　Webots R2027a<a href="开发路线图.html#step-01">返回开发路线图 ↗</a></small>
+<h1>入门练习 · 用固定相机拍一排零件</h1><p>本页供从零练习。原始样本已采完，示意图按静态 A、B、C 命名。现行载台和三盘联调见<a href="11-项目核心设计与优化路线.html" style="color:inherit;text-decoration:underline">项目实测</a>。</p></div></header>
+<main>
+<section><h2><span>01</span>认清两个画面</h2>
+<div class="duo"><div><p><b>主窗口</b>用来观察和编辑工位。你可以旋转视角看侧面。</p><p><b>紫红色边框的小画面</b>来自相机。转动主视角，固定相机拍到的零件位置应保持不变。</p><p>右边的示意图可以切换三种摆法。B 和 C 都有三件，但空位不同。</p></div>
+<figure><svg viewBox="0 0 380 158" role="img" aria-label="示意图，四个槽位从左到右编号一至四"><rect x="3" y="3" width="374" height="148" rx="12" fill="#0c2434"/><rect x="17" y="27" width="346" height="93" rx="7" fill="#345166" stroke="#96b4c2"/><g class="slot"><circle cx="64" cy="74" r="26"/><circle cx="148" cy="74" r="26"/><circle cx="232" cy="74" r="26"/><circle cx="316" cy="74" r="26"/></g><g font-family="Consolas" text-anchor="middle" fill="#e5f4fc" font-size="15"><text x="64" y="140">1</text><text x="148" y="140">2</text><text x="232" y="140">3</text><text x="316" y="140">4</text></g></svg>
+<nav aria-label="预期画面"><button data-id="0" aria-pressed="true">A 全满</button><button data-id="3" aria-pressed="false">B 缺 3 号</button><button data-id="1" aria-pressed="false">C 缺 1 号</button></nav><figcaption>预期构图示意 · 未使用真实拍摄或仿真结果</figcaption></figure></div>
+</section>
+<section><h2><span>02</span>安装与新建工程</h2>
+<ol><li>本机安装目录为 <code>D:\AutomationLab\Webots</code>。已安装时直接从开始菜单搜索 <b>Webots</b>。如需重装，从<a href="https://github.com/cyberbotics/webots/releases/tag/R2027a">官方发行页</a>选 Windows 安装包，选择仅当前用户，指定上述安装目录。</li>
+<li>第一次欢迎页中，主题按喜好选。<b>Telemetry</b> 是匿名技术数据选项，按个人意愿决定是否勾选。点击 <b>Start Webots with the selected theme.</b> 进入主界面。</li>
+<li>若未直接进入相机示例，可先在 <b>File → Open Sample World…</b> 中搜索 <code>camera.wbt</code>，选择 <code>samples/devices</code> 下的示例。按实时运行按钮，观察相机小窗。示例机器人会转动，识别到颜色时还会自动往用户目录保存图像。只想做自己的工位时可以跳过。</li>
+<li>点击 <b>File → New → New Project Directory…</b>。将新项目目录设为 <code>D:\AutomationLab\CameraTutorial</code>，世界文件命名为 <code>tray.wbt</code>。使用空的练习目录。原 FirstCamera 工程已有世界和原图，请勿覆盖。</li>
+<li>保留默认背景与光照，可以勾选 <b>Add a rectangle arena</b> 作为地面。完成后先暂停。软件和练习工程放在同级目录，便于以后独立更新。</li></ol></section>
+<section><h2><span>03</span>先搭底板和一个圆柱</h2>
+<p>选中场景树里的最后一个顶层节点，点工具栏的 <b>＋ Add</b>，在 <b>Base nodes</b> 里找 <code>Pose</code>。展开它，选中 <code>children</code> 再点 ＋ 加 <code>Shape</code>。依次选中 <code>appearance</code> 和 <code>geometry</code>，给它们各加一个节点。</p>
+<div class="duo"><pre>Pose  底板
+└─ children → Shape
+   ├─ appearance → PBRAppearance
+   └─ geometry   → Box</pre><pre>Pose  零件
+└─ children → Shape
+   ├─ appearance → PBRAppearance
+   └─ geometry   → Cylinder</pre></div>
+<table><thead><tr><th>选中节点</th><th>填写字段</th><th>建议初值，长度用米</th></tr></thead>
+<tbody><tr><td>底板 Pose</td><td>translation</td><td><code>0 0 0.005</code></td></tr>
+<tr><td>Box</td><td>size</td><td><code>0.14 0.36 0.01</code></td></tr>
+<tr><td>底板材质</td><td>baseColor / metalness</td><td><code>0.07 0.11 0.16</code> / <code>0</code></td></tr>
+<tr><td>零件 Pose</td><td>translation</td><td><code>0 0 0.025</code></td></tr>
+<tr><td>Cylinder</td><td>radius / height</td><td><code>0.025</code> / <code>0.03</code></td></tr>
+<tr><td>零件材质</td><td>baseColor / metalness</td><td><code>0.85 0.88 0.90</code> / <code>0</code></td></tr></tbody></table>
+<p class="tip">底板厚 10 mm，零件高 30 mm。零件中心高度取 10 + 30 ÷ 2 = 25 mm，所以填 0.025。今天只验证成像，静态几何体用 Pose 就足够。</p>
+</section>
+<section><h2><span>04</span>装一台朝下的虚拟相机</h2>
+<p>在顶层添加 <b>Robot</b>，保持它的位置与旋转为默认值。这里它只是固定相机的载体。展开 <b>Robot → children → ＋ → Camera</b>，下面的值全部填在 <b>Camera</b> 中。</p>
+<table><thead><tr><th>字段</th><th>建议值</th><th>解释</th></tr></thead><tbody>
+<tr><td>name</td><td><code>camera</code></td><td>后面的控制器按这个名字找设备</td></tr>
+<tr><td>translation</td><td><code>0 0 0.41</code></td><td>相机比底板顶面高 0.40 m</td></tr>
+<tr><td>rotation</td><td><code>0 1 0 1.5708</code></td><td>绕 Y 轴转 90°，镜头沿 −Z 朝下</td></tr>
+<tr><td>width / height</td><td><code>640</code> / <code>480</code></td><td>第一轮只用这一种分辨率</td></tr>
+<tr><td>fieldOfView</td><td><code>1.0472</code></td><td>水平视场约 60°，这里填弧度</td></tr>
+</tbody></table>
+<p class="note">这组参数按默认 ENU 坐标、相机平面投影和初始 Robot 姿态设计。底板平面可见宽度估算为 2 × 0.40 × tan(30°) ≈ 0.462 m，足够覆盖 0.36 m 的底板。数值为练习建议，实际构图以相机画面为准。</p>
+</section>
+<section><h2><span>05</span>先看画面，再摆四件</h2>
+<ol><li>保留 <b>Robot</b> 的 <code>controller</code> 和 <code>window</code> 为 <code>&lt;generic&gt;</code>。保存世界，使用 <b>File → Reload World</b> 重新载入，点击实时运行。</li>
+<li>在场景树中右击 <b>Robot</b>，打开机器人窗口（Robot Window）。在通用窗口中找到 <b>Camera</b>，勾选设备名 <code>camera</code> 旁的启用框。让仿真继续运行几步。</li>
+<li>如果上方没有紫红边框的小画面，选中 Robot，检查 <b>Overlays → Camera Devices</b> 的勾选，并取消 <b>Hide All Camera Overlays</b>。若通用窗口加载失败，可以用第 06 节的控制器启用相机。</li>
+<li>画面中央应该能看到一个浅色圆。先暂停，把零件 <b>Pose</b> 的 Y 坐标改为 <code>0.12</code>。复制整个零件 Pose 三次，作为同级节点粘贴，再依次填写下面的坐标。不要复制底板。</li></ol>
+<table><thead><tr><th>从左到右</th><th>零件 Pose 的 translation</th></tr></thead><tbody>
+<tr><td>1 号</td><td><code>0 0.12 0.025</code></td></tr>
+<tr><td>2 号</td><td><code>0 0.04 0.025</code></td></tr>
+<tr><td>3 号</td><td><code>0 -0.04 0.025</code></td></tr>
+<tr><td>4 号</td><td><code>0 -0.12 0.025</code></td></tr></tbody></table>
+<p class="tip">在这个朝向下，画面从左向右对应世界坐标的 Y 从正到负。把第 3 件的 Y 暂时改为 <code>0.35</code>，让它离开视野。恢复运行，等到第三处出现空位。要拍 C 图，先把第 3 件放回去，再移走第 1 件。</p></section>
+<section><h2><span>06</span>选做 · 保存相机原图</h2>
+<p>先完成上面的预览练习。需要 PNG 时，再自己给 Webots 生成的 C++ 模板加几行。<b>File → New → New Robot Controller…</b>，选择 <b>C++</b> 和 <b>Makefile / gcc</b>，命名为 <code>FirstShot</code>。下面仅列出要插入模板的部分。</p>
+<p>① 在现有头文件旁加入</p><pre>#include &lt;webots/Camera.hpp&gt;
+#include &lt;iostream&gt;</pre>
+<p>② 在定义 timeStep 之后、进入 while 循环之前，按名字找到相机，启用采样。</p>
+<pre>auto *cam = robot-&gt;getCamera("camera");
+if (!cam) {
+  std::cerr &lt;&lt; "Camera not found" &lt;&lt; std::endl;
+  delete robot;
+  return 1;
+}
+cam-&gt;enable(timeStep);
+bool attempted = false;</pre>
+<p>③ 在原有 <code>while (robot-&gt;step(timeStep) != -1)</code> 的花括号内，等到有效图像再保存一次。保留模板原有的循环和退出处理。</p>
+<pre>if (!attempted &amp;&amp; cam-&gt;getImage() != nullptr) {
+  attempted = true;
+  int result = cam-&gt;saveImage("D:/AutomationLab/CameraTutorial/A.png", 100);
+  std::cout &lt;&lt; "saveImage = " &lt;&lt; result &lt;&lt; std::endl;
+}</pre>
+<p>④ 保存源文件，点击 <b>Build → Build</b>。选 <b>Robot → controller → Select… → FirstShot</b>。把四件摆满，保存世界并重新加载，运行后核对控制台。返回值 <code>0</code> 表示保存成功。</p>
+<p>⑤ 检查 <code>D:\AutomationLab\CameraTutorial\A.png</code>。拍 B、C 时先暂停，按第 05 节改变摆法并保存世界，再把代码中的文件名改为 <code>B.png</code> 或 <code>C.png</code>，重新编译、重新加载、运行。每次重启只尝试保存一张，同名文件可能被覆盖。</p>
+<p class="note">如果你使用了不同的工程目录，先把保存路径改成自己已有的可写目录。页面中的代码片段只供手动练习，没有创建或编译工程。</p>
+</section>
+<section><h2><span>07</span>今天做到哪里就够了</h2>
+<p>固定相机里出现圆柱，旋转主视角时构图不变，就完成了第一次预览。保存 A、B、C 三张构图一致的虚拟相机原图后，可与<a href="05-起步实验-单排托盘缺件检测.md">固定工位样本表</a>核对缺件位置。</p><p>如果画面全黑，先检查场景光源。若默认背景资源加载失败，可以在场景顶层添加 <code>DirectionalLight</code>，朝向设为 <code>0 0 -1</code>。如果只看见地面，优先检查 Camera 的朝向、底板大小和高度。</p></section>
+</main>
+<footer>官方资料　<a href="https://github.com/cyberbotics/webots/blob/R2027a/docs/guide/tutorial-1-your-first-simulation-in-webots.md">创建工程与控制器</a><a href="https://github.com/cyberbotics/webots/blob/R2027a/docs/guide/tutorial-2-modification-of-the-environment.md">添加几何体</a><a href="https://github.com/cyberbotics/webots/blob/R2027a/docs/reference/camera.md">相机与图像保存</a><a href="https://github.com/cyberbotics/webots/blob/R2027a/docs/guide/the-user-interface.md">界面与叠加画面</a></footer>
+<script>
+const keys=Array.from(document.querySelectorAll('button'));
+const circles=Array.from(document.querySelectorAll('circle'));
+keys.forEach(button=>button.addEventListener('click',()=>{
+ keys.forEach(k=>k.setAttribute('aria-pressed',String(k===button)));
+ circles.forEach((c,i)=>c.classList.toggle('empty',i+1===Number(button.dataset.id)));
+ document.querySelector('svg').setAttribute('aria-label','预期构图示意，'+button.textContent);
+}));
+</script>
+</body></html>

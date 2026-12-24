@@ -1,0 +1,3 @@
+opened VS-GIGE-1280 serial=VS-SOIC16-02
+received=1 complete=1 failures=0 underruns=0 missing_packets=0
+frame=1 simulation_ns=960000000 exposure_us=10000 gain_db=0

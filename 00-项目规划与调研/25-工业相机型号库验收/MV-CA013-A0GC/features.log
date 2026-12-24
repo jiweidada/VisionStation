@@ -1,0 +1,10 @@
+ReferenceBrand = Hikrobot
+ReferenceModel = MV-CA013-A0GC
+SensorWidth = 1280
+SensorHeight = 1024
+OffsetX = 0 min:0 max:0 inc:2
+OffsetY = 0 min:0 max:0 inc:2
+GainUnitsPerDb = 10
+GainRaw = 0 min:0 max:160
+RatedFrameRate = 92.8 Hz
+PixelPitchUm = 4.8 um
