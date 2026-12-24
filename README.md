@@ -106,4 +106,5 @@ python FirstCamera/controllers/ElectronicsLine/tests/verify_line.py --product pi
 - 一次联动修改涉及控制器、SDK 和上位机时，将配套代码、必要模型和测试一同提交。用版本标签定位完整组合。
 - 仿真场景依赖两个 `meshes/` 目录下的 Wavefront OBJ 网格和隐藏的 `.wbproj` 文件。上位机回归还依赖 `VisionStation/tests/samples/`。这些都是输入文件。
 - 本地安装环境、依赖缓存、构建产物、工位配置与密码、运行数据库和新产生的采集结果由各机器管理。验收目录只保留设计资料和固定的测试证据。
+- 设计文档的 PDF 打印版和同名 Markdown、HTML 放在一起。临时克隆、渲染中间文件和验收日志放在仓库外的临时目录。
 - 设备型号是仿真参考配置。本次验证覆盖 Webots 和本机回环网络，实物相机、硬件触发和现场网络还需要单独验收。
